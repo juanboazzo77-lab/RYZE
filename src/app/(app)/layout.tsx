@@ -13,6 +13,7 @@ import { DeviceReminders } from '@/features/notifications/device-reminders';
 import { NativePush } from '@/features/notifications/native-push';
 import { OfflineIndicator } from '@/components/pwa/offline-indicator';
 import { RevenueCatInit } from '@/features/billing/revenuecat-init';
+import { MetaRegistration } from '@/features/ads/meta-init';
 import { WidgetSync } from '@/features/widgets/widget-sync';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -33,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <RegisterSW />
       <OfflineIndicator />
       <RevenueCatInit userId={ctx.userId} />
+      <MetaRegistration userId={ctx.userId} accountCreatedAt={ctx.profile.createdAt.toISOString()} />
       <WidgetSync />
       {children}
     </AppShell>

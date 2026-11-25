@@ -95,7 +95,11 @@ export default function PrivacyPage() {
         <Li>Enviarte recordatorios que vos mismo activaste.</Li>
         <Li>Mantener tu cuenta segura y prevenir uso indebido de la app.</Li>
       </ul>
-      <P>No usamos tus datos para publicidad dirigida ni los vendemos a terceros.</P>
+      <P>
+        No usamos tus datos de salud, alimentación ni entrenamiento para publicidad dirigida ni los vendemos a
+        terceros. Para medir si nuestros propios anuncios funcionan, la app de iPhone le avisa a Meta (Instagram y
+        Facebook) cuando se instala, cuando alguien crea una cuenta, empieza la prueba gratis o se suscribe; ver abajo.
+      </P>
 
       <H2>Con quién compartimos datos</H2>
       <P>No vendemos tus datos. Los compartimos únicamente con los proveedores que hacen posible la app:</P>
@@ -112,6 +116,15 @@ export default function PrivacyPage() {
         <Li>
           <strong className="text-foreground">Mercado Pago:</strong> procesa el pago del plan mensual por la web y
           nos avisa si la suscripción está activa, pausada o cancelada.
+        </Li>
+        <Li>
+          <strong className="text-foreground">Meta (Instagram y Facebook):</strong> sólo en la app de iPhone, y sólo
+          para medir nuestros anuncios. Recibe avisos de que la app se instaló, de que se creó una cuenta, de que
+          empezó la prueba gratis o de que hubo una suscripción (con su importe). No recibe tu nombre, tu email ni
+          ningún dato de tu salud, tu alimentación o tu entrenamiento. Si en el aviso de seguimiento de Apple elegís
+          &quot;Pedir a la app que no rastree&quot;, Meta no recibe tu identificador publicitario y sólo recibe datos
+          agregados que no te identifican. Podés cambiar esa decisión en Ajustes de iPhone → Privacidad y seguridad →
+          Seguimiento.
         </Li>
         <Li>
           <strong className="text-foreground">Resend:</strong> envía por email los avisos de la cuenta. Recibe tu email y el texto del mensaje.

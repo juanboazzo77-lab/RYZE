@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { getCurrentOfferingPackages, purchasePackage } from './purchases-client';
+import { trackSubscription } from '@/features/ads/meta';
 import { createCheckoutAction, syncMyEntitlementAction } from './actions';
 import type { PlanDuration } from './plan-durations';
 
@@ -63,6 +64,8 @@ export function PlanSelectButton({
         return;
       }
       await purchasePackage(pkg);
+      // Para medir los anuncios (Meta). No espera ni puede fallar la compra.
+      void trackSubscription(pkg.product);
       await syncMyEntitlementAction();
       toast.success(successMessage);
     } catch (e) {

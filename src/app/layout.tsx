@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Providers } from '@/components/providers';
 import { getT } from '@/i18n/server';
+import { MetaStart } from '@/features/ads/meta-init';
 
 export const metadata: Metadata = {
   title: {
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} suppressHydrationWarning>
       <body className="min-h-screen antialiased">
         <Providers locale={locale} t={t}>
+          <MetaStart />
           {children}
         </Providers>
       </body>

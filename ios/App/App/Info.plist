@@ -83,6 +83,26 @@
 	<string>Forza AI usa la cámara para escanear el código de barras de los alimentos y para sacar fotos de tu físico o de tus comidas.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Forza AI accede a tus fotos para que puedas elegir una imagen de tu físico o de una comida y analizarla.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Forza AI usa este permiso para medir si nuestros anuncios funcionan. No compartimos tu nombre, tu email ni tus datos de salud, alimentación o entrenamiento.</string>
+	<key>FacebookDisplayName</key>
+	<string>Forza AI</string>
+	<!-- El SDK de Meta no arranca solo: la app lo inicia después de que la persona responde el aviso de seguimiento (ATT). -->
+	<key>FacebookAutoInitEnabled</key>
+	<false/>
+	<key>FacebookAutoLogAppEventsEnabled</key>
+	<false/>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>v9wttpbfk9.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>n38lu8286q.skadnetwork</string>
+		</dict>
+	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 </dict>
