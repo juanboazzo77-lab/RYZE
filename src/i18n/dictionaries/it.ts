@@ -462,6 +462,8 @@ export const it: Dictionary = {
     creatingAccount: 'Creazione account…',
     tagline: 'Il tuo coach, la tua nutrizione e i tuoi progressi in un unico posto.',
     checkEmail: 'Controlla la tua casella email per continuare.',
+    confirmedTitle: 'Email confermata',
+    confirmedText: "Ora puoi tornare nell'app Forza AI e accedere.",
     invalidCredentials: 'Email o password errati.',
     fillFields: 'Compila tutti i campi.',
     passwordTooShort: 'La password deve avere almeno 8 caratteri.',

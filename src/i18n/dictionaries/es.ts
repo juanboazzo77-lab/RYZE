@@ -460,6 +460,8 @@ export const es = {
     creatingAccount: 'Creando cuenta…',
     tagline: 'Tu entrenador, tu nutrición y tu progreso en un solo lugar.',
     checkEmail: 'Revisá tu casilla de correo para continuar.',
+    confirmedTitle: 'Email confirmado',
+    confirmedText: 'Ya podés volver a la app de Forza AI e iniciar sesión.',
     invalidCredentials: 'Email o contraseña incorrectos.',
     fillFields: 'Completá todos los campos.',
     passwordTooShort: 'La contraseña debe tener al menos 8 caracteres.',

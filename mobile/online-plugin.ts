@@ -12,6 +12,7 @@ const REMOTE: Record<string, string> = {
   'src/features/settings/actions.ts': here('./src/online/settings-actions.ts'),
   'src/features/sports/actions.ts': here('./src/online/sports-actions.ts'),
   'src/features/coach-profile/actions.ts': here('./src/online/coach-profile-actions.ts'),
+  'src/features/onboarding/actions.ts': here('./src/online/onboarding-actions.ts'),
   'src/features/account/actions.ts': here('./src/online/account-actions.ts'),
   'src/features/notifications/actions.ts': here('./src/online/notification-actions.ts'),
   'src/features/notifications/reminder-actions.ts': here('./src/online/notification-actions.ts'),

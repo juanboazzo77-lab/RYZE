@@ -95,7 +95,7 @@ export async function buildSnapshot(
   const [profile, weights, plan, recent] = await Promise.all([
     db.profile.findUnique({
       where: { id: userId },
-      select: { name: true, email: true, timezone: true, unitSystem: true, weekStart: true, locale: true },
+      select: { name: true, email: true, timezone: true, unitSystem: true, weekStart: true, locale: true, onboardingCompletedAt: true },
     }),
     db.weightEntry.findMany({
       orderBy: { date: 'desc' },
@@ -146,8 +146,9 @@ export async function buildSnapshot(
   const progress = await progressSnapshot(db, profile.timezone, now);
   const history = await exerciseHistory(db, [...new Set(plan?.days.flatMap((d) => d.exercises.map((e) => e.exerciseId)) ?? [])]);
 
+  const { onboardingCompletedAt, ...shownProfile } = profile;
   const data: AppData = {
-    profile,
+    profile: { ...shownProfile, needsOnboarding: onboardingCompletedAt === null },
     weights: weights.map((w) => ({ date: w.date.toISOString().slice(0, 10), weightKg: w.weightKg, note: w.note })),
     training: {
       plan: plan

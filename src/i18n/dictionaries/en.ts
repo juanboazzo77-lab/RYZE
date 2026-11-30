@@ -462,6 +462,8 @@ export const en: Dictionary = {
     creatingAccount: 'Creating account…',
     tagline: 'Your coach, your nutrition and your progress in one place.',
     checkEmail: 'Check your inbox to continue.',
+    confirmedTitle: 'Email confirmed',
+    confirmedText: 'You can now go back to the Forza AI app and sign in.',
     invalidCredentials: 'Wrong email or password.',
     fillFields: 'Fill in all fields.',
     passwordTooShort: 'Password must be at least 8 characters.',

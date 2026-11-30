@@ -102,6 +102,8 @@ export const appDataSchema = z.object({
     unitSystem: z.enum(['METRIC', 'IMPERIAL']),
     weekStart: z.number().int(),
     locale: z.string(),
+    /** Falta en lo guardado por versiones anteriores de la app: se toma como que ya está completa. */
+    needsOnboarding: z.boolean().optional(),
   }),
   /** Del más nuevo al más viejo. */
   weights: z.array(weightSchema),

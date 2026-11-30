@@ -37,6 +37,7 @@
 @source '../../src/features/notifications/native-notifications-card.tsx';
 @source '../../src/features/notifications/notification-toggles.tsx';
 @source '../../src/components/upsell-card.tsx';
+@source '../../src/features/onboarding';
 @source '../../src/features/coach-memory/memory-manager.tsx';
 @source '../../src/features/training/weekly-volume.tsx';
 @source '../../src/features/consistency';

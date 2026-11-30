@@ -21,6 +21,8 @@ const supabase = createClient(__SUPABASE_URL__, __SUPABASE_ANON_KEY__, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: false,
+    // El enlace de confirmación lleva un código de un solo uso que no sirve fuera de este teléfono, nunca la sesión.
+    flowType: 'pkce',
   },
 });
 
@@ -45,6 +47,34 @@ export async function signIn(email: string, password: string): Promise<SignInRes
       const connection = !error || isAuthRetryableFetchError(error) || (error.status ?? 0) >= 500;
       return { ok: false, reason: connection ? 'connection' : 'credentials' };
     }
+    const account = { userId: data.user.id, email: data.user.email ?? email.trim() };
+    await deviceStore.set(ACCOUNT_KEY, JSON.stringify(account));
+    return { ok: true, account };
+  } catch {
+    return { ok: false, reason: 'connection' };
+  }
+}
+
+export type SignUpResult =
+  /** `account` es `null` cuando primero hay que confirmar el email. */
+  { ok: true; account: Account | null } | { ok: false; reason: 'connection' | 'rejected'; message?: string };
+
+export async function signUp(name: string, email: string, password: string): Promise<SignUpResult> {
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        // El enlace del mail se abre en el navegador: ahí sólo hace falta avisar que ya puede volver a la app.
+        emailRedirectTo: `${__API_URL__}/auth/confirmed`,
+        data: name.trim() ? { full_name: name.trim() } : undefined,
+      },
+    });
+    if (error) {
+      const connection = isAuthRetryableFetchError(error) || (error.status ?? 0) >= 500;
+      return connection ? { ok: false, reason: 'connection' } : { ok: false, reason: 'rejected', message: error.message };
+    }
+    if (!data.session || !data.user) return { ok: true, account: null };
     const account = { userId: data.user.id, email: data.user.email ?? email.trim() };
     await deviceStore.set(ACCOUNT_KEY, JSON.stringify(account));
     return { ok: true, account };

@@ -17,6 +17,7 @@ const nutrition = () => import('@/features/nutrition/actions');
 const coachPages = () => import('./coach-pages');
 const memory = () => import('@/features/coach-memory/actions');
 const settingsPages = () => import('./settings-pages');
+const onboarding = () => import('@/features/onboarding/complete');
 const settings = () => import('@/features/settings/actions');
 const sports = () => import('@/features/sports/actions');
 const coachProfile = () => import('@/features/coach-profile/actions');
@@ -66,6 +67,8 @@ export const RPC_TABLE: RpcTable = {
   'notifications.set': from(notifications, 'setNotificationPref'),
   'notifications.reminderPlan': from(reminders, 'getReminderPlan'),
   'notifications.saveToken': from(deviceTokens, 'saveDeviceToken'),
+  // La de la web redirige: la app usa la parte que guarda y decide ella a dónde ir.
+  'onboarding.submit': from(onboarding, 'completeOnboarding'),
   // De la alimentación sólo lo que necesita internet: anotar pasa por la sincronización.
   'food.lookupBarcode': from(nutrition, 'lookupBarcodeAction'),
   'food.estimatePhoto': from(nutrition, 'estimateMealPhotoAction'),
