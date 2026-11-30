@@ -105,6 +105,8 @@ workflows:
         # Las dos son públicas (ya viajan en la web). Lo que protege los datos es la seguridad por filas de la base.
         NEXT_PUBLIC_SUPABASE_URL: "https://qbahkmpbufzlhaznmflz.supabase.co"
         NEXT_PUBLIC_SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFiYWhrbXBidWZ6bGhhem5tZmx6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzNzEwNzAsImV4cCI6MjEwMzk0NzA3MH0.R0hAUi54q1rcbeC8EyYiLKhn4ed0_0lKf3CZYkMEqtI"
+        # Clave PUBLICA del SDK de RevenueCat para las compras del App Store (la misma que ya usa la app actual).
+        NEXT_PUBLIC_REVENUECAT_IOS_KEY: "appl_ipMewrNXroSeJGaYCobusXShkqe"
         BUNDLE_ID: "app.forzaai.mobile"
         XCODE_PROJECT: "ios/App/App.xcodeproj"
         XCODE_SCHEME: "App"

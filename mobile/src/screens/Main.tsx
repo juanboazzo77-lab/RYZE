@@ -11,6 +11,7 @@ import { PREFS_OP, readAppData, reducers } from '@/lib/sync/data';
 import { uuid } from '@/lib/sync/engine';
 import { FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP } from '@/lib/sync/nutrition';
 import { ACTIVITY_DELETE_OP, ACTIVITY_LOG_OP, WEIGHT_DELETE_OP } from '@/lib/sync/progress';
+import { RevenueCatInit } from '@/features/billing/revenuecat-init';
 import { DeviceReminders, cancelDeviceReminders } from '@/features/notifications/device-reminders';
 import { NativePush } from '@/features/notifications/native-push';
 import { completedWorkoutSchema, finishDraft, newDraft, WORKOUT_OP, type CompletedWorkout } from '@/lib/sync/workout';
@@ -122,6 +123,11 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   const openLink = useCallback(
     (href: string, replace: boolean) => {
       const link = parseLink(href);
+      // Términos, privacidad y ayuda se leen en el navegador del teléfono.
+      if (link && ['/terms', '/privacy', '/support'].includes(link.path)) {
+        window.open(`https://www.forzaai.app${link.path}`, '_blank', 'noreferrer');
+        return;
+      }
       const section = link ? SECTIONS[link.path] : undefined;
       if (section) {
         goTo(section);
@@ -184,6 +190,8 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
       {/* Los avisos del teléfono son los mismos de la app actual: se programan según el plan y los ajustes. */}
       <DeviceReminders />
       <NativePush />
+      {/* Las compras son las de Apple y Google (RevenueCat), como en la app actual. */}
+      <RevenueCatInit userId={account.userId} />
       {children}
     </I18nProvider>
   );

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ChevronLeft, Check, X, Crown } from 'lucide-react';
 import type { EntitlementTier } from '@prisma/client';
 import type { Dictionary } from '@/i18n';
-import { TIER_LIMITS, TRIAL_LIMITS, showAds } from '@/server/entitlements';
+import { TIER_LIMITS, TRIAL_LIMITS, showAds } from '@/lib/plans/limits';
 import { PLAN_ORDER, PLAN_PRICE_USD, BASIC_PRICE_USD, GYM_PRICE_USD, FEATURE_ROWS } from './plans';
 import { PlanPriceSelector } from './plan-price-selector';
 import { TrialRecapCard } from './trial-recap';

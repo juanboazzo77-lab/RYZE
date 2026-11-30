@@ -1,6 +1,5 @@
-import 'server-only';
 import type { EntitlementTier } from '@prisma/client';
-import type { Feature } from '@/server/entitlements';
+import type { Feature } from '@/lib/plans/limits';
 import { type PlanDuration } from './plan-durations';
 
 /**

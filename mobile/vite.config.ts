@@ -22,9 +22,13 @@ export default defineConfig(({ mode }) => {
     base: './',
     plugins: [onlinePlugin(), react(), tailwindcss()],
     resolve: { alias: { '@': here('../src') } },
-    // Sólo estos tres valores entran en la app, y los tres son públicos. Se nombran uno por uno a propósito: lo que
-    // va dentro de la app lo puede leer cualquiera.
+    // Sólo estos valores entran en la app, y todos son públicos. Se nombran uno por uno a propósito: lo que va dentro
+    // de la app lo puede leer cualquiera. Las dos claves de compras son las "públicas del SDK" de RevenueCat (una por
+    // tienda); sin ellas la app anda igual, pero no se puede comprar.
     define: {
+      'process.env.NEXT_PUBLIC_REVENUECAT_IOS_KEY': JSON.stringify(env.NEXT_PUBLIC_REVENUECAT_IOS_KEY ?? ''),
+      'process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY': JSON.stringify(env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY ?? ''),
+      'process.env.NEXT_PUBLIC_REVENUECAT_API_KEY': JSON.stringify(''),
       __SUPABASE_URL__: JSON.stringify(supabaseUrl),
       __SUPABASE_ANON_KEY__: JSON.stringify(supabaseKey),
       __API_URL__: JSON.stringify(process.env.FORZA_API_URL || 'https://www.forzaai.app'),

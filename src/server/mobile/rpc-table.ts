@@ -17,6 +17,8 @@ const nutrition = () => import('@/features/nutrition/actions');
 const coachPages = () => import('./coach-pages');
 const memory = () => import('@/features/coach-memory/actions');
 const settingsPages = () => import('./settings-pages');
+const plansPage = () => import('./plans-page');
+const billing = () => import('@/features/billing/actions');
 const gymPages = () => import('./gym-pages');
 const gym = () => import('@/features/gym/actions');
 const gymClasses = () => import('@/features/gym/class-actions');
@@ -102,6 +104,9 @@ export const RPC_TABLE: RpcTable = {
   'gym.leaveWaitlist': from(gymClasses, 'leaveMyWaitlist'),
   'gym.joinChallenge': from(gymChallenges, 'joinMyChallenge'),
   'gym.leaveChallenge': from(gymChallenges, 'leaveMyChallenge'),
+  'plans.screen': from(plansPage, 'plansScreen'),
+  // Sólo vuelve a preguntarle a la tienda (vía RevenueCat) qué tiene pagado la cuenta de la sesión.
+  'billing.sync': from(billing, 'syncMyEntitlementAction'),
   // De la alimentación sólo lo que necesita internet: anotar pasa por la sincronización.
   'food.lookupBarcode': from(nutrition, 'lookupBarcodeAction'),
   'food.estimatePhoto': from(nutrition, 'estimateMealPhotoAction'),
