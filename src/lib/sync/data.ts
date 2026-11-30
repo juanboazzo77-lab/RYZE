@@ -104,6 +104,9 @@ export const appDataSchema = z.object({
     locale: z.string(),
     /** Falta en lo guardado por versiones anteriores de la app: se toma como que ya está completa. */
     needsOnboarding: z.boolean().optional(),
+    /** Para el resumen del inicio. */
+    sessionMinutes: z.number().int().nullable().optional(),
+    daysAvailable: z.number().int().nullable().optional(),
   }),
   /** Del más nuevo al más viejo. */
   weights: z.array(weightSchema),

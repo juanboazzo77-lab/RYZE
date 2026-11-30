@@ -17,6 +17,8 @@ const nutrition = () => import('@/features/nutrition/actions');
 const coachPages = () => import('./coach-pages');
 const memory = () => import('@/features/coach-memory/actions');
 const settingsPages = () => import('./settings-pages');
+const homePage = () => import('./home-extras');
+const training = () => import('@/features/training/actions');
 const plansPage = () => import('./plans-page');
 const billing = () => import('@/features/billing/actions');
 const gymPages = () => import('./gym-pages');
@@ -107,6 +109,8 @@ export const RPC_TABLE: RpcTable = {
   'plans.screen': from(plansPage, 'plansScreen'),
   // Sólo vuelve a preguntarle a la tienda (vía RevenueCat) qué tiene pagado la cuenta de la sesión.
   'billing.sync': from(billing, 'syncMyEntitlementAction'),
+  'home.extras': from(homePage, 'homeExtras'),
+  'training.shiftDays': from(training, 'shiftPlanWeekdays'),
   // De la alimentación sólo lo que necesita internet: anotar pasa por la sincronización.
   'food.lookupBarcode': from(nutrition, 'lookupBarcodeAction'),
   'food.estimatePhoto': from(nutrition, 'estimateMealPhotoAction'),

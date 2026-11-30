@@ -7,7 +7,7 @@ import type { MemberGym } from '@/server/gyms';
  * Tarjeta del gimnasio del socio: "Gimnasio × Forza AI", con el logo y el color del gimnasio. Los colores del
  * resto de la app ya vienen del layout; acá el color se usa además en el borde.
  */
-export function GymBrandCard({ gym, routineCount }: { gym: MemberGym; routineCount: number }) {
+export function GymBrandCard({ gym, routineCount }: { gym: Pick<MemberGym, 'name' | 'logoUrl'>; routineCount: number }) {
   const inner = (
     <>
       <div className="flex items-center gap-2.5">

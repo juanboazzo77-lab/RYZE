@@ -27,6 +27,8 @@ import { useSync, type SyncStatus } from '../use-sync';
 import { Button, Card, Screen } from '../ui';
 import { Login } from './Login';
 import { History } from './History';
+import { forgetHomeExtras } from '../use-home-extras';
+import { Home } from './Home';
 import { Nutrition } from './Nutrition';
 import { Progress } from './Progress';
 import { Ready, Session, Summary } from './Session';
@@ -214,6 +216,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
         await engine.clear({ discardPending: true });
         await clearDraftForGood().catch(() => undefined);
         await cancelDeviceReminders().catch(() => undefined);
+        forgetHomeExtras(account.userId);
         await signOut();
         toast.success(APP_TEXT[currentAppLocale()].accountDeleted);
         onSignedOut();
@@ -221,7 +224,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
     };
     window.addEventListener('forza:account-deleted', onDeleted);
     return () => window.removeEventListener('forza:account-deleted', onDeleted);
-  }, [engine, clearDraftForGood, onSignedOut]);
+  }, [engine, clearDraftForGood, onSignedOut, account.userId]);
 
   if (renewing) {
     return (
@@ -366,6 +369,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
     }
     await drafts.clear();
     await cancelDeviceReminders().catch(() => undefined);
+    forgetHomeExtras(account.userId);
     await signOut();
     onSignedOut();
   }
@@ -472,7 +476,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
       ) : (
         <>
           {activeCard}
-          <p className="text-lg font-bold">{s.hello}{data.profile.name ? `, ${data.profile.name.split(' ')[0]}` : ''}</p>
+          <Home t={t} locale={locale} data={data} userId={account.userId} draft={active} />
           <Weight
             data={data}
             pendingDates={new Set(state.outbox.filter((o) => o.type === 'weight.log').map((o) => (o.payload as { date: string }).date))}

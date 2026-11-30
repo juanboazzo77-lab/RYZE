@@ -20,6 +20,7 @@ const REMOTE: Record<string, string> = {
   'src/features/gym/class-actions.ts': here('./src/online/gym-actions.ts'),
   'src/features/gym/challenge-actions.ts': here('./src/online/gym-actions.ts'),
   'src/features/billing/actions.ts': here('./src/online/billing-actions.ts'),
+  'src/features/training/actions.ts': here('./src/online/training-actions.ts'),
   'src/features/account/actions.ts': here('./src/online/account-actions.ts'),
   'src/features/notifications/actions.ts': here('./src/online/notification-actions.ts'),
   'src/features/notifications/reminder-actions.ts': here('./src/online/notification-actions.ts'),
@@ -39,6 +40,7 @@ export function onlinePlugin(): Plugin {
     enforce: 'pre',
     async resolveId(source, importer, options) {
       if (source === 'next/link') return here('./src/online/next-link.tsx');
+      if (source === 'next/image') return here('./src/online/next-image.tsx');
       if (source === 'next/navigation') return here('./src/online/next-navigation.ts');
       if (!importer) return null;
       const found = await this.resolve(source, importer, { ...options, skipSelf: true });

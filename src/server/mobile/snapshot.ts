@@ -95,7 +95,7 @@ export async function buildSnapshot(
   const [profile, weights, plan, recent] = await Promise.all([
     db.profile.findUnique({
       where: { id: userId },
-      select: { name: true, email: true, timezone: true, unitSystem: true, weekStart: true, locale: true, onboardingCompletedAt: true },
+      select: { name: true, email: true, timezone: true, unitSystem: true, weekStart: true, locale: true, onboardingCompletedAt: true, sessionMinutes: true, daysAvailable: true },
     }),
     db.weightEntry.findMany({
       orderBy: { date: 'desc' },
