@@ -21,6 +21,16 @@ const EVENING_TIME: Record<EveningKind, [number, number]> = {
   LOG_MEALS: [21, 0],
 };
 
+/** Saca todos los avisos programados y los que quedaron a la vista (al cerrar sesión). */
+export async function cancelDeviceReminders(): Promise<void> {
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('LocalNotifications')) return;
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  await LocalNotifications.cancel({ notifications: ALL_IDS.map((id) => ({ id })) });
+  const delivered = await LocalNotifications.getDeliveredNotifications();
+  const ours = delivered.notifications.filter((n) => ALL_IDS.includes(n.id));
+  if (ours.length > 0) await LocalNotifications.removeDeliveredNotifications({ notifications: ours });
+}
+
 const localISO = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 

@@ -3,7 +3,8 @@
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/server/context';
 import { forUser } from '@/server/user-db';
-import { createSupabaseAdminClient, createSupabaseServerClient } from '@/server/supabase/server';
+import { createSupabaseServerClient } from '@/server/supabase/server';
+import { deleteUserAccount } from './delete';
 
 export interface Result<T = void> {
   ok?: boolean;
@@ -70,18 +71,10 @@ export async function exportUserData(): Promise<Result<string>> {
   return { ok: true, data: JSON.stringify(payload, null, 2) };
 }
 
-/**
- * Elimina la cuenta y todos sus datos (cascada desde auth.users -> profile ->
- * el resto de las tablas, ver prisma/schema.prisma). Irreversible.
- */
+/** Elimina la cuenta de quien tiene la sesión y la cierra. Irreversible. */
 export async function deleteAccount(): Promise<never> {
   const { userId } = await requireUser();
-
-  const admin = createSupabaseAdminClient();
-  const { error } = await admin.auth.admin.deleteUser(userId);
-  if (error) {
-    throw new Error(`No se pudo eliminar la cuenta: ${error.message}`);
-  }
+  await deleteUserAccount(userId);
 
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();

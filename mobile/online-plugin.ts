@@ -9,6 +9,13 @@ const root = here('..');
 const REMOTE: Record<string, string> = {
   'src/features/coach/actions.ts': here('./src/online/coach-actions.ts'),
   'src/features/coach-memory/actions.ts': here('./src/online/coach-memory-actions.ts'),
+  'src/features/settings/actions.ts': here('./src/online/settings-actions.ts'),
+  'src/features/sports/actions.ts': here('./src/online/sports-actions.ts'),
+  'src/features/coach-profile/actions.ts': here('./src/online/coach-profile-actions.ts'),
+  'src/features/account/actions.ts': here('./src/online/account-actions.ts'),
+  'src/features/notifications/actions.ts': here('./src/online/notification-actions.ts'),
+  'src/features/notifications/reminder-actions.ts': here('./src/online/notification-actions.ts'),
+  'src/features/notifications/device-token-actions.ts': here('./src/online/notification-actions.ts'),
 };
 
 /** Lo que nunca puede ir adentro de la app: lo puede leer cualquiera. */

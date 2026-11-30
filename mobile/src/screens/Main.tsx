@@ -10,6 +10,8 @@ import { PREFS_OP, readAppData, reducers } from '@/lib/sync/data';
 import { uuid } from '@/lib/sync/engine';
 import { FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP } from '@/lib/sync/nutrition';
 import { ACTIVITY_DELETE_OP, ACTIVITY_LOG_OP, WEIGHT_DELETE_OP } from '@/lib/sync/progress';
+import { DeviceReminders, cancelDeviceReminders } from '@/features/notifications/device-reminders';
+import { NativePush } from '@/features/notifications/native-push';
 import { completedWorkoutSchema, finishDraft, newDraft, WORKOUT_OP, type CompletedWorkout } from '@/lib/sync/workout';
 import { accessTokenFor, signOut, type Account } from '../account';
 import { setCurrentLink } from '../online/next-navigation';
@@ -172,9 +174,29 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   /** Todo lo de adentro usa los textos de la web en el idioma elegido. */
   const translated = (children: ReactNode) => (
     <I18nProvider locale={locale} t={t}>
+      {/* Los avisos del teléfono son los mismos de la app actual: se programan según el plan y los ajustes. */}
+      <DeviceReminders />
+      <NativePush />
       {children}
     </I18nProvider>
   );
+
+  // La cuenta ya no existe en el servidor: acá no queda nada para subir ni para guardar.
+  const clearDraftForGood = drafts.clear;
+  useEffect(() => {
+    const onDeleted = () => {
+      void (async () => {
+        await engine.clear({ discardPending: true });
+        await clearDraftForGood().catch(() => undefined);
+        await cancelDeviceReminders().catch(() => undefined);
+        await signOut();
+        toast.success(APP_TEXT[currentAppLocale()].accountDeleted);
+        onSignedOut();
+      })();
+    };
+    window.addEventListener('forza:account-deleted', onDeleted);
+    return () => window.removeEventListener('forza:account-deleted', onDeleted);
+  }, [engine, clearDraftForGood, onSignedOut]);
 
   if (renewing) {
     return (
@@ -295,6 +317,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
       return;
     }
     await drafts.clear();
+    await cancelDeviceReminders().catch(() => undefined);
     await signOut();
     onSignedOut();
   }

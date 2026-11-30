@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { GYM, fill } from '@/features/gym/copy';
 import { AppearanceView } from '@/features/settings/appearance-view';
+import { SettingsList } from '@/features/settings/settings-list';
 import type { Dictionary } from '@/i18n';
 import type { AppData } from '@/lib/sync/data';
 import { useText } from '../strings';
@@ -9,8 +11,8 @@ import { useTheme } from '../theme';
 import { Card } from '../ui';
 
 /**
- * Ajustes: tema, idioma y unidades funcionan sin señal. Lo demás se cambia con internet (el perfil y los objetivos
- * definen las calorías y lo que usa el coach, así que se calculan en el servidor).
+ * Ajustes: tema, idioma y unidades funcionan sin señal. Las secciones de la lista se cambian con internet (el perfil y
+ * los objetivos definen las calorías y lo que usa el coach, así que se calculan en el servidor).
  */
 export function Settings({
   t,
@@ -44,6 +46,7 @@ export function Settings({
     <>
       <h1 className="text-2xl font-bold tracking-tight">{t.settings.title}</h1>
       {failed ? <Card className="border-warning text-sm text-warning">{s.saveFailed}</Card> : null}
+      <SettingsList t={t} gym={{ title: GYM.memberTitle, desc: GYM.rowDesc }} />
       {data ? (
         <AppearanceView
           theme={theme}
@@ -55,8 +58,6 @@ export function Settings({
           }}
         />
       ) : null}
-      <Card className="text-sm text-muted-foreground">{s.settingsOnWeb}</Card>
-
       {confirmingLogout ? (
         <Card className="space-y-3 border-warning text-sm">
           <p>{s.logoutWarning}</p>

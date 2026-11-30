@@ -16,6 +16,14 @@ const coachScreen = () => import('./coach-screen');
 const nutrition = () => import('@/features/nutrition/actions');
 const coachPages = () => import('./coach-pages');
 const memory = () => import('@/features/coach-memory/actions');
+const settingsPages = () => import('./settings-pages');
+const settings = () => import('@/features/settings/actions');
+const sports = () => import('@/features/sports/actions');
+const coachProfile = () => import('@/features/coach-profile/actions');
+const account = () => import('@/features/account/actions');
+const notifications = () => import('@/features/notifications/actions');
+const reminders = () => import('@/features/notifications/reminder-actions');
+const deviceTokens = () => import('@/features/notifications/device-token-actions');
 
 export const RPC_TABLE: RpcTable = {
   'coach.screen': from(coachScreen, 'coachScreen'),
@@ -37,6 +45,27 @@ export const RPC_TABLE: RpcTable = {
   'memory.add': from(memory, 'addCoachMemory'),
   'memory.delete': from(memory, 'deleteCoachMemory'),
   'memory.clear': from(memory, 'clearCoachMemories'),
+  'settings.profile': from(settingsPages, 'profileScreen'),
+  'settings.goals': from(settingsPages, 'goalsScreen'),
+  'settings.updateProfile': from(settings, 'updateProfile'),
+  'settings.updateAppearance': from(settings, 'updateAppearance'),
+  'settings.updateGoal': from(settings, 'updateGoalAndTargets'),
+  'sports.screen': from(settingsPages, 'sportsScreen'),
+  'sports.addSport': from(sports, 'addSport'),
+  'sports.updateSport': from(sports, 'updateSport'),
+  'sports.deleteSport': from(sports, 'deleteSport'),
+  'sports.addCompetition': from(sports, 'addCompetition'),
+  'sports.deleteCompetition': from(sports, 'deleteCompetition'),
+  'coachProfile.screen': from(settingsPages, 'aboutScreen'),
+  'coachProfile.save': from(coachProfile, 'saveCoachProfile'),
+  'coachProfile.analyzePhysique': from(coachProfile, 'analyzePhysiqueAction'),
+  'account.export': from(account, 'exportUserData'),
+  // La de la web además redirige y usa cookies: la app tiene la suya, con el mismo borrado.
+  'account.delete': from(settingsPages, 'deleteMyAccount'),
+  'notifications.screen': from(settingsPages, 'notificationsScreen'),
+  'notifications.set': from(notifications, 'setNotificationPref'),
+  'notifications.reminderPlan': from(reminders, 'getReminderPlan'),
+  'notifications.saveToken': from(deviceTokens, 'saveDeviceToken'),
   // De la alimentación sólo lo que necesita internet: anotar pasa por la sincronización.
   'food.lookupBarcode': from(nutrition, 'lookupBarcodeAction'),
   'food.estimatePhoto': from(nutrition, 'estimateMealPhotoAction'),

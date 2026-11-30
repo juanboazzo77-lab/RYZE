@@ -7,7 +7,24 @@ import { Button } from '@/components/ui/button';
 import { useT } from '@/i18n/provider';
 import { exportUserData } from './actions';
 
-export function ExportButton() {
+function downloadFile(filename: string, content: string) {
+  const blob = new Blob([content], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export function ExportButton({
+  save = downloadFile,
+}: {
+  /** Cómo entregar el archivo. La app del teléfono no puede "descargar" como el navegador. */
+  save?: (filename: string, content: string) => void | Promise<void>;
+}) {
   const t = useT();
   const [pending, start] = useTransition();
 
@@ -18,15 +35,11 @@ export function ExportButton() {
         toast.error(t.account.exportError);
         return;
       }
-      const blob = new Blob([res.data], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `forza-ai-datos-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      try {
+        await save(`forza-ai-datos-${new Date().toISOString().slice(0, 10)}.json`, res.data);
+      } catch {
+        toast.error(t.account.exportError);
+      }
     });
   }
 

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { matchPath, type AppLink } from '@/lib/app-routes';
 import type { Tab } from '../shell';
 import { MemoryPage, NewPlanPage } from './coach';
+import { AboutPage, AccountPage, GoalsPage, NotificationsPage, ProfilePage, SportsPage } from './settings';
 import type { PageProps } from './types';
 
 export type PageTab = Tab | 'settings';
@@ -17,6 +18,12 @@ interface PageDef {
 const PAGES: PageDef[] = [
   { pattern: '/coach/memory', tab: 'coach', Component: MemoryPage },
   { pattern: '/coach/new-plan', tab: 'coach', Component: NewPlanPage },
+  { pattern: '/settings/profile', tab: 'settings', Component: ProfilePage },
+  { pattern: '/settings/goals', tab: 'settings', Component: GoalsPage },
+  { pattern: '/settings/sports', tab: 'settings', Component: SportsPage },
+  { pattern: '/settings/about', tab: 'settings', Component: AboutPage },
+  { pattern: '/settings/notifications', tab: 'settings', Component: NotificationsPage },
+  { pattern: '/settings/account', tab: 'settings', Component: AccountPage },
 ];
 
 /** Las direcciones que en la app son una de las secciones principales. */
