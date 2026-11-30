@@ -13,7 +13,7 @@ import { RejectedOperation, type Handler } from './apply';
  * cualquiera.
  */
 
-export type MobileTx = Pick<PrismaClient, 'weightEntry' | 'syncOp' | 'workout' | 'workoutPlan' | 'exercise' | 'food' | 'foodEntry' | 'dailyActivity' | 'profile'>;
+export type MobileTx = Pick<PrismaClient, 'weightEntry' | 'syncOp' | 'workout' | 'workoutPlan' | 'exercise' | 'food' | 'foodEntry' | 'dailyActivity' | 'profile' | 'meal'>;
 
 const MAX_DURATION_SECONDS = 24 * 60 * 60;
 

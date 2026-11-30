@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DateTime } from 'luxon';
-import { CalendarClock, CopyPlus, ListPlus, Plus, Sparkles } from 'lucide-react';
+import { Bookmark, CalendarClock, CopyPlus, ListPlus, Plus, Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -15,7 +16,7 @@ import { addDaysISO, localTodayISO } from '@/lib/date';
 import type { AppData } from '@/lib/sync/data';
 import { uuid, type QueuedOperation } from '@/lib/sync/engine';
 import {
-  dayData, foodAddSchema, foodUpdateSchema, itemFromEntry, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MAX_ITEMS, MEALS,
+  dayData, foodAddSchema, foodUpdateSchema, itemFromEntry, mealFromEntries, MEAL_SAVE_OP, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MAX_ITEMS, MEALS,
   type AddItem, type EntryView, type Meal, type Nutrition as NutritionData,
 } from '@/lib/sync/nutrition';
 import Link from '../online/next-link';
@@ -57,6 +58,8 @@ export function Nutrition({
   const [chosen, setChosen] = useState<string | null>(initialDate);
   const [addTo, setAddTo] = useState<Meal | null>(null);
   const [savedTo, setSavedTo] = useState<Meal | null>(null);
+  /** La comida del día que se está guardando como frecuente. */
+  const [naming, setNaming] = useState<Meal | null>(null);
   const [copying, setCopying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -169,6 +172,14 @@ export function Nutrition({
           label={t.nutrition.meals[m]}
           kcal={day.mealTotals[m].kcal}
           emptyText={t.nutrition.emptyMeal}
+          headerAction={
+            day.meals[m].length > 0 ? (
+              <Button variant="ghost" size="sm" className="text-xs text-muted-foreground" onClick={() => setNaming(m)}>
+                <Bookmark className="size-3.5" />
+                {t.nutrition.saveAsFrequent}
+              </Button>
+            ) : null
+          }
           footer={
             <>
               <Button variant="secondary" size="sm" onClick={() => setAddTo(m)}>
@@ -186,10 +197,60 @@ export function Nutrition({
         </MealCard>
       ))}
 
+      {naming ? (
+        <SaveMealSheet
+          t={t}
+          defaultName={t.nutrition.meals[naming]}
+          onSave={(name) =>
+            save(MEAL_SAVE_OP, mealFromEntries(uuid(), name, nutrition.entries.filter((e) => e.date === date && e.mealType === naming)))
+          }
+          onClose={() => setNaming(null)}
+        />
+      ) : null}
       {addTo ? <AddFoodSheet t={t} mealType={addTo} nutrition={nutrition} onAdd={add} onClose={() => setAddTo(null)} /> : null}
       {savedTo ? <SavedMealSheet t={t} mealType={savedTo} nutrition={nutrition} onAdd={add} onClose={() => setSavedTo(null)} /> : null}
       {copying ? <CopyDaySheet t={t} toDate={date} todayISO={todayISO} nutrition={nutrition} onAdd={add} onClose={() => setCopying(false)} /> : null}
     </div>
+  );
+}
+
+function SaveMealSheet({
+  t,
+  defaultName,
+  onSave,
+  onClose,
+}: {
+  t: Dictionary;
+  defaultName: string;
+  onSave: (name: string) => Promise<boolean>;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState(defaultName);
+  const [busy, setBusy] = useState(false);
+  return (
+    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t.nutrition.saveFrequentTitle}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-1.5">
+          <Label htmlFor="frequent-name">{t.nutrition.frequentNameLabel}</Label>
+          <Input id="frequent-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <Button
+          disabled={busy || name.trim().length < 2}
+          onClick={async () => {
+            setBusy(true);
+            if (await onSave(name)) {
+              toast.success(t.nutrition.toast.savedFrequent);
+              onClose();
+            } else setBusy(false);
+          }}
+        >
+          {t.common.save}
+        </Button>
+      </DialogContent>
+    </Dialog>
   );
 }
 

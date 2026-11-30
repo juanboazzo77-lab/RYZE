@@ -9,7 +9,7 @@ import { OnboardingWizard } from '@/features/onboarding/wizard';
 import { parseLink, type AppLink } from '@/lib/app-routes';
 import { PREFS_OP, readAppData, reducers } from '@/lib/sync/data';
 import { uuid } from '@/lib/sync/engine';
-import { FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP } from '@/lib/sync/nutrition';
+import { FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MEAL_SAVE_OP } from '@/lib/sync/nutrition';
 import { newFreeDraft } from '@/lib/sync/library';
 import { ACTIVITY_DELETE_OP, ACTIVITY_LOG_OP, WEIGHT_DELETE_OP } from '@/lib/sync/progress';
 import { RevenueCatInit } from '@/features/billing/revenuecat-init';
@@ -57,6 +57,7 @@ function opLabel(s: AppText, type: string, payload: unknown): string {
     [FOOD_ADD_OP]: s.opFoodAdd,
     [FOOD_UPDATE_OP]: s.opFoodUpdate,
     [FOOD_DELETE_OP]: s.opFoodDelete,
+    [MEAL_SAVE_OP]: s.opMealSave,
     [ACTIVITY_LOG_OP]: s.opSteps,
     [ACTIVITY_DELETE_OP]: s.opStepsDelete,
     [PREFS_OP]: s.opSettings,

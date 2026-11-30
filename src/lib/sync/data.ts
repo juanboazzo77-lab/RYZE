@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { z } from 'zod';
 import type { Reducer } from './engine';
 import { accessSchema, achievementSchema, activityDaySchema, addToStats, applyActivityOp, dayOnlySchema, statsDataSchema, weightGoalSchema, ACTIVITY_DELETE_OP, ACTIVITY_LOG_OP, WEIGHT_DELETE_OP } from './progress';
-import { applyFoodOp, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, nutritionSchema } from './nutrition';
+import { applyFoodOp, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MEAL_SAVE_OP, nutritionSchema } from './nutrition';
 import { applyCompleted, completedWorkoutSchema, WORKOUT_OP, type CompletedWorkout } from './workout';
 
 /**
@@ -191,6 +191,7 @@ export const reducers: Record<string, Reducer> = {
   [FOOD_ADD_OP]: foodReducer,
   [FOOD_UPDATE_OP]: foodReducer,
   [FOOD_DELETE_OP]: foodReducer,
+  [MEAL_SAVE_OP]: foodReducer,
   [WORKOUT_OP]: (data, op) => {
     const workout = completedWorkoutSchema.safeParse(op.payload);
     const training = trainingSchema.safeParse(data.training);

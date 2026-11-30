@@ -20,6 +20,8 @@ export const MAX_ITEMS = 50;
 export const FOOD_ADD_OP = 'food.add';
 export const FOOD_UPDATE_OP = 'food.update';
 export const FOOD_DELETE_OP = 'food.delete';
+/** Guardar una comida como "frecuente". */
+export const MEAL_SAVE_OP = 'meal.save';
 
 const dateISO = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const macroShape = { kcal: z.number(), proteinG: z.number(), carbsG: z.number(), fatG: z.number() };
@@ -111,6 +113,44 @@ export type FoodUpdate = z.infer<typeof foodUpdateSchema>;
 export const foodDeleteSchema = z.object({ entryId: z.string().uuid() });
 
 /**
+ * Una comida frecuente. Viaja con lo que se ve en el teléfono (incluido lo que todavía no subió), así no depende de que
+ * el servidor ya tenga esas entradas. El identificador se crea en el teléfono para no guardarla dos veces.
+ */
+export const mealSaveSchema = z.object({
+  mealId: z.string().uuid(),
+  name: z.string().trim().min(2).max(80),
+  items: z
+    .array(
+      z.object({
+        foodId: z.string().uuid().nullable(),
+        customName: z.string().min(1).max(200).nullable(),
+        name: z.string().min(1).max(200),
+        quantity,
+        unit,
+        kcal: amount,
+        proteinG: amount,
+        carbsG: amount,
+        fatG: amount,
+      }),
+    )
+    .min(1)
+    .max(MAX_ITEMS),
+});
+export type MealSave = z.infer<typeof mealSaveSchema>;
+
+/** Arma la comida frecuente con lo anotado en esa comida del día. */
+export const mealFromEntries = (mealId: string, name: string, entries: EntryRowData[]): MealSave => ({
+  mealId,
+  name: name.trim(),
+  items: [...entries]
+    .sort((a, b) => a.position - b.position)
+    .slice(0, MAX_ITEMS)
+    .map(({ foodId, customName, name: itemName, quantity: q, unit: u, kcal, proteinG, carbsG, fatG }) => ({
+      foodId, customName, name: itemName, quantity: q, unit: u, kcal, proteinG, carbsG, fatG,
+    })),
+});
+
+/**
  * Lo que cambia al editar una entrada, igual que en la web: los valores sólo se vuelven a calcular si la entrada es de
  * un alimento de la biblioteca y cambió la cantidad o la unidad.
  */
@@ -131,6 +171,11 @@ const nextPosition = (entries: EntryRowData[], date: string, meal: Meal) =>
 
 /** Aplicar dos veces el mismo cambio da lo mismo. Un cambio que no se entiende deja todo como estaba. */
 export function applyFoodOp(nutrition: Nutrition, type: string, payload: unknown): Nutrition {
+  if (type === MEAL_SAVE_OP) {
+    const p = mealSaveSchema.safeParse(payload);
+    if (!p.success || nutrition.meals.some((m) => m.id === p.data.mealId)) return nutrition;
+    return { ...nutrition, meals: [{ id: p.data.mealId, name: p.data.name, items: p.data.items }, ...nutrition.meals] };
+  }
   if (type === FOOD_ADD_OP) {
     const p = foodAddSchema.safeParse(payload);
     if (!p.success) return nutrition;

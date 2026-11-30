@@ -1,7 +1,8 @@
 import type { FoodEntrySource } from '@prisma/client';
 import { computeEntryMacros } from '@/lib/nutrition/food-math';
 import {
-  editedValues, foodAddSchema, foodDeleteSchema, foodUpdateSchema, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, type AddItem,
+  editedValues, foodAddSchema, foodDeleteSchema, foodUpdateSchema, mealSaveSchema, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP,
+  MEAL_SAVE_OP, type AddItem,
 } from '@/lib/sync/nutrition';
 import { RejectedOperation, type Handler } from './apply';
 import { checkDay } from './check-day';
@@ -32,6 +33,40 @@ async function stillCurrent(tx: MobileTx, id: string, at: Date) {
 
 export function buildFoodHandlers({ userId, timezone }: { userId: string; timezone: string }): Record<string, Handler<MobileTx>> {
   return {
+    /** Una comida guardada como frecuente desde el teléfono. */
+    [MEAL_SAVE_OP]: async (tx, { payload }) => {
+      const p = mealSaveSchema.safeParse(payload);
+      if (!p.success) throw new RejectedOperation('INVALID');
+      // Ya está (la app la mandó dos veces): no se duplica.
+      if (await tx.meal.findFirst({ where: { id: p.data.mealId }, select: { id: true } })) return;
+
+      const foodIds = [...new Set(p.data.items.flatMap((i) => (i.foodId ? [i.foodId] : [])))];
+      const foods = foodIds.length ? await tx.food.findMany({ where: { id: { in: foodIds } }, select: { id: true } }) : [];
+      const known = new Set(foods.map((f) => f.id));
+      try {
+        await tx.meal.create({
+          data: {
+            id: p.data.mealId,
+            userId,
+            name: p.data.name,
+            items: {
+              // Igual que en la web, queda el nombre aunque venga de la biblioteca.
+              create: p.data.items.map(({ name, foodId, customName, ...rest }, position) => ({
+                ...rest,
+                foodId: foodId && known.has(foodId) ? foodId : null,
+                customName: customName ?? name,
+                position,
+              })),
+            },
+          },
+        });
+      } catch (e) {
+        // El identificador ya lo usa otra comida que no es de esta persona.
+        if ((e as { code?: string }).code === 'P2002') throw new RejectedOperation('CONFLICT');
+        throw e;
+      }
+    },
+
     /** Uno o varios alimentos anotados en un día. */
     [FOOD_ADD_OP]: async (tx, { payload, at }) => {
       const p = foodAddSchema.safeParse(payload);
