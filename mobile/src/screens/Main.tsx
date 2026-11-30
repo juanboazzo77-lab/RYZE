@@ -10,12 +10,14 @@ import { parseLink, type AppLink } from '@/lib/app-routes';
 import { PREFS_OP, readAppData, reducers } from '@/lib/sync/data';
 import { uuid } from '@/lib/sync/engine';
 import { FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP } from '@/lib/sync/nutrition';
+import { newFreeDraft } from '@/lib/sync/library';
 import { ACTIVITY_DELETE_OP, ACTIVITY_LOG_OP, WEIGHT_DELETE_OP } from '@/lib/sync/progress';
 import { RevenueCatInit } from '@/features/billing/revenuecat-init';
 import { DeviceReminders, cancelDeviceReminders } from '@/features/notifications/device-reminders';
 import { NativePush } from '@/features/notifications/native-push';
 import { completedWorkoutSchema, finishDraft, newDraft, WORKOUT_OP, type CompletedWorkout } from '@/lib/sync/workout';
 import { accessTokenFor, signOut, type Account } from '../account';
+import { exerciseLibrary, setExerciseLibrary } from '../online/exercise-library';
 import { setCurrentLink } from '../online/next-navigation';
 import { setRpcSession, setUploadPending } from '../online/rpc';
 import { findPage, SECTIONS } from '../pages';
@@ -98,6 +100,8 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   const [leaving, setLeaving] = useState(false);
 
   const data = loaded ? readAppData(engine.view(reducers)) : null;
+  // El buscador de ejercicios (compartido con la web) busca en lo guardado.
+  setExerciseLibrary(data?.training?.library ?? []);
   // El idioma de la cuenta; antes de saberlo, el del teléfono.
   const locale = data ? normalizeLocale(data.profile.locale.toLowerCase()) : deviceLocale();
   const s = APP_TEXT[locale];
@@ -326,6 +330,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
         t={t}
         draft={active}
         history={data?.training?.history}
+        library={exerciseLibrary()}
         saveError={drafts.saveError}
         update={drafts.update}
         onMinimize={() => setSessionOpen(false)}
@@ -470,7 +475,17 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
         ) : (
           <>
             {activeCard}
-            <Train t={t} data={data} hasActive={Boolean(active)} onPick={pickDay} onHistory={() => setHistoryOpen(true)} />
+            <Train
+              t={t}
+              data={data}
+              hasActive={Boolean(active)}
+              onPick={pickDay}
+              onHistory={() => setHistoryOpen(true)}
+              onFree={() => {
+                void drafts.update((d) => d ?? newFreeDraft(t.training.freeWorkout, uuid, new Date())).catch(() => undefined);
+                setSessionOpen(true);
+              }}
+            />
           </>
         )
       ) : (

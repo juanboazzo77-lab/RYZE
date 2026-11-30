@@ -17,6 +17,7 @@ const nutrition = () => import('@/features/nutrition/actions');
 const coachPages = () => import('./coach-pages');
 const memory = () => import('@/features/coach-memory/actions');
 const settingsPages = () => import('./settings-pages');
+const trainingPages = () => import('./training-pages');
 const homePage = () => import('./home-extras');
 const training = () => import('@/features/training/actions');
 const plansPage = () => import('./plans-page');
@@ -110,7 +111,24 @@ export const RPC_TABLE: RpcTable = {
   // Sólo vuelve a preguntarle a la tienda (vía RevenueCat) qué tiene pagado la cuenta de la sesión.
   'billing.sync': from(billing, 'syncMyEntitlementAction'),
   'home.extras': from(homePage, 'homeExtras'),
-  'training.shiftDays': from(training, 'shiftPlanWeekdays'),
+  'training.shiftPlanWeekdays': from(training, 'shiftPlanWeekdays'),
+  'training.plans': from(trainingPages, 'plansScreen'),
+  'training.planEditor': from(trainingPages, 'planEditorScreen'),
+  'training.exercise': from(trainingPages, 'exerciseScreen'),
+  'training.exerciseGuide': from(trainingPages, 'exerciseGuideScreen'),
+  'training.workout': from(trainingPages, 'workoutScreen'),
+  // Las de la web redirigen: la app usa las suyas, con la misma parte que guarda.
+  'training.createPlan': from(trainingPages, 'createMyPlan'),
+  'training.deletePlan': from(trainingPages, 'deleteMyPlan'),
+  'training.updatePlan': from(training, 'updatePlan'),
+  'training.addPlanDay': from(training, 'addPlanDay'),
+  'training.updatePlanDay': from(training, 'updatePlanDay'),
+  'training.deletePlanDay': from(training, 'deletePlanDay'),
+  'training.addPlanExercise': from(training, 'addPlanExercise'),
+  'training.updatePlanExercise': from(training, 'updatePlanExercise'),
+  'training.deletePlanExercise': from(training, 'deletePlanExercise'),
+  'training.reorderPlanExercises': from(training, 'reorderPlanExercises'),
+  'training.createExercise': from(training, 'createExercise'),
   // De la alimentación sólo lo que necesita internet: anotar pasa por la sincronización.
   'food.lookupBarcode': from(nutrition, 'lookupBarcodeAction'),
   'food.estimatePhoto': from(nutrition, 'estimateMealPhotoAction'),

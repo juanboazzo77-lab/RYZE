@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, Dumbbell, MoreHorizontal, Plus, Timer, Trash2, Trophy, X } from 'lucide-react';
+import { Check, ChevronLeft, Dumbbell, MoreHorizontal, Plus, Timer, Trophy, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ExercisePicker } from '@/features/training/exercise-picker';
 import { primeRestAudio, RestTimer } from '@/features/training/rest-timer';
 import { Countdown, elapsedStr, SET_GRID, SetRow } from '@/features/training/session-parts';
 import { endRestActivity } from '@/features/widgets/native';
 import type { Dictionary } from '@/i18n';
-import type { TrainingPlan, Training } from '@/lib/sync/data';
+import type { LibraryExercise, TrainingPlan, Training } from '@/lib/sync/data';
+import { addExercise, swapExercise } from '@/lib/sync/library';
 import {
   addSet, patchSet, progress, removeExercise, removeSet, volumeKg,
   type CompletedWorkout, type Draft, type DraftExercise, type ExerciseHistory,
@@ -16,7 +18,9 @@ import { fireConfetti } from '@/lib/confetti';
 import { cn } from '@/lib/utils';
 import { uuid } from '@/lib/sync/engine';
 import { interpolate } from '@/i18n/interpolate';
+import { findExercise } from '../online/exercise-library';
 import { useAppLocale, useText } from '../strings';
+import { ExerciseTools } from './SessionTools';
 
 type PlanDay = TrainingPlan['days'][number];
 
@@ -104,6 +108,7 @@ export function Session({
   t,
   draft,
   history,
+  library,
   saveError,
   update,
   onMinimize,
@@ -113,6 +118,8 @@ export function Session({
   t: Dictionary;
   draft: Draft;
   history: Training['history'];
+  /** Los ejercicios guardados en el teléfono, para sumar o cambiar sin señal. */
+  library: LibraryExercise[];
   saveError: boolean;
   update: Update;
   onMinimize: () => void;
@@ -219,6 +226,8 @@ export function Session({
               ex={ex}
               index={i}
               past={history?.[ex.exerciseId]}
+              library={library}
+              usedIds={draft.exercises.map((e) => e.exerciseId)}
               change={change}
               onCompleted={() => {
                 primeRestAudio();
@@ -226,6 +235,19 @@ export function Session({
               }}
             />
           ))}
+          {library.length > 0 ? (
+            <ExercisePicker
+              onPick={(exerciseId) => {
+                const picked = findExercise(exerciseId);
+                if (picked) change((d) => addExercise(d, picked, uuid));
+              }}
+            >
+              <Button variant="outline" className="w-full rounded-2xl border-dashed">
+                <Plus className="size-4" />
+                {t.training.addExercise}
+              </Button>
+            </ExercisePicker>
+          ) : null}
         </div>
       </div>
 
@@ -264,8 +286,10 @@ export function Session({
 }
 
 function ExerciseCard({
-  t, ex, index, past, change, onCompleted,
+  t, ex, index, past, library, usedIds, change, onCompleted,
 }: {
+  library: LibraryExercise[];
+  usedIds: string[];
   t: Dictionary;
   ex: DraftExercise;
   index: number;
@@ -324,12 +348,17 @@ function ExerciseCard({
       </div>
 
       {tools ? (
-        <div className="flex border-t bg-secondary/40 px-2 py-1.5">
-          <Button variant="ghost" size="sm" className="h-8 gap-1 px-2 text-xs text-destructive" onClick={() => change((d) => removeExercise(d, ex.id))}>
-            <Trash2 className="size-3.5" />
-            {t.training.remove}
-          </Button>
-        </div>
+        <ExerciseTools
+          t={t}
+          ex={ex}
+          library={library}
+          usedIds={usedIds}
+          onSwap={(next) => {
+            change((d) => swapExercise(d, ex.id, next));
+            setTools(false);
+          }}
+          onRemove={() => change((d) => removeExercise(d, ex.id))}
+        />
       ) : null}
 
       <div className="px-3 pb-3">

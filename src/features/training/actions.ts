@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { Locale, MuscleGroup } from '@prisma/client';
 import { requireUser } from '@/server/context';
+import { createManualPlan, removePlan } from './plan-core';
 import { forUser, type UserDb } from '@/server/user-db';
 import { prisma } from '@/server/db';
 import {
@@ -88,13 +89,9 @@ export async function createPlan(raw: CreatePlanInput): Promise<never | Result> 
   const parsed = createPlanSchema.safeParse(raw);
   if (!parsed.success) return { error: 'INVALID' };
   const { userId } = await requireUser();
-  const db = forUser(userId);
-  const plan = await db.workoutPlan.create({
-    data: { userId, name: parsed.data.name, source: 'MANUAL' },
-    select: { id: true },
-  });
+  const id = await createManualPlan(userId, parsed.data.name);
   revalidatePath('/training');
-  redirect(`/training/plans/${plan.id}`);
+  redirect(`/training/plans/${id}`);
 }
 
 export async function updatePlan(raw: UpdatePlanInput): Promise<Result> {
@@ -129,18 +126,7 @@ export async function deletePlan(raw: { id: string }): Promise<never | Result> {
   const parsed = idSchema.safeParse(raw);
   if (!parsed.success) return { error: 'INVALID' };
   const { userId, profile } = await requireUser();
-  const db = forUser(userId);
-  const plan = await db.workoutPlan.findFirst({
-    where: { id: parsed.data.id },
-    select: { source: true },
-  });
-  await db.workoutPlan.deleteMany({ where: { id: parsed.data.id } });
-  if (plan?.source === 'AI') {
-    // Le devolvemos el lugar en el cupo mensual: si borra una rutina de IA
-    // que no le sirvió, puede generar otra en su lugar sin esperar al mes que viene.
-    const { refundPlanGeneration } = await import('@/server/ai/usage');
-    await refundPlanGeneration(userId, profile.timezone).catch(() => {});
-  }
+  await removePlan(userId, profile.timezone, parsed.data.id);
   revalidatePath('/training');
   redirect('/training');
 }

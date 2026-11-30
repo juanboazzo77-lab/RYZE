@@ -39,7 +39,7 @@
 @source '../../src/components/upsell-card.tsx';
 @source '../../src/features/onboarding';
 @source '../../src/features/dashboard';
-@source '../../src/features/training/shift-days.tsx';
+@source '../../src/features/training';
 @source '../../src/features/sports/competition-banner-view.tsx';
 @source '../../src/features/coach-profile/nudge-view.tsx';
 @source '../../src/features/billing';

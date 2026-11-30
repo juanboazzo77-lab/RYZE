@@ -5,6 +5,8 @@ import { PROTOCOL_VERSION, type Snapshot } from '@/lib/sync/protocol';
 import { nutritionSnapshot, type NutritionDb } from './nutrition-snapshot';
 import { progressSnapshot, type ProgressDb } from './progress-snapshot';
 
+/** Hoy son unos 200; el tope es sólo para que la descarga no crezca sin control. */
+const MAX_LIBRARY = 1500;
 /** Algo más de un año de registros diarios. */
 const MAX_WEIGHTS = 400;
 /** Alcanza para saber qué se hizo esta semana en cualquier zona horaria, y la anterior. */
@@ -12,7 +14,7 @@ const RECENT_DAYS = 15;
 /** Entrenamientos anteriores que se miran para saber qué se hizo "la última vez" en cada ejercicio. */
 const HISTORY_WORKOUTS = 20;
 
-export type SnapshotDb = Pick<PrismaClient, 'weightEntry' | 'profile' | 'workoutPlan' | 'workout' | 'personalRecord'> & NutritionDb & ProgressDb;
+export type SnapshotDb = Pick<PrismaClient, 'weightEntry' | 'profile' | 'workoutPlan' | 'workout' | 'personalRecord' | 'exercise'> & NutritionDb & ProgressDb;
 
 /** Los últimos entrenamientos terminados, con sus series y récords, para el historial sin conexión. */
 async function pastWorkouts(db: SnapshotDb) {
@@ -144,7 +146,20 @@ export async function buildSnapshot(
   const past = await pastWorkouts(db);
   const nutrition = await nutritionSnapshot(db, profile.timezone, now);
   const progress = await progressSnapshot(db, profile.timezone, now);
-  const history = await exerciseHistory(db, [...new Set(plan?.days.flatMap((d) => d.exercises.map((e) => e.exerciseId)) ?? [])]);
+  // La biblioteca no es de una sola persona: se piden los de Forza AI y, de los creados, sólo los propios.
+  const library = await db.exercise.findMany({
+    where: { OR: [{ isCustom: false }, { createdById: userId }] },
+    orderBy: { name: 'asc' },
+    take: MAX_LIBRARY,
+    select: { id: true, name: true, type: true, primaryMuscle: true, equipment: true },
+  });
+  // "La última vez" de los ejercicios de la rutina y de los hechos hace poco (sirve para el entrenamiento libre).
+  const history = await exerciseHistory(db, [
+    ...new Set([
+      ...(plan?.days.flatMap((d) => d.exercises.map((e) => e.exerciseId)) ?? []),
+      ...past.flatMap((w) => w.exercises.map((e) => e.exerciseId)),
+    ]),
+  ]);
 
   const { onboardingCompletedAt, ...shownProfile } = profile;
   const data: AppData = {
@@ -175,6 +190,7 @@ export async function buildSnapshot(
       ),
       history,
       past,
+      library,
     },
     nutrition,
     ...progress,

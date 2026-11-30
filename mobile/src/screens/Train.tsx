@@ -1,9 +1,12 @@
-import { History as HistoryIcon, Play } from 'lucide-react';
+import { Dumbbell, History as HistoryIcon, ListChecks, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { NewPlanButton } from '@/features/training/new-plan-button';
+import { ShiftDaysControls } from '@/features/training/shift-days';
 import { WEEK_BUTTONS, WeekLayout } from '@/features/training/week-layout';
 import type { Dictionary } from '@/i18n';
 import type { AppData } from '@/lib/sync/data';
 import { weekFromTraining } from '@/lib/sync/week';
+import Link from '../online/next-link';
 import { useText } from '../strings';
 import { useNow } from '../use-now';
 import { Card } from '../ui';
@@ -14,7 +17,10 @@ export function Train({
   hasActive,
   onPick,
   onHistory,
+  onFree,
 }: {
+  /** Empezar un entrenamiento libre. */
+  onFree: () => void;
   t: Dictionary;
   data: AppData;
   /** Hay un entrenamiento en curso: no se ofrece empezar otro arriba. */
@@ -32,10 +38,19 @@ export function Train({
     <>
       <div className="space-y-3">
         <h1 className="text-3xl font-extrabold tracking-tight">{t.training.title}</h1>
-        <Button variant="outline" size="sm" className="rounded-full" onClick={onHistory}>
-          <HistoryIcon className="size-4" />
-          {t.training.history.title}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <NewPlanButton />
+          <Button variant="outline" size="sm" className="rounded-full" asChild>
+            <Link href="/training/plans">
+              <ListChecks className="size-4" />
+              {t.training.plans}
+            </Link>
+          </Button>
+          <Button variant="outline" size="sm" className="rounded-full" onClick={onHistory}>
+            <HistoryIcon className="size-4" />
+            {t.training.history.title}
+          </Button>
+        </div>
       </div>
       {!training ? (
         <Card className="text-sm text-muted-foreground">{s.needOnce}</Card>
@@ -72,6 +87,13 @@ export function Train({
           }}
         />
       )}
+      {plan ? <ShiftDaysControls /> : null}
+      {training && !hasActive ? (
+        <Button variant="outline" className="h-12 w-full rounded-2xl border-dashed text-base font-semibold" onClick={onFree}>
+          <Dumbbell className="size-4" />
+          {t.training.freeWorkout}
+        </Button>
+      ) : null}
     </>
   );
 }

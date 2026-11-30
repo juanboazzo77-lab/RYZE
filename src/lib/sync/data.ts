@@ -64,7 +64,18 @@ export const pastWorkoutSchema = z.object({
   ),
 });
 
+/** Un ejercicio de la biblioteca (los de Forza AI y los propios), para poder sumarlo sin señal. */
+export const libraryExerciseSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.enum(['STRENGTH', 'CARDIO']),
+  primaryMuscle: z.string(),
+  equipment: z.string().nullable(),
+});
+export type LibraryExercise = z.infer<typeof libraryExerciseSchema>;
+
 export const trainingSchema = z.object({
+  library: z.array(libraryExerciseSchema).optional(),
   /** La rutina activa, o null si no tiene. */
   plan: z
     .object({
