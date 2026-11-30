@@ -49,7 +49,7 @@ export function PlansListPage({ t }: PageProps) {
 export function PlanEditorPage({ t, params }: PageProps) {
   return (
     <div className="space-y-4">
-      <PageHeader back={{ href: '/training/plans', label: t.training.plans }} />
+      <PageHeader back={toTraining(t)} />
       <RemoteScreen<ComponentProps<typeof PlanEditorView>['plan'] | null> action="training.planEditor" args={{ id: params.planId }}>
         {(plan) => (plan ? <PlanEditorView plan={plan} /> : <Missing />)}
       </RemoteScreen>

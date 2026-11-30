@@ -1,14 +1,19 @@
 import { useState, type FormEvent } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { getDictionary } from '@/i18n';
+import { cn } from '@/lib/utils';
+import logo from '../../../public/brand/logo.png';
 import { signIn, signUp, type Account } from '../account';
 import { useOnline } from '../platform/use-online';
 import { deviceLocale, useText } from '../strings';
-import { Button, Card, Input, Screen } from '../ui';
 
 const WEB = 'https://www.forzaai.app';
 /** Lo mínimo que pide la web. */
 const MIN_PASSWORD = 8;
 
+/** Entrar y crear la cuenta, con el mismo diseño que la web (`src/app/(auth)`). */
 export function Login({ onSignedIn, notice, email: fixedEmail, onCancel }: {
   onSignedIn: (account: Account) => void;
   notice?: string;
@@ -62,60 +67,76 @@ export function Login({ onSignedIn, notice, email: fixedEmail, onCancel }: {
     setPassword('');
   };
   const [before, middle, after] = t.auth.legalNotice.split(/\{terms\}|\{privacy\}/);
-  const legal = (href: string, label: string) => (
-    <a href={href} target="_blank" rel="noreferrer" className="underline">{label}</a>
+  // Estas páginas se abren en el navegador del teléfono.
+  const external = (href: string, label: string, className: string) => (
+    <a href={`${WEB}${href}`} target="_blank" rel="noreferrer" className={className}>{label}</a>
   );
+  const shownMessage = message ?? notice;
 
   return (
-    <Screen>
-      <Card>
-        <form onSubmit={submit} className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">{registering ? t.auth.signUp : s.loginTitle}</h2>
-          {registering ? null : <p className="text-sm text-muted-foreground">{notice ?? s.loginIntro}</p>}
-          {message ? <p role="status" className="rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">{message}</p> : null}
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-[calc(2.5rem+env(safe-area-inset-top))]">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 text-center">
+          <h1 className="inline-flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <span className="grid size-12 place-items-center rounded-xl border bg-white p-1.5 shadow-sm">
+              <img src={logo} alt="" width={36} height={36} />
+            </span>
+            {t.common.appName}
+          </h1>
+          <p className="mt-3 text-sm text-muted-foreground">{t.auth.tagline}</p>
+        </div>
+
+        <form onSubmit={submit} className="flex flex-col gap-4 rounded-xl border bg-card p-6 shadow-sm">
           {registering ? (
-            <label className="flex flex-col gap-1.5 text-sm font-medium">
-              {t.auth.name}
-              <Input type="text" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
-            </label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="name">{t.auth.name}</Label>
+              <Input id="name" type="text" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className="text-base" />
+            </div>
           ) : null}
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            {s.email}
-            <Input type="email" autoComplete="email" autoCapitalize="none" required value={email} readOnly={Boolean(fixedEmail)} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            {s.password}
-            <Input type="password" autoComplete={registering ? 'new-password' : 'current-password'} required value={password} onChange={(e) => setPassword(e.target.value)} />
-          </label>
-          {error ? <p role="alert" className="text-sm text-warning">{error}</p> : null}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="email">{t.auth.email}</Label>
+            {/* La letra de 16 px evita que el iPhone agrande la pantalla al tocar el campo. */}
+            <Input id="email" type="email" autoComplete="email" autoCapitalize="none" required value={email} readOnly={Boolean(fixedEmail)} onChange={(e) => setEmail(e.target.value)} className={cn('text-base', fixedEmail && 'text-muted-foreground')} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="password">{t.auth.password}</Label>
+              {registering ? null : external('/forgot-password', t.auth.forgotPassword, 'relative text-xs text-muted-foreground after:absolute after:-inset-2')}
+            </div>
+            <Input id="password" type="password" autoComplete={registering ? 'new-password' : 'current-password'} required value={password} onChange={(e) => setPassword(e.target.value)} className="text-base" />
+          </div>
+
+          {error ? (
+            <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
+          ) : shownMessage ? (
+            <p role="status" className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">{shownMessage}</p>
+          ) : null}
           {!online ? <p className="text-sm text-warning">{s.loginNeedsSignal}</p> : null}
-          <Button type="submit" disabled={busy || !online}>
-            {busy ? (registering ? t.auth.creatingAccount : s.entering) : registering ? t.auth.signUp : s.enter}
+
+          <Button type="submit" size="lg" className="w-full" disabled={busy || !online}>
+            {busy ? (registering ? t.auth.creatingAccount : t.auth.signingIn) : registering ? t.auth.signUp : t.auth.signIn}
           </Button>
-          {onCancel ? <Button variant="outline" onClick={onCancel}>{s.stayOffline}</Button> : null}
+          {onCancel ? <Button type="button" variant="outline" className="w-full" onClick={onCancel}>{s.stayOffline}</Button> : null}
+
+          {registering ? (
+            <p className="text-center text-xs text-muted-foreground">
+              {before}
+              {external('/terms', t.auth.termsLink, 'underline')}
+              {middle}
+              {external('/privacy', t.auth.privacyLink, 'underline')}
+              {after}
+            </p>
+          ) : null}
+          {fixedEmail ? null : (
+            <p className="text-center text-sm text-muted-foreground">
+              {registering ? t.auth.haveAccount : t.auth.noAccount}{' '}
+              <button type="button" onClick={toggle} className="py-1 font-medium text-foreground">
+                {registering ? t.auth.signIn : t.auth.signUp}
+              </button>
+            </p>
+          )}
         </form>
-      </Card>
-      {fixedEmail ? null : (
-        <p className="text-center text-sm text-muted-foreground">
-          {registering ? t.auth.haveAccount : t.auth.noAccount}{' '}
-          <button type="button" onClick={toggle} className="py-2 font-semibold text-foreground underline">
-            {registering ? t.auth.signIn : t.auth.signUp}
-          </button>
-        </p>
-      )}
-      {registering ? (
-        <p className="text-center text-xs text-muted-foreground">
-          {before}
-          {legal(`${WEB}/terms`, t.auth.termsLink)}
-          {middle}
-          {legal(`${WEB}/privacy`, t.auth.privacyLink)}
-          {after}
-        </p>
-      ) : (
-        <p className="text-center text-xs text-muted-foreground">
-          {legal(`${WEB}/forgot-password`, t.auth.forgotPassword)}
-        </p>
-      )}
-    </Screen>
+      </div>
+    </div>
   );
 }

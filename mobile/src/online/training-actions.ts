@@ -2,6 +2,7 @@
  * En la app reemplaza a `src/features/training/actions.ts` (ver `online-plugin.ts`). Entrenar no pasa por acá: eso
  * funciona sin señal. Buscar ejercicios se contesta con la biblioteca guardada; lo demás necesita internet.
  */
+import { toast } from 'sonner';
 import type * as web from '@/features/training/actions';
 import { searchLibrary } from '@/lib/sync/library';
 import { exerciseLibrary, rememberCreated } from './exercise-library';
@@ -47,9 +48,13 @@ const sendDeletePlan = remoteAction<(raw: unknown) => Promise<Reply>>('training.
 
 export const deletePlan = (async (raw: unknown) => {
   const result = await sendDeletePlan(raw);
-  if (result.error) return { error: result.error };
+  if (result.error) {
+    // La fila no muestra la respuesta: sin este aviso, sin señal parecería que el botón no hace nada.
+    toast.error(result.error);
+    return { error: result.error };
+  }
   window.dispatchEvent(new Event('forza:refresh'));
-  window.dispatchEvent(new CustomEvent('forza:replace', { detail: '/training/plans' }));
+  window.dispatchEvent(new CustomEvent('forza:replace', { detail: '/training' }));
   return undefined;
 }) as unknown as Actions['deletePlan'];
 

@@ -143,6 +143,11 @@ export async function buildSnapshot(
     }),
   ]);
   if (!profile) throw new Error('SIN_PERFIL');
+  // La lista de rutinas, en el mismo orden que en la web.
+  const plans = await db.workoutPlan.findMany({
+    orderBy: [{ isActive: 'desc' }, { updatedAt: 'desc' }],
+    select: { id: true, name: true, isActive: true, _count: { select: { days: true } } },
+  });
   const past = await pastWorkouts(db);
   const nutrition = await nutritionSnapshot(db, profile.timezone, now);
   const progress = await progressSnapshot(db, profile.timezone, now);
@@ -191,6 +196,7 @@ export async function buildSnapshot(
       history,
       past,
       library,
+      plans: plans.map((p) => ({ id: p.id, name: p.name, isActive: p.isActive, dayCount: p._count.days })),
     },
     nutrition,
     ...progress,

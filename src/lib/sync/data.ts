@@ -76,6 +76,8 @@ export type LibraryExercise = z.infer<typeof libraryExerciseSchema>;
 
 export const trainingSchema = z.object({
   library: z.array(libraryExerciseSchema).optional(),
+  /** Todas las rutinas, para la lista de abajo de Entrenar (la activa primero). */
+  plans: z.array(z.object({ id: z.string(), name: z.string(), isActive: z.boolean(), dayCount: z.number().int() })).optional(),
   /** La rutina activa, o null si no tiene. */
   plan: z
     .object({

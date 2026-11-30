@@ -41,7 +41,6 @@ import { Progress } from './Progress';
 import { Ready, Session, Summary } from './Session';
 import { Settings } from './Settings';
 import { Train } from './Train';
-import { Weight } from './Weight';
 
 function rejectedReason(s: AppText, reason: string): string {
   const reasons: Record<string, string> = {
@@ -519,11 +518,6 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
         <>
           {activeCard}
           <Home t={t} locale={locale} data={data} userId={account.userId} draft={active} />
-          <Weight
-            data={data}
-            pendingDates={new Set(state.outbox.filter((o) => o.type === 'weight.log').map((o) => (o.payload as { date: string }).date))}
-            onSave={(date, weightKg) => change('weight.log', { date, weightKg })}
-          />
         </>
       )}
     </Shell>,
