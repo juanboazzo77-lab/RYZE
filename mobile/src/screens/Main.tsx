@@ -400,20 +400,26 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
     onSignedOut();
   }
 
-  const syncCard = (
-    <Card className="flex items-center justify-between gap-3">
-      <p className="flex min-w-0 items-center gap-2 text-sm" role="status">
-        {status === 'auth' ? <AlertTriangle className="size-4 shrink-0 text-warning" /> : pending > 0 || status === 'offline' ? <CloudOff className="size-4 shrink-0 text-muted-foreground" /> : <Check className="size-4 shrink-0 text-primary" />}
-        <span className="min-w-0">{syncText(s, status, pending)}</span>
-      </p>
-      {status === 'auth' ? (
-        <Button className="shrink-0" onClick={() => setRenewing(true)}>{s.enter}</Button>
-      ) : (
-        <button type="button" aria-label={s.syncNow} onClick={() => void syncNow()} disabled={status === 'syncing'} className="shrink-0 rounded-lg border p-2.5 disabled:opacity-50">
-          <RefreshCw className={`size-4 ${status === 'syncing' ? 'animate-spin' : ''}`} />
-        </button>
-      )}
-    </Card>
+  /** El estado de lo que falta subir: una etiqueta chica, para que no le saque lugar a la pantalla. */
+  const syncChip = (
+    <div className="flex justify-end">
+      <div className={`inline-flex max-w-full items-center gap-1 rounded-full border bg-card py-0.5 pl-2.5 pr-0.5 text-[11px] ${status === 'auth' ? 'border-warning' : ''}`}>
+        <p className="flex min-w-0 items-center gap-1.5 text-muted-foreground" role="status">
+          {status === 'auth' ? <AlertTriangle className="size-3 shrink-0 text-warning" /> : pending > 0 || status === 'offline' ? <CloudOff className="size-3 shrink-0" /> : <Check className="size-3 shrink-0 text-primary" />}
+          <span className="min-w-0">{syncText(s, status, pending)}</span>
+        </p>
+        {status === 'auth' ? (
+          <button type="button" onClick={() => setRenewing(true)} className="shrink-0 rounded-full bg-primary px-3 py-1.5 font-semibold text-primary-foreground">
+            {s.enter}
+          </button>
+        ) : (
+          // El dibujo es chico, pero el lugar para tocar no: se agranda con el margen invisible.
+          <button type="button" aria-label={s.syncNow} onClick={() => void syncNow()} disabled={status === 'syncing'} className="relative grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground after:absolute after:-inset-2 disabled:opacity-50">
+            <RefreshCw className={`size-3 ${status === 'syncing' ? 'animate-spin' : ''}`} />
+          </button>
+        )}
+      </div>
+    </div>
   );
 
   const rejected =
@@ -452,7 +458,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
       // En el inicio y los ajustes el estado se ve siempre; en el resto, sólo cuando hay algo que saber.
       banner={
         <>
-          {(!page && (settings || tab === 'home')) || !upToDate ? syncCard : null}
+          {(!page && (settings || tab === 'home')) || !upToDate ? syncChip : null}
           {rejected}
         </>
       }
