@@ -4,6 +4,7 @@ import type { Tab } from '../shell';
 import { MemoryPage, NewPlanPage } from './coach';
 import { AboutPage, AccountPage, GoalsPage, NotificationsPage, ProfilePage, SportsPage } from './settings';
 import { CalendarPage, CheckinPage, FriendsPage, MealPlanPage, NutritionHistoryPage, PhotosPage, ReportPage } from './progress';
+import { GymChallengesPage, GymClassesPage, GymHubPage, GymSettingsPage } from './gym';
 import type { PageProps } from './types';
 
 export type PageTab = Tab | 'settings';
@@ -26,6 +27,10 @@ const PAGES: PageDef[] = [
   { pattern: '/calendar', tab: 'home', Component: CalendarPage },
   { pattern: '/nutrition/plan', tab: 'nutrition', Component: MealPlanPage },
   { pattern: '/nutrition/history', tab: 'nutrition', Component: NutritionHistoryPage },
+  { pattern: '/training/gym', tab: 'train', Component: GymHubPage },
+  { pattern: '/training/gym/clases', tab: 'train', Component: GymClassesPage },
+  { pattern: '/training/gym/retos', tab: 'train', Component: GymChallengesPage },
+  { pattern: '/settings/gym', tab: 'settings', Component: GymSettingsPage },
   { pattern: '/settings/profile', tab: 'settings', Component: ProfilePage },
   { pattern: '/settings/goals', tab: 'settings', Component: GoalsPage },
   { pattern: '/settings/sports', tab: 'settings', Component: SportsPage },

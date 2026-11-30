@@ -38,6 +38,7 @@
 @source '../../src/features/notifications/notification-toggles.tsx';
 @source '../../src/components/upsell-card.tsx';
 @source '../../src/features/onboarding';
+@source '../../src/features/gym';
 @source '../../src/features/checkin';
 @source '../../src/features/physique';
 @source '../../src/features/friends/friends-client.tsx';

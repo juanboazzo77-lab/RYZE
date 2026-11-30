@@ -75,5 +75,18 @@ export const GYM = {
   error: 'No se pudo completar. Probá de nuevo.',
 } as const;
 
+/**
+ * Dentro de la app de las tiendas no puede haber enlaces ni invitaciones a pagar por fuera (lo prohíben Apple y
+ * Google): estos textos reemplazan a los que hablan de activar el plan en la web.
+ */
+const GYM_STORE_APP = {
+  joinedNoTrial: 'Ya estás conectado a {name}, pero tu prueba gratis ya la usaste.',
+  noGymText: 'Si tu gimnasio te pasó un código, ingresalo acá: probás todo gratis 3 días.',
+  trialActiveText: 'Probás todo con {name}. Cuando termine, consultá en tu gimnasio.',
+  trialEndedText: 'Seguís conectado a {name}. Para volver a usar tu plan, el coach y las clases, consultá en tu gimnasio.',
+} as const;
+
+export const gymText = (storeApp: boolean): Record<keyof typeof GYM, string> => (storeApp ? { ...GYM, ...GYM_STORE_APP } : GYM);
+
 export const fill = (text: string, vars: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));

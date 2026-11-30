@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { joinGym, leaveMyGym, setMyShareActivity } from './actions';
-import { fill, GYM } from './copy';
+import { fill, gymText } from './copy';
 
 export interface MemberTrial {
   state: 'ACTIVE' | 'ENDED';
@@ -23,13 +23,17 @@ export function MemberGymPanel({
   shareActivity,
   trial,
   initialCode = '',
+  storeApp = false,
 }: {
   gymName: string | null;
   gymCode?: string | null;
   shareActivity: boolean;
   trial?: MemberTrial | null;
   initialCode?: string;
+  /** En la app de las tiendas no se invita a pagar por fuera. */
+  storeApp?: boolean;
 }) {
+  const copy = gymText(storeApp);
   const router = useRouter();
   const [pending, start] = useTransition();
   const [share, setShare] = useState(shareActivity);
@@ -41,11 +45,11 @@ export function MemberGymPanel({
       const res = await joinGym({ code, share: joinShare });
       if (res.ok && res.data) {
         // Si ya había usado su prueba gratis, se conecta pero no recibe otra.
-        if (new Date(res.data.trialEndsAt).getTime() > Date.now()) toast.success(fill(GYM.joined, { name: res.data.gymName }));
-        else toast.message(fill(GYM.joinedNoTrial, { name: res.data.gymName }));
+        if (new Date(res.data.trialEndsAt).getTime() > Date.now()) toast.success(fill(copy.joined, { name: res.data.gymName }));
+        else toast.message(fill(copy.joinedNoTrial, { name: res.data.gymName }));
         router.refresh();
-      } else if (res.reason === 'ALREADY_MEMBER') toast.error(GYM.errAlready);
-      else toast.error(GYM.errInvalidCode);
+      } else if (res.reason === 'ALREADY_MEMBER') toast.error(copy.errAlready);
+      else toast.error(copy.errInvalidCode);
     });
   }
 
@@ -53,19 +57,19 @@ export function MemberGymPanel({
     return (
       <div className="space-y-4 rounded-xl border p-4">
         <div className="space-y-1">
-          <p className="font-semibold">{fill(GYM.inGymTitle, { name: gymName })}</p>
-          <p className="text-sm text-muted-foreground">{trial ? '' : GYM.inGymText}</p>
+          <p className="font-semibold">{fill(copy.inGymTitle, { name: gymName })}</p>
+          <p className="text-sm text-muted-foreground">{trial ? '' : copy.inGymText}</p>
         </div>
 
         {trial ? (
           <div className={`space-y-2 rounded-lg border p-3 ${trial.state === 'ENDED' ? 'border-warning/50 bg-warning/10' : 'bg-secondary/50'}`}>
             <p className="text-sm font-semibold">
-              {trial.state === 'ACTIVE' ? fill(GYM.trialActiveTitle, { days: trial.daysLeft === 1 ? '1 día' : `${trial.daysLeft} días` }) : GYM.trialEndedTitle}
+              {trial.state === 'ACTIVE' ? fill(copy.trialActiveTitle, { days: trial.daysLeft === 1 ? '1 día' : `${trial.daysLeft} días` }) : copy.trialEndedTitle}
             </p>
-            <p className="text-xs text-muted-foreground">{fill(trial.state === 'ACTIVE' ? GYM.trialActiveText : GYM.trialEndedText, { name: gymName })}</p>
-            {gymCode ? (
+            <p className="text-xs text-muted-foreground">{fill(trial.state === 'ACTIVE' ? copy.trialActiveText : copy.trialEndedText, { name: gymName })}</p>
+            {!storeApp && gymCode ? (
               <Link href={`/g/${gymCode}`} className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">
-                {GYM.activatePlan}
+                {copy.activatePlan}
               </Link>
             ) : null}
           </div>
@@ -73,20 +77,20 @@ export function MemberGymPanel({
 
         <div className="flex items-start justify-between gap-3 rounded-lg bg-secondary/50 p-3">
           <div className="min-w-0 space-y-0.5">
-            <p className="text-sm font-medium">{GYM.shareTitle}</p>
-            <p className="text-xs text-muted-foreground">{GYM.shareText}</p>
+            <p className="text-sm font-medium">{copy.shareTitle}</p>
+            <p className="text-xs text-muted-foreground">{copy.shareText}</p>
           </div>
           <Switch
             checked={share}
             disabled={pending}
-            aria-label={GYM.shareTitle}
+            aria-label={copy.shareTitle}
             onCheckedChange={(v) => {
               setShare(v);
               start(async () => {
                 const res = await setMyShareActivity({ share: v });
                 if (!res.ok) {
                   setShare(!v);
-                  toast.error(GYM.error);
+                  toast.error(copy.error);
                 }
               });
             }}
@@ -97,16 +101,16 @@ export function MemberGymPanel({
           variant="outline"
           disabled={pending}
           onClick={() => {
-            if (!confirm(GYM.leaveConfirm)) return;
+            if (!confirm(copy.leaveConfirm)) return;
             start(async () => {
               await leaveMyGym();
-              toast.success(GYM.left);
+              toast.success(copy.left);
               router.refresh();
             });
           }}
         >
           {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-          {GYM.leave}
+          {copy.leave}
         </Button>
       </div>
     );
@@ -116,23 +120,23 @@ export function MemberGymPanel({
   return (
     <div className="space-y-3 rounded-xl border p-4">
       <div className="space-y-1">
-        <p className="font-semibold">{GYM.noGymTitle}</p>
-        <p className="text-sm text-muted-foreground">{GYM.noGymText}</p>
+        <p className="font-semibold">{copy.noGymTitle}</p>
+        <p className="text-sm text-muted-foreground">{copy.noGymText}</p>
       </div>
       <label className="block space-y-1">
-        <span className="text-xs text-muted-foreground">{GYM.codeLabel}</span>
-        <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder={GYM.codePlaceholder} maxLength={12} autoCapitalize="characters" autoComplete="off" className="font-mono uppercase tracking-wider" />
+        <span className="text-xs text-muted-foreground">{copy.codeLabel}</span>
+        <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder={copy.codePlaceholder} maxLength={12} autoCapitalize="characters" autoComplete="off" className="font-mono uppercase tracking-wider" />
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" className="mt-1" checked={joinShare} onChange={(e) => setJoinShare(e.target.checked)} />
         <span>
-          {GYM.joinShareLabel}
-          <span className="block text-xs text-muted-foreground">{GYM.joinShareHelp}</span>
+          {copy.joinShareLabel}
+          <span className="block text-xs text-muted-foreground">{copy.joinShareHelp}</span>
         </span>
       </label>
       <Button disabled={pending || code.trim().length < 8} onClick={join}>
         {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-        {pending ? GYM.joining : GYM.join}
+        {pending ? copy.joining : copy.join}
       </Button>
     </div>
   );

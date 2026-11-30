@@ -22,7 +22,7 @@ const BOOK_ERRORS: Record<string, string> = {
 };
 
 /** Reservar, cancelar o ver por qué no se puede. */
-export function ClassButton({ classId, date, state, inPlan = true, awaitingPlan = false, onWaitlist = false }: { classId: string; date: string; state: BookingState; inPlan?: boolean; awaitingPlan?: boolean; onWaitlist?: boolean }) {
+export function ClassButton({ classId, date, state, inPlan = true, awaitingPlan = false, onWaitlist = false, storeApp = false }: { classId: string; date: string; state: BookingState; inPlan?: boolean; awaitingPlan?: boolean; onWaitlist?: boolean; storeApp?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
 
@@ -30,6 +30,7 @@ export function ClassButton({ classId, date, state, inPlan = true, awaitingPlan 
     start(async () => {
       const res = await bookMyClass({ classId, date });
       if (res.ok) toast.success('¡Reservado! Te esperamos.');
+      else if (storeApp && res.error === 'TRIAL_ENDED') toast.error('Terminó tu prueba gratis. Para reservar clases, consultá en tu gimnasio.');
       else toast.error(BOOK_ERRORS[res.error ?? ''] ?? 'No se pudo reservar. Probá de nuevo.');
       router.refresh();
     });

@@ -17,6 +17,10 @@ const nutrition = () => import('@/features/nutrition/actions');
 const coachPages = () => import('./coach-pages');
 const memory = () => import('@/features/coach-memory/actions');
 const settingsPages = () => import('./settings-pages');
+const gymPages = () => import('./gym-pages');
+const gym = () => import('@/features/gym/actions');
+const gymClasses = () => import('@/features/gym/class-actions');
+const gymChallenges = () => import('@/features/gym/challenge-actions');
 const progressPages = () => import('./progress-pages');
 const checkinView = () => import('@/features/checkin/view-data');
 const checkin = () => import('@/features/checkin/actions');
@@ -85,6 +89,19 @@ export const RPC_TABLE: RpcTable = {
   'mealPlan.screen': from(progressPages, 'mealPlanScreen'),
   'mealPlan.generate': from(mealPlan, 'generateMealPlanAction'),
   'mealPlan.add': from(mealPlan, 'addMealPlanToDay'),
+  'gym.hub': from(gymPages, 'gymHubScreen'),
+  'gym.classes': from(gymPages, 'gymClassesScreen'),
+  'gym.challenges': from(gymPages, 'gymChallengesScreen'),
+  'gym.settings': from(gymPages, 'gymSettingsScreen'),
+  'gym.join': from(gym, 'joinGym'),
+  'gym.leave': from(gym, 'leaveMyGym'),
+  'gym.share': from(gym, 'setMyShareActivity'),
+  'gym.book': from(gymClasses, 'bookMyClass'),
+  'gym.cancel': from(gymClasses, 'cancelMyClass'),
+  'gym.joinWaitlist': from(gymClasses, 'joinMyWaitlist'),
+  'gym.leaveWaitlist': from(gymClasses, 'leaveMyWaitlist'),
+  'gym.joinChallenge': from(gymChallenges, 'joinMyChallenge'),
+  'gym.leaveChallenge': from(gymChallenges, 'leaveMyChallenge'),
   // De la alimentación sólo lo que necesita internet: anotar pasa por la sincronización.
   'food.lookupBarcode': from(nutrition, 'lookupBarcodeAction'),
   'food.estimatePhoto': from(nutrition, 'estimateMealPhotoAction'),
