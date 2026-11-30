@@ -38,6 +38,7 @@ const coachProfile = () => import('@/features/coach-profile/actions');
 const account = () => import('@/features/account/actions');
 const notifications = () => import('@/features/notifications/actions');
 const reminders = () => import('@/features/notifications/reminder-actions');
+const progressActions = () => import('@/features/progress/actions');
 const deviceTokens = () => import('@/features/notifications/device-token-actions');
 
 export const RPC_TABLE: RpcTable = {
@@ -80,6 +81,8 @@ export const RPC_TABLE: RpcTable = {
   'notifications.screen': from(settingsPages, 'notificationsScreen'),
   'notifications.set': from(notifications, 'setNotificationPref'),
   'notifications.reminderPlan': from(reminders, 'getReminderPlan'),
+  // Sólo se lee el estado: anotar y borrar pesos pasa por la sincronización.
+  'notifications.weighIn': from(progressActions, 'getWeighInStatus'),
   'notifications.saveToken': from(deviceTokens, 'saveDeviceToken'),
   // La de la web redirige: la app usa la parte que guarda y decide ella a dónde ir.
   'onboarding.submit': from(onboarding, 'completeOnboarding'),
@@ -111,6 +114,7 @@ export const RPC_TABLE: RpcTable = {
   // Sólo vuelve a preguntarle a la tienda (vía RevenueCat) qué tiene pagado la cuenta de la sesión.
   'billing.sync': from(billing, 'syncMyEntitlementAction'),
   'home.extras': from(homePage, 'homeExtras'),
+  'widgets.snapshot': from(homePage, 'widgetSnapshot'),
   'training.shiftPlanWeekdays': from(training, 'shiftPlanWeekdays'),
   'training.plans': from(trainingPages, 'plansScreen'),
   'training.planEditor': from(trainingPages, 'planEditorScreen'),

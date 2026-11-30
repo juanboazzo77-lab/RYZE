@@ -110,8 +110,9 @@ Se publica cuando está completa.
 - Un tipo de operación que el servidor todavía no conoce no se rechaza: queda en la cola hasta que lo conozca. Aun así,
   **el servidor se publica antes** que la versión de la app que manda algo nuevo.
 - Piezas de pantalla compartidas con la web: `week-layout.tsx`, `session-parts.tsx`, `rest-timer.tsx`.
-- Todavía no está en la app: agregar ejercicios que no son de la rutina, entrenamiento libre, cambiar un ejercicio por
-  una variante y las fotos de los ejercicios.
+- La **biblioteca de ejercicios** viaja en la descarga (`training.library`: los de Forza AI y los propios), así sin señal
+  se puede hacer un entrenamiento libre, sumar ejercicios y cambiarlos por una variante (`src/lib/sync/library.ts`). El
+  buscador es el mismo componente de la web. Las fotos de los ejercicios se bajan de internet.
 
 ## Comer sin conexión
 
@@ -125,8 +126,8 @@ Se publica cuando está completa.
 - Igual que en la web, al cambiar la cantidad sólo se recalculan los valores de lo que viene de la biblioteca.
 - Piezas de pantalla compartidas con la web: `day-totals-card.tsx`, `day-nav-bar.tsx`, `meal-card.tsx`, `entry-item.tsx` y
   `food-pick.tsx`.
-- Todavía no está en la app: crear un alimento nuevo para la biblioteca (a mano se cargan sólo los totales), guardar una
-  comida como frecuente, el historial y el plan con IA. El escáner, la foto y "describir" necesitan internet (etapa 4).
+- Guardar una comida como frecuente es otra operación (`meal.save`). El historial sale de lo guardado. El escáner, la
+  foto, "describir", un producto nuevo y el plan con IA necesitan internet.
 
 ## Progreso y ajustes sin conexión
 
@@ -143,8 +144,9 @@ Se publica cuando está completa.
   `src/features/consistency/view.ts`.
 - Textos: lo que existe en la web sale de `src/i18n`; lo propio de la app está en `mobile/src/strings.ts` (6 idiomas;
   un texto nuevo no compila si falta en alguno).
-- Con internet (etapa 4): chequeo semanal, fotos, amigos, reporte, perfil, objetivos, notificaciones, plan, gimnasio y
-  cuenta. Ojo para publicar en las tiendas: hace falta poder **eliminar la cuenta desde la app**.
+- El **inicio** es como el de la web: el resumen del día se calcula en el teléfono (`src/lib/sync/dashboard.ts`, con las
+  mismas cuentas que la web); el gimnasio y los recordatorios se piden con señal y quedan guardados.
+- Las **fotos de progreso** viven sólo en el teléfono: se ven sin señal.
 
 ## Lo que necesita internet (etapa 4)
 
@@ -156,9 +158,22 @@ No se encola: si no hay señal se avisa en el momento.
   mismas validaciones y límites del plan. Sólo se puede llamar lo escrito en `src/server/mobile/rpc-table.ts`.
 - Para sumar una pantalla: agregar sus funciones a `rpc-table.ts` (revisando que no usen cookies ni redirijan), crear el
   reemplazo con los mismos nombres, anotarlo en `REMOTE` y sumar su archivo a `styles.css`.
-- Hecho: **coach** (chat y conversaciones) y **escáner, foto, describir y producto nuevo**. Falta: memoria y plan nuevo
-  con IA, chequeo, fotos, amigos, reporte, registro de cuenta, perfil y objetivos, planes y pagos, gimnasio,
-  notificaciones, eliminar cuenta.
+- En la app: coach (chat, memoria, plan nuevo), escáner, foto, describir, producto nuevo, plan de comidas, revisión
+  semanal, amigos, resumen mensual, calendario, perfil, objetivos, deportes, perfil para el coach, avisos, cuenta
+  (exportar y **eliminar**, que lo piden las tiendas), registro y datos iniciales, planes, gimnasio, rutinas y su editor,
+  progreso de cada ejercicio y detalle de un entrenamiento, y los widgets.
+- **Direcciones:** las pantallas internas usan las mismas direcciones que la web (`mobile/src/pages`,
+  `src/lib/app-routes.ts`). `next/link`, `next/navigation` y `next/image` se reemplazan al armar.
+- **Pantallas:** `mobile/src/online/remote-screen.tsx` pide los datos al servidor (`src/server/mobile/*-pages.ts`, lo mismo
+  que arma cada página de la web). Cuando una pantalla de la web tenía la lógica dentro de la página, se separó en una
+  pieza que usan las dos.
+- Una función de la web que **redirige** o usa cookies no se puede llamar desde la app: se separa la parte que guarda y
+  la app usa la suya (borrar cuenta, datos iniciales, crear y borrar rutinas).
+- En la web, después de un cambio la pantalla se vuelve a armar sola; en la app, su reemplazo tiene que avisar
+  (`forza:refresh`) y, si cambió datos que se ven sin señal, `changes: true`.
+- **Archivos** (exportar datos, PDF, imágenes): siempre por `src/lib/save-file.ts`; en el teléfono se comparten.
+- **Pagos:** en la app sólo las compras de Apple y Google (RevenueCat). La pantalla de gimnasio no muestra el botón para
+  activar el plan en la web, ni textos que inviten a pagar por fuera (`gymText`).
 - Las piezas de pantalla (`ai-tabs.tsx`, `manual-tab.tsx`, `food-tabs-list.tsx`) no llaman a ninguna acción: reciben por
   parámetro cómo pedir y cómo anotar. Por eso no hace falta reemplazar el archivo de acciones de alimentación.
 - Con internet sólo se **pide** (buscar el código, estimar, guardar un producto nuevo). **Anotar** siempre pasa por la
@@ -177,7 +192,16 @@ No se encola: si no hay señal se avisa en el momento.
 - **Android:** `FORZA_APP=nueva pnpm app:build && FORZA_APP=nueva npx cap sync android`, y en `android/`
   `./gradlew assembleDebug` con Java 21. Después correr `npx cap sync android` **sin** la variable, para que el próximo
   armado no salga con la app nueva por error.
-- Pendiente para más adelante: los widgets de iPhone todavía no reciben datos de la app nueva.
+- Para comprar, la compilación necesita la clave **pública** del SDK de RevenueCat de cada tienda
+  (`NEXT_PUBLIC_REVENUECAT_IOS_KEY`, ya está en el flujo de iPhone; la de Android todavía no existe).
+
+## Antes de publicar en las tiendas
+
+- **Fotos de progreso:** las guardadas con la app actual están en el almacenamiento de la web dentro del teléfono; la
+  app nueva no las puede leer. Hay que decidir qué hacer antes de reemplazarla.
+- Probar en un teléfono: cámara y escáner, compras, avisos (entrenamiento, comidas, peso), widgets y compartir archivos.
+- Android: el botón "atrás" del teléfono todavía no vuelve a la pantalla anterior.
+- Sacar el cartel "versión de prueba" de Ajustes.
 
 ### Prueba en modo avión
 

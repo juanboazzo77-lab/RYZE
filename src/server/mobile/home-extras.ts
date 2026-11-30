@@ -1,4 +1,7 @@
 import 'server-only';
+import { getDictionary } from '@/i18n';
+import { normalizeLocale } from '@/i18n/config';
+import { buildWidgetSnapshot } from '@/features/widgets/snapshot';
 import { requireUser } from '@/server/context';
 import { can, limitsFor } from '@/server/entitlements';
 import { aiConfigured } from '@/server/ai/config';
@@ -56,6 +59,13 @@ export async function homeExtras() {
     coachNudge: profile.onboardingCompletedAt && !(hasCoachProfile && pct >= 80) ? { pct, hasAccess: hasCoachProfile } : null,
     aiReady: aiConfigured(),
   };
+}
+
+/** La foto de datos para los widgets del teléfono, en el idioma de la cuenta (la app no usa cookies). */
+export async function widgetSnapshot() {
+  const ctx = await requireUser();
+  const locale = normalizeLocale(ctx.profile.locale.toLowerCase());
+  return buildWidgetSnapshot(ctx, { t: getDictionary(locale), locale });
 }
 
 export type HomeExtras = Awaited<ReturnType<typeof homeExtras>>;

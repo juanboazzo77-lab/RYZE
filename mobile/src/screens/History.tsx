@@ -6,6 +6,7 @@ import { ImprovementBadges, PrBadges } from '@/features/training/progress-badges
 import type { Dictionary } from '@/i18n';
 import type { AppData, PastWorkout } from '@/lib/sync/data';
 import { compareToPrev, sessionMetrics } from '@/lib/training/progress';
+import Link from '../online/next-link';
 import { useText } from '../strings';
 
 /** El historial y el detalle de cada entrenamiento, con el mismo diseño que la web, sin conexión. */
@@ -165,7 +166,9 @@ function Detail({
           <Card key={e.id}>
             <CardHeader className="flex-row items-start justify-between gap-2 pb-2">
               <div>
-                <h2 className="font-semibold">{e.name}</h2>
+                <Link href={`/training/exercises/${e.exerciseId}`} className="font-semibold">
+                  {e.name}
+                </Link>
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <PrBadges t={t} types={prsOf(e.exerciseId)} />
                   <ImprovementBadges t={t} imp={compareToPrev(metrics, previous(e.exerciseId))} />

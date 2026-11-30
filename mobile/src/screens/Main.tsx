@@ -6,7 +6,10 @@ import { normalizeLocale } from '@/i18n/config';
 import { interpolate } from '@/i18n/interpolate';
 import { I18nProvider } from '@/i18n/provider';
 import { OnboardingWizard } from '@/features/onboarding/wizard';
+import { bridgeAvailable, WidgetBridge } from '@/features/widgets/native';
+import { WidgetSync } from '@/features/widgets/widget-sync';
 import { parseLink, type AppLink } from '@/lib/app-routes';
+import { localTodayISO } from '@/lib/date';
 import { PREFS_OP, readAppData, reducers } from '@/lib/sync/data';
 import { uuid } from '@/lib/sync/engine';
 import { FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MEAL_SAVE_OP } from '@/lib/sync/nutrition';
@@ -15,9 +18,11 @@ import { ACTIVITY_DELETE_OP, ACTIVITY_LOG_OP, WEIGHT_DELETE_OP } from '@/lib/syn
 import { RevenueCatInit } from '@/features/billing/revenuecat-init';
 import { DeviceReminders, cancelDeviceReminders } from '@/features/notifications/device-reminders';
 import { NativePush } from '@/features/notifications/native-push';
+import { cancelWeighInReminders, WEIGHT_LOGGED_EVENT, WeighInReminder } from '@/features/notifications/weigh-in-reminder';
 import { completedWorkoutSchema, finishDraft, newDraft, WORKOUT_OP, type CompletedWorkout } from '@/lib/sync/workout';
 import { accessTokenFor, signOut, type Account } from '../account';
 import { exerciseLibrary, setExerciseLibrary } from '../online/exercise-library';
+import { setWeighedToday } from '../online/weigh-in-actions';
 import { setCurrentLink } from '../online/next-navigation';
 import { setRpcSession, setUploadPending } from '../online/rpc';
 import { findPage, SECTIONS } from '../pages';
@@ -81,6 +86,10 @@ function syncText(s: AppText, status: SyncStatus, pending: number): string {
   return s.allUploaded;
 }
 
+async function clearWidgets() {
+  if (bridgeAvailable()) await WidgetBridge.clear().catch(() => undefined);
+}
+
 export function Main({ account, onSignedOut }: { account: Account; onSignedOut: () => void }) {
   const { engine, state, loaded, loadError, retryLoad, status, syncNow } = useSync(account);
   const drafts = useDraft(account.userId);
@@ -101,6 +110,8 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   const [leaving, setLeaving] = useState(false);
 
   const data = loaded ? readAppData(engine.view(reducers)) : null;
+  // El aviso de la mañana también mira lo anotado sin señal.
+  setWeighedToday(Boolean(data && data.weights[0]?.date === localTodayISO(data.profile.timezone)));
   // El buscador de ejercicios (compartido con la web) busca en lo guardado.
   setExerciseLibrary(data?.training?.library ?? []);
   // El idioma de la cuenta; antes de saberlo, el del teléfono.
@@ -196,7 +207,10 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
     <I18nProvider locale={locale} t={t}>
       {/* Los avisos del teléfono son los mismos de la app actual: se programan según el plan y los ajustes. */}
       <DeviceReminders />
+      <WeighInReminder />
       <NativePush />
+      {/* Los widgets del iPhone se actualizan cuando hay señal; sin señal quedan como estaban. */}
+      <WidgetSync />
       {/* Las compras son las de Apple y Google (RevenueCat), como en la app actual. */}
       <RevenueCatInit userId={account.userId} />
       {children}
@@ -221,7 +235,9 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
         await engine.clear({ discardPending: true });
         await clearDraftForGood().catch(() => undefined);
         await cancelDeviceReminders().catch(() => undefined);
+        await cancelWeighInReminders().catch(() => undefined);
         forgetHomeExtras(account.userId);
+        await clearWidgets();
         await signOut();
         toast.success(APP_TEXT[currentAppLocale()].accountDeleted);
         onSignedOut();
@@ -273,6 +289,8 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   /** Guarda un cambio en el teléfono y trata de subirlo. */
   const change = async (type: string, payload: unknown) => {
     await engine.enqueue(type, payload);
+    // Al pesarse se saca el aviso de hoy, haya o no señal.
+    if (type === 'weight.log') window.setTimeout(() => window.dispatchEvent(new Event(WEIGHT_LOGGED_EVENT)), 0);
     void syncNow();
   };
 
@@ -375,7 +393,9 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
     }
     await drafts.clear();
     await cancelDeviceReminders().catch(() => undefined);
+    await cancelWeighInReminders().catch(() => undefined);
     forgetHomeExtras(account.userId);
+    await clearWidgets();
     await signOut();
     onSignedOut();
   }

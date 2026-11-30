@@ -19,6 +19,16 @@ const BASE_ID = 2100; // ids propios: 2100 + día * 10 + franja
 const idFor = (day: number, slot: number) => BASE_ID + day * 10 + slot;
 const ALL_IDS = Array.from({ length: DAYS_AHEAD }, (_, d) => SLOTS.map((_s, i) => idFor(d, i))).flat();
 
+/** Saca los avisos de peso programados y los que quedaron a la vista (al cerrar sesión). */
+export async function cancelWeighInReminders(): Promise<void> {
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('LocalNotifications')) return;
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  await LocalNotifications.cancel({ notifications: ALL_IDS.map((id) => ({ id })) });
+  const delivered = await LocalNotifications.getDeliveredNotifications();
+  const ours = delivered.notifications.filter((n) => ALL_IDS.includes(n.id));
+  if (ours.length > 0) await LocalNotifications.removeDeliveredNotifications({ notifications: ours });
+}
+
 /**
  * Aviso para registrar el peso por la mañana (6 a 11), pensado para verse en la pantalla de
  * bloqueo sin abrir la app. Usa notificaciones LOCALES del teléfono (no necesitan servidor ni

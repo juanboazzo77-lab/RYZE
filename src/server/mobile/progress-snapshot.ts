@@ -20,7 +20,7 @@ async function statsData(db: ProgressDb, now: Date): Promise<NonNullable<AppData
   const records = await db.personalRecord.findMany({
     orderBy: { achievedAt: 'desc' },
     take: RECENT_RECORDS,
-    select: { id: true, type: true, value: true, unit: true, achievedAt: true, exercise: { select: { name: true } } },
+    select: { id: true, exerciseId: true, type: true, value: true, unit: true, achievedAt: true, exercise: { select: { name: true } } },
   });
   return {
     workouts: workouts.flatMap((w) =>

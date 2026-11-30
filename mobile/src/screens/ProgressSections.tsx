@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { ChevronLeft } from 'lucide-react';
+import { UpsellCard } from '@/components/upsell-card';
 import { AchievementsGrid } from '@/features/gamification/achievements-grid';
 import { ConsistencyBody } from '@/features/consistency/screen-body';
 import { consistencyView } from '@/features/consistency/view';
@@ -9,6 +10,7 @@ import { addDaysISO, localTodayISO } from '@/lib/date';
 import { computeStats } from '@/lib/stats/compute';
 import type { AppData } from '@/lib/sync/data';
 import { hasStats } from '@/lib/sync/progress';
+import Link from '../online/next-link';
 import { useText } from '../strings';
 import { useNow } from '../use-now';
 import { Card } from '../ui';
@@ -67,7 +69,6 @@ export function Section({
         firstName={(data.profile.name ?? '').trim().split(/\s+/)[0] ?? ''}
         back={back}
         empty={<p className="text-sm text-muted-foreground">{t.consistency.empty}</p>}
-        canDownload={false}
       />
     );
   }
@@ -97,14 +98,11 @@ export function Section({
   );
   if (!data.stats || !data.access) return <div className="space-y-4">{header}{missing}</div>;
   if (!hasStats(data.access, now)) {
-    // La misma regla que la web. Sin botón de compra: los pagos llegan a la app en la etapa 4.
+    // La misma regla que la web.
     return (
       <div className="space-y-4">
         {header}
-        <Card className="space-y-2 border-primary/30 bg-accent py-8 text-center">
-          <p className="font-semibold">{t.pro.title}</p>
-          <p className="text-sm text-muted-foreground">{t.pro.statsDesc}</p>
-        </Card>
+        <UpsellCard t={t} description={t.pro.statsDesc} ctaHref="/settings/plans" ctaLabel={t.pro.viewPlans} />
       </div>
     );
   }
@@ -120,14 +118,20 @@ export function Section({
     <StatsBody
       t={t}
       locale={locale}
-      data={{ ...numbers, recentPrs: data.stats.records.map((r) => ({ ...r, exerciseId: '', achievedAt: new Date(r.achievedAt) })) }}
+      data={{ ...numbers, recentPrs: data.stats.records.map((r) => ({ ...r, exerciseId: r.exerciseId ?? '', achievedAt: new Date(r.achievedAt) })) }}
       header={header}
       emptyPrs={<p className="py-3 text-center text-sm text-muted-foreground">{t.stats.noPrs}</p>}
-      prRow={(pr, className, content) => (
-        <div key={pr.id} className={className}>
-          {content}
-        </div>
-      )}
+      prRow={(pr, className, content) =>
+        pr.exerciseId ? (
+          <Link key={pr.id} href={`/training/exercises/${pr.exerciseId}`} className={className}>
+            {content}
+          </Link>
+        ) : (
+          <div key={pr.id} className={className}>
+            {content}
+          </div>
+        )
+      }
     />
   );
 }

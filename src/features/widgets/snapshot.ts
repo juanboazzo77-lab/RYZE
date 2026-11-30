@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import type { UserContext } from '@/server/context';
 import { can, limitsFor } from '@/server/entitlements';
 import { getT } from '@/i18n/server';
-import type { Dictionary } from '@/i18n';
+import type { Dictionary, Locale } from '@/i18n';
 import { addDaysISO } from '@/lib/date';
 import { displayWeightDelta } from '@/lib/units';
 import { getDashboardData } from '@/features/dashboard/queries';
@@ -26,8 +26,12 @@ function widgetStrings(t: Dictionary): Record<string, string> {
 }
 
 /** Datos para los widgets del teléfono: lo de hoy y el estado de la revisión semanal. */
-export async function buildWidgetSnapshot(ctx: UserContext): Promise<WidgetSnapshot> {
-  const { t, locale } = await getT();
+export async function buildWidgetSnapshot(
+  ctx: UserContext,
+  /** El idioma a usar. La web usa el del navegador; la app, el de la cuenta. */
+  language?: { t: Dictionary; locale: Locale },
+): Promise<WidgetSnapshot> {
+  const { t, locale } = language ?? (await getT());
   const profile = ctx.profile;
 
   // Secuencial a propósito: DATABASE_URL usa connection_limit=1 (dos $transaction en paralelo se pisan).

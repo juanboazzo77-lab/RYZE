@@ -35,6 +35,8 @@ export const statsDataSchema = z.object({
   records: z.array(
     z.object({
       id: z.string(),
+      /** Falta en lo guardado por versiones anteriores de la app. */
+      exerciseId: z.string().optional(),
       exerciseName: z.string(),
       type: z.enum(['MAX_WEIGHT', 'MAX_REPS', 'MAX_VOLUME', 'EST_1RM']),
       value: z.number(),
