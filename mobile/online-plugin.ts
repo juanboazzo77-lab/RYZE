@@ -8,6 +8,7 @@ const root = here('..');
 /** Acciones de la web que en la app se piden al servidor: cada una tiene su reemplazo con los mismos nombres. */
 const REMOTE: Record<string, string> = {
   'src/features/coach/actions.ts': here('./src/online/coach-actions.ts'),
+  'src/features/coach-memory/actions.ts': here('./src/online/coach-memory-actions.ts'),
 };
 
 /** Lo que nunca puede ir adentro de la app: lo puede leer cualquiera. */
@@ -23,6 +24,7 @@ export function onlinePlugin(): Plugin {
     enforce: 'pre',
     async resolveId(source, importer, options) {
       if (source === 'next/link') return here('./src/online/next-link.tsx');
+      if (source === 'next/navigation') return here('./src/online/next-navigation.ts');
       if (!importer) return null;
       const found = await this.resolve(source, importer, { ...options, skipSelf: true });
       if (!found) return null;

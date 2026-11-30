@@ -1,0 +1,38 @@
+import type { ComponentType } from 'react';
+import { matchPath, type AppLink } from '@/lib/app-routes';
+import type { Tab } from '../shell';
+import { MemoryPage, NewPlanPage } from './coach';
+import type { PageProps } from './types';
+
+export type PageTab = Tab | 'settings';
+
+interface PageDef {
+  pattern: string;
+  /** Qué botón queda marcado mientras está abierta. */
+  tab: PageTab;
+  Component: ComponentType<PageProps>;
+}
+
+/** Las pantallas internas de la app, con la misma dirección que en la web. */
+const PAGES: PageDef[] = [
+  { pattern: '/coach/memory', tab: 'coach', Component: MemoryPage },
+  { pattern: '/coach/new-plan', tab: 'coach', Component: NewPlanPage },
+];
+
+/** Las direcciones que en la app son una de las secciones principales. */
+export const SECTIONS: Record<string, PageTab> = {
+  '/dashboard': 'home',
+  '/nutrition': 'nutrition',
+  '/training': 'train',
+  '/progress': 'progress',
+  '/coach': 'coach',
+  '/settings': 'settings',
+};
+
+export function findPage(link: AppLink) {
+  for (const page of PAGES) {
+    const params = matchPath(page.pattern, link.path);
+    if (params) return { ...page, params };
+  }
+  return null;
+}

@@ -1,23 +1,27 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, Check, CloudOff, RefreshCw } from 'lucide-react';
+import { toast } from 'sonner';
 import { getDictionary } from '@/i18n';
 import { normalizeLocale } from '@/i18n/config';
 import { interpolate } from '@/i18n/interpolate';
 import { I18nProvider } from '@/i18n/provider';
+import { parseLink, type AppLink } from '@/lib/app-routes';
 import { PREFS_OP, readAppData, reducers } from '@/lib/sync/data';
 import { uuid } from '@/lib/sync/engine';
 import { FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP } from '@/lib/sync/nutrition';
 import { ACTIVITY_DELETE_OP, ACTIVITY_LOG_OP, WEIGHT_DELETE_OP } from '@/lib/sync/progress';
 import { completedWorkoutSchema, finishDraft, newDraft, WORKOUT_OP, type CompletedWorkout } from '@/lib/sync/workout';
 import { accessTokenFor, signOut, type Account } from '../account';
-import { setRpcSession } from '../online/rpc';
+import { setCurrentLink } from '../online/next-navigation';
+import { setRpcSession, setUploadPending } from '../online/rpc';
+import { findPage, SECTIONS } from '../pages';
+import { CoachPage } from '../pages/coach';
 import { Shell, type Tab } from '../shell';
-import { APP_TEXT, deviceLocale, setAppLocale, type AppText } from '../strings';
+import { APP_TEXT, currentAppLocale, deviceLocale, setAppLocale, type AppText } from '../strings';
 import { useDraft } from '../use-draft';
 import { useSync, type SyncStatus } from '../use-sync';
 import { Button, Card, Screen } from '../ui';
 import { Login } from './Login';
-import { Coach } from './Coach';
 import { History } from './History';
 import { Nutrition } from './Nutrition';
 import { Progress } from './Progress';
@@ -80,6 +84,8 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   /** Cambia al tocar la barra de abajo: Progreso vuelve a su pantalla principal. */
   const [progressVisit, setProgressVisit] = useState(0);
   const [settings, setSettings] = useState(false);
+  /** Las pantallas internas abiertas encima de la sección; la última es la que se ve. */
+  const [pages, setPages] = useState<AppLink[]>([]);
   const [renewing, setRenewing] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
@@ -93,19 +99,66 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
     document.documentElement.lang = locale;
   }, [data, locale]);
 
+  /** Va a una sección de abajo (o a los ajustes), cerrando lo que hubiera encima. */
+  const goTo = useCallback((next: Tab | 'settings') => {
+    setPages([]);
+    setHistoryOpen(false);
+    setSettings(next === 'settings');
+    if (next === 'settings') setLeaving(false);
+    else {
+      setProgressVisit((n) => n + 1);
+      setTab(next);
+    }
+    window.scrollTo(0, 0);
+  }, []);
+
+  /** Abre la dirección de la web que pidió una pantalla. `replace`: sin poder volver a la anterior. */
+  const openLink = useCallback(
+    (href: string, replace: boolean) => {
+      const link = parseLink(href);
+      const section = link ? SECTIONS[link.path] : undefined;
+      if (section) {
+        goTo(section);
+      } else if (link?.path === '/training/history') {
+        goTo('train');
+        setHistoryOpen(true);
+      } else if (link && findPage(link)) {
+        setPages((open) => [...(replace ? open.slice(0, -1) : open), link]);
+        window.scrollTo(0, 0);
+      } else {
+        toast.message(APP_TEXT[currentAppLocale()].stillOnWeb);
+      }
+    },
+    [goTo],
+  );
+
   // Lo que necesita internet habla con el servidor con la sesión de esta cuenta, y avisa cuando cambió algo allá.
   useEffect(() => {
     setRpcSession(() => accessTokenFor(account.userId));
+    setUploadPending(() => syncNow());
     const refresh = () => void syncNow();
     window.addEventListener('forza:server-changed', refresh);
     return () => {
       setRpcSession(null);
+      setUploadPending(null);
       window.removeEventListener('forza:server-changed', refresh);
     };
   }, [account.userId, syncNow]);
-  const uploadPending = useCallback(async () => {
-    await syncNow();
-  }, [syncNow]);
+
+  // Los enlaces y la navegación de las pantallas compartidas con la web.
+  useEffect(() => {
+    const onLink = (e: Event) => openLink((e as CustomEvent<string>).detail, false);
+    const onReplace = (e: Event) => openLink((e as CustomEvent<string>).detail, true);
+    const onBack = () => setPages((open) => open.slice(0, -1));
+    window.addEventListener('forza:link', onLink);
+    window.addEventListener('forza:replace', onReplace);
+    window.addEventListener('forza:back', onBack);
+    return () => {
+      window.removeEventListener('forza:link', onLink);
+      window.removeEventListener('forza:replace', onReplace);
+      window.removeEventListener('forza:back', onBack);
+    };
+  }, [openLink]);
 
   // Si la app se cerró justo después de terminar, el entrenamiento ya está en la cola: el borrador sobra.
   const workoutQueued = drafts.draft
@@ -283,31 +336,29 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
     </Card>
   );
 
+  const link = pages[pages.length - 1] ?? null;
+  const page = link ? findPage(link) : null;
+  setCurrentLink(link ?? { path: Object.keys(SECTIONS).find((k) => SECTIONS[k] === (settings ? 'settings' : tab)) ?? '/dashboard', query: {} });
+  const marked = page ? page.tab : settings ? 'settings' : tab;
+
   return translated(
     <Shell
       t={t}
-      tab={settings ? null : tab}
-      onTab={(next) => {
-        setSettings(false);
-        setHistoryOpen(false);
-        setProgressVisit((n) => n + 1);
-        setTab(next);
-        window.scrollTo(0, 0);
-      }}
-      onSettings={() => {
-        setSettings(true);
-        setLeaving(false);
-        window.scrollTo(0, 0);
-      }}
+      tab={marked === 'settings' ? null : marked}
+      onTab={goTo}
+      onSettings={() => goTo('settings')}
       // En el inicio y los ajustes el estado se ve siempre; en el resto, sólo cuando hay algo que saber.
       banner={
         <>
-          {settings || tab === 'home' || !upToDate ? syncCard : null}
+          {(!page && (settings || tab === 'home')) || !upToDate ? syncCard : null}
           {rejected}
         </>
       }
     >
-      {settings ? (
+      {page && link ? (
+        // La clave hace que cada dirección empiece de cero.
+        <page.Component key={`${link.path}?${new URLSearchParams(link.query)}`} t={t} locale={locale} link={link} params={page.params} />
+      ) : settings ? (
         <Settings
           t={t}
           data={data}
@@ -319,7 +370,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
           onLogoutAnyway={() => void leave(true)}
         />
       ) : tab === 'coach' ? (
-        <Coach t={t} beforeLoad={uploadPending} />
+        <CoachPage t={t} locale={locale} link={{ path: '/coach', query: {} }} params={{}} />
       ) : !data ? (
         waiting
       ) : tab === 'nutrition' ? (

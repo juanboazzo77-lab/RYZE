@@ -14,6 +14,8 @@ const from =
 const coach = () => import('@/features/coach/actions');
 const coachScreen = () => import('./coach-screen');
 const nutrition = () => import('@/features/nutrition/actions');
+const coachPages = () => import('./coach-pages');
+const memory = () => import('@/features/coach-memory/actions');
 
 export const RPC_TABLE: RpcTable = {
   'coach.screen': from(coachScreen, 'coachScreen'),
@@ -26,6 +28,15 @@ export const RPC_TABLE: RpcTable = {
   'coach.archiveCoachConversation': from(coach, 'archiveCoachConversation'),
   'coach.loadCoachConversation': from(coach, 'loadCoachConversation'),
   'coach.reopenCoachConversation': from(coach, 'reopenCoachConversation'),
+  'coach.generatePlan': from(coach, 'generatePlan'),
+  'coach.acceptGeneratedPlan': from(coach, 'acceptGeneratedPlan'),
+  'coach.discardGeneratedPlan': from(coach, 'discardGeneratedPlan'),
+  'coach.resolveExerciseMuscles': from(coach, 'resolveExerciseMuscles'),
+  'newPlan.screen': from(coachPages, 'newPlanScreen'),
+  'memory.screen': from(coachPages, 'memoryScreen'),
+  'memory.add': from(memory, 'addCoachMemory'),
+  'memory.delete': from(memory, 'deleteCoachMemory'),
+  'memory.clear': from(memory, 'clearCoachMemories'),
   // De la alimentación sólo lo que necesita internet: anotar pasa por la sincronización.
   'food.lookupBarcode': from(nutrition, 'lookupBarcodeAction'),
   'food.estimatePhoto': from(nutrition, 'estimateMealPhotoAction'),

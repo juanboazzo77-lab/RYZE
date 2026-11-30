@@ -29,5 +29,8 @@
 @source '../../src/components/form';
 @source '../../src/features/stats/stats-body.tsx';
 @source '../../src/features/coach/chat.tsx';
+@source '../../src/features/coach/new-plan.tsx';
+@source '../../src/features/coach-memory/memory-manager.tsx';
+@source '../../src/features/training/weekly-volume.tsx';
 @source '../../src/features/consistency';
 @source '../../src/features/gamification/achievements-grid.tsx';

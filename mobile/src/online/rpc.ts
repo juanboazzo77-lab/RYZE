@@ -13,6 +13,18 @@ export function setRpcSession(getToken: (() => Promise<string | null>) | null) {
   tokenOf = getToken;
 }
 
+let upload: (() => Promise<void>) | null = null;
+
+/** Cómo subir lo que está guardado en el teléfono. */
+export function setUploadPending(fn: (() => Promise<void>) | null) {
+  upload = fn;
+}
+
+/** Si no se puede subir, la pantalla se carga igual. */
+export const uploadPending = async () => {
+  await upload?.().catch(() => undefined);
+};
+
 export type RpcFailure = 'offline' | 'auth' | 'server';
 
 export class RpcError extends Error {

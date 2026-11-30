@@ -1,5 +1,6 @@
 import 'server-only';
 import { forUser } from '@/server/user-db';
+import { planDraftSchema, type NutritionDraft, type PlanDraft } from './plan-schema';
 import { COACH_TOPICS, conversationTitle, topicOfStored, type CoachHistoryItem, type CoachTopic } from './topics';
 
 export interface CoachMessage {
@@ -58,6 +59,17 @@ export async function getLatestPlanDraft(userId: string): Promise<PlanGeneration
   });
   if (!gen) return null;
   return { id: gen.id, createdAt: gen.createdAt.toISOString(), payload: gen.payload };
+}
+
+/** El borrador listo para mostrar, o `null` si no hay o quedó con una forma que ya no se entiende. */
+export async function getNewPlanDraft(
+  userId: string,
+): Promise<{ generationId: string; plan: PlanDraft; nutrition: NutritionDraft | null } | null> {
+  const raw = await getLatestPlanDraft(userId);
+  if (!raw) return null;
+  const payload = raw.payload as { plan?: unknown; nutrition?: NutritionDraft | null };
+  const parsed = planDraftSchema.safeParse(payload.plan);
+  return parsed.success ? { generationId: raw.id, plan: parsed.data, nutrition: payload.nutrition ?? null } : null;
 }
 
 /** Los mensajes de cada tema (solo de las conversaciones abiertas), del más viejo al más nuevo. */

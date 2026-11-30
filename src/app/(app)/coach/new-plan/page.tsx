@@ -5,8 +5,7 @@ import { requireUser } from '@/server/context';
 import { getT } from '@/i18n/server';
 import { aiConfigured } from '@/server/ai/config';
 import { usageSnapshot } from '@/server/ai/usage';
-import { getLatestPlanDraft } from '@/features/coach/queries';
-import { planDraftSchema, type NutritionDraft } from '@/features/coach/plan-schema';
+import { getNewPlanDraft } from '@/features/coach/queries';
 import { NewPlanFlow } from '@/features/coach/new-plan';
 import { EmptyState } from '@/components/ui/empty-state';
 
@@ -39,23 +38,10 @@ export default async function NewPlanPage({
     );
   }
 
-  const [rawDraft, usage] = await Promise.all([
-    getLatestPlanDraft(ctx.userId),
+  const [initialDraft, usage] = await Promise.all([
+    getNewPlanDraft(ctx.userId),
     usageSnapshot(ctx.userId, ctx.entitlement, ctx.profile.timezone),
   ]);
-
-  let initialDraft: React.ComponentProps<typeof NewPlanFlow>['initialDraft'] = null;
-  if (rawDraft) {
-    const payload = rawDraft.payload as { plan?: unknown; nutrition?: NutritionDraft | null };
-    const parsed = planDraftSchema.safeParse(payload.plan);
-    if (parsed.success) {
-      initialDraft = {
-        generationId: rawDraft.id,
-        plan: parsed.data,
-        nutrition: payload.nutrition ?? null,
-      };
-    }
-  }
 
   return (
     <div className="space-y-4">

@@ -1,45 +1,26 @@
 /**
- * En la app, este archivo reemplaza a `src/features/coach/actions.ts` al armarla (ver `vite.config.ts`): mismos nombres
- * y mismas respuestas, pero pidiéndoselo al servidor. Así la pantalla del coach es la misma que la de la web.
+ * En la app, este archivo reemplaza a `src/features/coach/actions.ts` al armarla (ver `online-plugin.ts`): mismos nombres
+ * y mismas respuestas, pero pidiéndoselo al servidor. Así las pantallas del coach son las mismas que las de la web.
  */
 import type * as web from '@/features/coach/actions';
-import { APP_TEXT, currentAppLocale } from '../strings';
-import { rpc, RpcError, serverChanged } from './rpc';
+import { remoteAction } from './remote';
 
 type Actions = typeof web;
-type Name =
-  | 'sendCoachMessage'
-  | 'applyCoachEdit'
-  | 'undoCoachEdit'
-  | 'setCoachAutoApply'
-  | 'addCoachExerciseToPlan'
-  | 'addCoachFoodToToday'
-  | 'archiveCoachConversation'
-  | 'loadCoachConversation'
-  | 'reopenCoachConversation';
+type Name = Exclude<keyof Actions, never>;
 
-/** Nunca rompe la pantalla: una falla vuelve como las de la web, con un mensaje para mostrar. */
-function remote<N extends Name>(name: N, changesData: boolean): Actions[N] {
-  return (async (...args: unknown[]) => {
-    try {
-      const result = await rpc<{ ok?: boolean }>(`coach.${name}`, ...args);
-      // Lo que cambió el coach (rutina, comidas) tiene que verse en el resto de la app.
-      if (changesData && result.ok) serverChanged();
-      return result;
-    } catch (e) {
-      const s = APP_TEXT[currentAppLocale()];
-      const kind = e instanceof RpcError ? e.kind : 'server';
-      return { error: kind === 'offline' ? s.cannotConnect : kind === 'auth' ? s.sessionExpired : s.onlineFailed };
-    }
-  }) as unknown as Actions[N];
-}
+/** `changes`: lo que cambió el coach (rutina, comidas) tiene que verse en el resto de la app. */
+const remote = <N extends Name>(name: N, changes = false) => remoteAction<Actions[N]>(`coach.${name}`, { changes });
 
 export const sendCoachMessage = remote('sendCoachMessage', true);
 export const applyCoachEdit = remote('applyCoachEdit', true);
 export const undoCoachEdit = remote('undoCoachEdit', true);
-export const setCoachAutoApply = remote('setCoachAutoApply', false);
+export const setCoachAutoApply = remote('setCoachAutoApply');
 export const addCoachExerciseToPlan = remote('addCoachExerciseToPlan', true);
 export const addCoachFoodToToday = remote('addCoachFoodToToday', true);
-export const archiveCoachConversation = remote('archiveCoachConversation', false);
-export const loadCoachConversation = remote('loadCoachConversation', false);
-export const reopenCoachConversation = remote('reopenCoachConversation', false);
+export const archiveCoachConversation = remote('archiveCoachConversation');
+export const loadCoachConversation = remote('loadCoachConversation');
+export const reopenCoachConversation = remote('reopenCoachConversation');
+export const generatePlan = remote('generatePlan');
+export const acceptGeneratedPlan = remote('acceptGeneratedPlan', true);
+export const discardGeneratedPlan = remote('discardGeneratedPlan');
+export const resolveExerciseMuscles = remote('resolveExerciseMuscles');
