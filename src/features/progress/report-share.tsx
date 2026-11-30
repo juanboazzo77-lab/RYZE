@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Download, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/i18n/provider';
+import { saveFile } from '@/lib/save-file';
 
 export interface ReportStat {
   value: string;
@@ -231,14 +232,7 @@ export function ReportShare({
   async function download() {
     const file = await toFile();
     if (!file) return;
-    const href = URL.createObjectURL(file);
-    const a = document.createElement('a');
-    a.href = href;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(href), 10_000);
+    await saveFile(file.name, file);
     toast.message(r.saveHint);
   }
 

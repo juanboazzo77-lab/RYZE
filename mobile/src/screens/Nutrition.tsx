@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DateTime } from 'luxon';
-import { CopyPlus, ListPlus, Plus } from 'lucide-react';
+import { CalendarClock, CopyPlus, ListPlus, Plus, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -18,6 +18,7 @@ import {
   dayData, foodAddSchema, foodUpdateSchema, itemFromEntry, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MAX_ITEMS, MEALS,
   type AddItem, type EntryView, type Meal, type Nutrition as NutritionData,
 } from '@/lib/sync/nutrition';
+import Link from '../online/next-link';
 import { useText } from '../strings';
 import { useNow } from '../use-now';
 import { Card } from '../ui';
@@ -39,7 +40,10 @@ export function Nutrition({
   data,
   outbox,
   onChange,
+  initialDate = null,
 }: {
+  /** El día con el que arranca (si se llegó desde el historial o el calendario). */
+  initialDate?: string | null;
   t: Dictionary;
   data: AppData;
   outbox: QueuedOperation[];
@@ -50,7 +54,7 @@ export function Nutrition({
   const s = useText();
   const todayISO = localTodayISO(data.profile.timezone, DateTime.fromJSDate(now));
   /** null = hoy, así cambia solo a medianoche. */
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(initialDate);
   const [addTo, setAddTo] = useState<Meal | null>(null);
   const [savedTo, setSavedTo] = useState<Meal | null>(null);
   const [copying, setCopying] = useState(false);
@@ -128,9 +132,21 @@ export function Nutrition({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold tracking-tight">{t.nutrition.title}</h1>
-        <Button variant="ghost" size="sm" className="text-muted-foreground" aria-label={t.nutrition.copyFromDay} onClick={() => setCopying(true)}>
-          <CopyPlus className="size-4" />
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" className="text-muted-foreground" asChild>
+            <Link href="/nutrition/plan" aria-label={t.nutrition.planWithAi}>
+              <Sparkles className="size-4" />
+            </Link>
+          </Button>
+          <Button variant="ghost" size="sm" className="text-muted-foreground" aria-label={t.nutrition.copyFromDay} onClick={() => setCopying(true)}>
+            <CopyPlus className="size-4" />
+          </Button>
+          <Button variant="ghost" size="icon" className="text-muted-foreground" asChild>
+            <Link href="/nutrition/history" aria-label={t.nutrition.history.title}>
+              <CalendarClock className="size-4" />
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <DayNavBar dateISO={date} todayISO={todayISO} minISO={nutrition.since} onGo={(iso) => setChosen(iso === todayISO ? null : iso)} />

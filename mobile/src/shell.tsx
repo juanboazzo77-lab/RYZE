@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Monitor, Moon, Settings, Sun } from 'lucide-react';
+import { CalendarDays, Monitor, Moon, Settings, Sun } from 'lucide-react';
 import { NAV_ITEMS } from '@/components/app-shell/nav-items';
 import { Button } from '@/components/ui/button';
 import type { Dictionary } from '@/i18n';
@@ -16,6 +16,7 @@ export function Shell({
   tab,
   onTab,
   onSettings,
+  onCalendar,
   banner,
   children,
 }: {
@@ -23,6 +24,7 @@ export function Shell({
   tab: Tab | null;
   onTab: (tab: Tab) => void;
   onSettings: () => void;
+  onCalendar: () => void;
   banner?: ReactNode;
   children: ReactNode;
 }) {
@@ -39,6 +41,9 @@ export function Shell({
           <span className="text-sm font-bold tracking-tight">FORZA AI</span>
         </button>
         <div className="ml-auto flex items-center gap-1">
+          <Button variant="ghost" size="icon" aria-label={t.calendar.title} onClick={onCalendar}>
+            <CalendarDays className="size-4" />
+          </Button>
           <Button variant="ghost" size="icon" aria-label={s.changeTheme} onClick={next}>
             <ThemeIcon className="size-4" />
           </Button>

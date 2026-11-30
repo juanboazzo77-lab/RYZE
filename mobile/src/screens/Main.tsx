@@ -89,6 +89,8 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   const [settings, setSettings] = useState(false);
   /** Las pantallas internas abiertas encima de la sección; la última es la que se ve. */
   const [pages, setPages] = useState<AppLink[]>([]);
+  /** El día de comidas pedido por un enlace (desde el historial o el calendario). */
+  const [nutritionDay, setNutritionDay] = useState<{ date: string | null; visit: number }>({ date: null, visit: 0 });
   const [renewing, setRenewing] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
@@ -105,6 +107,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   /** Va a una sección de abajo (o a los ajustes), cerrando lo que hubiera encima. */
   const goTo = useCallback((next: Tab | 'settings') => {
     setPages([]);
+    setNutritionDay((d) => ({ date: null, visit: d.visit }));
     setHistoryOpen(false);
     setSettings(next === 'settings');
     if (next === 'settings') setLeaving(false);
@@ -122,11 +125,14 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
       const section = link ? SECTIONS[link.path] : undefined;
       if (section) {
         goTo(section);
+        const date = link!.query.date;
+        if (section === 'nutrition' && date) setNutritionDay((d) => ({ date, visit: d.visit + 1 }));
       } else if (link?.path === '/training/history') {
         goTo('train');
         setHistoryOpen(true);
       } else if (link && findPage(link)) {
-        setPages((open) => [...(replace ? open.slice(0, -1) : open), link]);
+        // Pasar de mes o de día es la misma pantalla: no se apila.
+        setPages((open) => [...(replace || open[open.length - 1]?.path === link.path ? open.slice(0, -1) : open), link]);
         window.scrollTo(0, 0);
       } else {
         toast.message(APP_TEXT[currentAppLocale()].stillOnWeb);
@@ -404,6 +410,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
       tab={marked === 'settings' ? null : marked}
       onTab={goTo}
       onSettings={() => goTo('settings')}
+      onCalendar={() => openLink('/calendar', false)}
       // En el inicio y los ajustes el estado se ve siempre; en el resto, sólo cuando hay algo que saber.
       banner={
         <>
@@ -414,7 +421,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
     >
       {page && link ? (
         // La clave hace que cada dirección empiece de cero.
-        <page.Component key={`${link.path}?${new URLSearchParams(link.query)}`} t={t} locale={locale} link={link} params={page.params} />
+        <page.Component key={`${link.path}?${new URLSearchParams(link.query)}`} t={t} locale={locale} data={data} link={link} params={page.params} />
       ) : settings ? (
         <Settings
           t={t}
@@ -427,13 +434,13 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
           onLogoutAnyway={() => void leave(true)}
         />
       ) : tab === 'coach' ? (
-        <CoachPage t={t} locale={locale} link={{ path: '/coach', query: {} }} params={{}} />
+        <CoachPage t={t} locale={locale} data={data} link={{ path: '/coach', query: {} }} params={{}} />
       ) : !data ? (
         waiting
       ) : tab === 'nutrition' ? (
         <>
           {activeCard}
-          <Nutrition t={t} data={data} outbox={state.outbox} onChange={change} />
+          <Nutrition key={nutritionDay.visit} initialDate={nutritionDay.date} t={t} data={data} outbox={state.outbox} onChange={change} />
         </>
       ) : tab === 'progress' ? (
         <>

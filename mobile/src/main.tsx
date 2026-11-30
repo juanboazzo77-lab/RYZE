@@ -1,11 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Toaster } from 'sonner';
+import { setFileSaver } from '@/lib/save-file';
 import { App } from './App';
+import { deviceFileSaver } from './platform/save-file';
 import './styles.css';
 import { applyStoredTheme } from './theme';
 
 applyStoredTheme();
+setFileSaver(deviceFileSaver);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

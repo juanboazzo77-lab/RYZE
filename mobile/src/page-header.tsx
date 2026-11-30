@@ -9,7 +9,8 @@ export function PageHeader({
 }: {
   /** A qué dirección se vuelve y cómo se llama. */
   back?: { href: string; label: string };
-  title: string;
+  /** Sin título: la pantalla compartida ya trae el suyo. */
+  title?: string;
   subtitle?: string;
 }) {
   return (
@@ -20,7 +21,7 @@ export function PageHeader({
           {back.label}
         </Link>
       ) : null}
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+      {title ? <h1 className="text-2xl font-bold tracking-tight">{title}</h1> : null}
       {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : null}
     </div>
   );

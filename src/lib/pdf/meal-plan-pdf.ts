@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import type { MealPlan } from '@/features/nutrition/meal-plan-schema';
 import type { Dictionary } from '@/i18n';
+import { saveFile } from '@/lib/save-file';
 
 type Target = { kcal: number; proteinG: number; carbsG: number; fatG: number };
 
@@ -100,5 +101,5 @@ export function downloadMealPlanPdf(args: {
   ensureSpace(10);
   line(t.nutrition.estimatedBadge.toUpperCase(), { size: 8, color: 150, gap: 4 });
 
-  doc.save(`forza-ai-plan-comidas-${dateISO}.pdf`);
+  void saveFile(`forza-ai-plan-comidas-${dateISO}.pdf`, doc.output('blob'));
 }

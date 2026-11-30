@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { DateTime } from 'luxon';
-import { BarChart3, Flame, Pencil, Trash2, Trophy } from 'lucide-react';
+import { BarChart3, CalendarRange, Camera, ClipboardCheck, Flame, Pencil, Trash2, Trophy, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,6 +19,7 @@ import type { QueuedOperation } from '@/lib/sync/engine';
 import { ACTIVITY_DELETE_OP, ACTIVITY_LOG_OP, WEIGHT_DELETE_OP } from '@/lib/sync/progress';
 import { weightUnitLabel } from '@/lib/units';
 import { cn } from '@/lib/utils';
+import Link from '../online/next-link';
 import { useText } from '../strings';
 import { useNow } from '../use-now';
 import { Section, type ProgressSection } from './ProgressSections';
@@ -55,6 +56,13 @@ export function Progress({
   const points = useMemo(() => [...data.weights].reverse(), [data.weights]);
   const summary = weightSummary(points, data.goal ?? null, todayISO, rangeToDays(range));
   const unit = weightUnitLabel(unitSystem);
+  const links = [
+    { href: '/checkin', label: t.checkin.title, Icon: ClipboardCheck },
+    { href: '/progress/photos', label: t.progress.photosTitle, Icon: Camera },
+    { href: '/progress/friends', label: t.friends.title, Icon: Users },
+    { href: '/progress/report', label: t.report.title, Icon: CalendarRange },
+  ];
+  const tile = 'flex flex-col items-center gap-1 rounded-lg border bg-card p-3 text-center text-xs font-medium active:bg-secondary/50';
   const pendingWeights = datesOf(outbox, ['weight.log']);
   const pendingSteps = datesOf(outbox, [ACTIVITY_LOG_OP]);
 
@@ -116,21 +124,19 @@ export function Progress({
     <div className="space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">{t.progress.title}</h1>
 
-      <div className="space-y-2">
-        <div className="grid grid-cols-3 gap-2">
-          {sections.map(({ key, label, Icon, color }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => open(key)}
-              className="flex flex-col items-center gap-1 rounded-lg border bg-card p-3 text-center text-xs font-medium active:bg-secondary/50"
-            >
-              <Icon className={cn('size-4', color)} />
-              {label}
-            </button>
-          ))}
-        </div>
-        <p className="text-center text-xs text-muted-foreground">{s.needsInternetSections}</p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {sections.map(({ key, label, Icon, color }) => (
+          <button key={key} type="button" onClick={() => open(key)} className={tile}>
+            <Icon className={cn('size-4', color)} />
+            {label}
+          </button>
+        ))}
+        {links.map(({ href, label, Icon }) => (
+          <Link key={href} href={href} className={tile}>
+            <Icon className="size-4 text-primary" />
+            {label}
+          </Link>
+        ))}
       </div>
 
       <WeightHeadline t={t} summary={summary} unitSystem={unitSystem} />

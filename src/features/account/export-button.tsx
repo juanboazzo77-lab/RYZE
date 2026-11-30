@@ -5,26 +5,10 @@ import { toast } from 'sonner';
 import { Download, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/i18n/provider';
+import { saveFile } from '@/lib/save-file';
 import { exportUserData } from './actions';
 
-function downloadFile(filename: string, content: string) {
-  const blob = new Blob([content], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
-
-export function ExportButton({
-  save = downloadFile,
-}: {
-  /** Cómo entregar el archivo. La app del teléfono no puede "descargar" como el navegador. */
-  save?: (filename: string, content: string) => void | Promise<void>;
-}) {
+export function ExportButton() {
   const t = useT();
   const [pending, start] = useTransition();
 
@@ -36,7 +20,7 @@ export function ExportButton({
         return;
       }
       try {
-        await save(`forza-ai-datos-${new Date().toISOString().slice(0, 10)}.json`, res.data);
+        await saveFile(`forza-ai-datos-${new Date().toISOString().slice(0, 10)}.json`, new Blob([res.data], { type: 'application/json' }));
       } catch {
         toast.error(t.account.exportError);
       }

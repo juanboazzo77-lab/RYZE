@@ -17,6 +17,11 @@ const nutrition = () => import('@/features/nutrition/actions');
 const coachPages = () => import('./coach-pages');
 const memory = () => import('@/features/coach-memory/actions');
 const settingsPages = () => import('./settings-pages');
+const progressPages = () => import('./progress-pages');
+const checkinView = () => import('@/features/checkin/view-data');
+const checkin = () => import('@/features/checkin/actions');
+const friends = () => import('@/features/friends/actions');
+const mealPlan = () => import('@/features/nutrition/meal-plan-actions');
 const onboarding = () => import('@/features/onboarding/complete');
 const settings = () => import('@/features/settings/actions');
 const sports = () => import('@/features/sports/actions');
@@ -69,6 +74,17 @@ export const RPC_TABLE: RpcTable = {
   'notifications.saveToken': from(deviceTokens, 'saveDeviceToken'),
   // La de la web redirige: la app usa la parte que guarda y decide ella a dónde ir.
   'onboarding.submit': from(onboarding, 'completeOnboarding'),
+  'checkin.screen': from(checkinView, 'loadCheckinView'),
+  'checkin.submit': from(checkin, 'submitCheckin'),
+  'checkin.apply': from(checkin, 'applyCheckinAdjustments'),
+  'friends.screen': from(progressPages, 'friendsScreen'),
+  'friends.redeem': from(friends, 'redeemCodeAction'),
+  'friends.remove': from(friends, 'removeFriendAction'),
+  'report.screen': from(progressPages, 'reportScreen'),
+  'calendar.screen': from(progressPages, 'calendarScreen'),
+  'mealPlan.screen': from(progressPages, 'mealPlanScreen'),
+  'mealPlan.generate': from(mealPlan, 'generateMealPlanAction'),
+  'mealPlan.add': from(mealPlan, 'addMealPlanToDay'),
   // De la alimentación sólo lo que necesita internet: anotar pasa por la sincronización.
   'food.lookupBarcode': from(nutrition, 'lookupBarcodeAction'),
   'food.estimatePhoto': from(nutrition, 'estimateMealPhotoAction'),

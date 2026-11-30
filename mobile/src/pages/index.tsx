@@ -3,6 +3,7 @@ import { matchPath, type AppLink } from '@/lib/app-routes';
 import type { Tab } from '../shell';
 import { MemoryPage, NewPlanPage } from './coach';
 import { AboutPage, AccountPage, GoalsPage, NotificationsPage, ProfilePage, SportsPage } from './settings';
+import { CalendarPage, CheckinPage, FriendsPage, MealPlanPage, NutritionHistoryPage, PhotosPage, ReportPage } from './progress';
 import type { PageProps } from './types';
 
 export type PageTab = Tab | 'settings';
@@ -18,6 +19,13 @@ interface PageDef {
 const PAGES: PageDef[] = [
   { pattern: '/coach/memory', tab: 'coach', Component: MemoryPage },
   { pattern: '/coach/new-plan', tab: 'coach', Component: NewPlanPage },
+  { pattern: '/checkin', tab: 'progress', Component: CheckinPage },
+  { pattern: '/progress/photos', tab: 'progress', Component: PhotosPage },
+  { pattern: '/progress/friends', tab: 'progress', Component: FriendsPage },
+  { pattern: '/progress/report', tab: 'progress', Component: ReportPage },
+  { pattern: '/calendar', tab: 'home', Component: CalendarPage },
+  { pattern: '/nutrition/plan', tab: 'nutrition', Component: MealPlanPage },
+  { pattern: '/nutrition/history', tab: 'nutrition', Component: NutritionHistoryPage },
   { pattern: '/settings/profile', tab: 'settings', Component: ProfilePage },
   { pattern: '/settings/goals', tab: 'settings', Component: GoalsPage },
   { pattern: '/settings/sports', tab: 'settings', Component: SportsPage },

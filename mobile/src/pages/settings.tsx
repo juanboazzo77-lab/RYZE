@@ -1,6 +1,4 @@
 import type { ComponentProps } from 'react';
-import { toast } from 'sonner';
-import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { UpsellCard } from '@/components/upsell-card';
 import { DeleteAccountDialog } from '@/features/account/delete-account-dialog';
@@ -106,27 +104,6 @@ export function NotificationsPage({ t }: PageProps) {
 }
 
 export function AccountPage({ t }: PageProps) {
-  const s = useText();
-
-  /**
-   * La app no puede "descargar" como el navegador: abre la hoja de compartir del teléfono y, donde no se puede, guarda
-   * el archivo en Documentos.
-   */
-  async function saveExport(filename: string, content: string) {
-    const file = new File([content], filename, { type: 'application/json' });
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file] });
-        return;
-      } catch (e) {
-        // Cerrar la hoja de compartir no es un error.
-        if (e instanceof Error && e.name === 'AbortError') return;
-      }
-    }
-    await Filesystem.writeFile({ path: filename, data: content, directory: Directory.Documents, encoding: Encoding.UTF8 });
-    toast.success(`${s.exportSaved} ${filename}`);
-  }
-
   return (
     <div className="space-y-4">
       <PageHeader back={back(t)} title={t.account.title} />
@@ -136,7 +113,7 @@ export function AccountPage({ t }: PageProps) {
           <CardDescription>{t.account.exportDesc}</CardDescription>
         </CardHeader>
         <CardContent>
-          <ExportButton save={saveExport} />
+          <ExportButton />
         </CardContent>
       </Card>
       <Card className="border-destructive/40">
