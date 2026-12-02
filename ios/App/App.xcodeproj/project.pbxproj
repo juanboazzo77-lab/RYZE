@@ -25,6 +25,9 @@
 		F0A1D00000000000000000E3 /* RestActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1D00000000000000000E1 /* RestActivityAttributes.swift */; };
 		F0A1D00000000000000000E5 /* RestActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1D00000000000000000E4 /* RestActivityWidget.swift */; };
 		F0A1D00000000000000000B6 /* ForzaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F0A1D00000000000000000A8 /* ForzaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F0A1D00000000000000000F2 /* ForzaShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1D00000000000000000F1 /* ForzaShortcut.swift */; };
+		F0A1D00000000000000000F3 /* ForzaShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1D00000000000000000F1 /* ForzaShortcut.swift */; };
+		F0A1D00000000000000000F5 /* ForzaControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1D00000000000000000F4 /* ForzaControls.swift */; };
 		F0A1D00000000000000000C4 /* WidgetBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1D00000000000000000C2 /* WidgetBridgePlugin.swift */; };
 		F0A1D00000000000000000C5 /* AppBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1D00000000000000000C3 /* AppBridgeViewController.swift */; };
 /* End PBXBuildFile section */
@@ -71,6 +74,8 @@
 		F0A1D00000000000000000A4 /* TodayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayWidget.swift; sourceTree = "<group>"; };
 		F0A1D00000000000000000A5 /* ReviewWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewWidget.swift; sourceTree = "<group>"; };
 		F0A1D00000000000000000E1 /* RestActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestActivityAttributes.swift; sourceTree = "<group>"; };
+		F0A1D00000000000000000F1 /* ForzaShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForzaShortcut.swift; sourceTree = "<group>"; };
+		F0A1D00000000000000000F4 /* ForzaControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForzaControls.swift; sourceTree = "<group>"; };
 		F0A1D00000000000000000E4 /* RestActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestActivityWidget.swift; sourceTree = "<group>"; };
 		F0A1D00000000000000000A6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F0A1D00000000000000000A7 /* ForzaWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ForzaWidget.entitlements; sourceTree = "<group>"; };
@@ -147,6 +152,8 @@
 				F0A1D00000000000000000A5 /* ReviewWidget.swift */,
 				F0A1D00000000000000000E1 /* RestActivityAttributes.swift */,
 				F0A1D00000000000000000E4 /* RestActivityWidget.swift */,
+				F0A1D00000000000000000F1 /* ForzaShortcut.swift */,
+				F0A1D00000000000000000F4 /* ForzaControls.swift */,
 				F0A1D00000000000000000A6 /* Info.plist */,
 				F0A1D00000000000000000A7 /* ForzaWidget.entitlements */,
 			);
@@ -269,6 +276,7 @@
 				F0A1D00000000000000000C5 /* AppBridgeViewController.swift in Sources */,
 				F0A1D00000000000000000C4 /* WidgetBridgePlugin.swift in Sources */,
 				F0A1D00000000000000000E2 /* RestActivityAttributes.swift in Sources */,
+				F0A1D00000000000000000F2 /* ForzaShortcut.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -283,6 +291,8 @@
 				F0A1D00000000000000000B5 /* ReviewWidget.swift in Sources */,
 				F0A1D00000000000000000E3 /* RestActivityAttributes.swift in Sources */,
 				F0A1D00000000000000000E5 /* RestActivityWidget.swift in Sources */,
+				F0A1D00000000000000000F3 /* ForzaShortcut.swift in Sources */,
+				F0A1D00000000000000000F5 /* ForzaControls.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

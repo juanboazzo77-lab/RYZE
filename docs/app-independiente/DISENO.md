@@ -162,6 +162,13 @@ No se encola: si no hay señal se avisa en el momento.
   semanal, amigos, resumen mensual, calendario, perfil, objetivos, deportes, perfil para el coach, avisos, cuenta
   (exportar y **eliminar**, que lo piden las tiendas), registro y datos iniciales, planes, gimnasio, rutinas y su editor,
   progreso de cada ejercicio y detalle de un entrenamiento, y los widgets.
+- **Controles del teléfono (iOS 18):** "Escanear código", "Foto de comida" y "Registrar peso" en el Centro de control y la
+  pantalla de bloqueo (`ios/App/ForzaWidget/ForzaControls.swift`). Tocar uno abre la app y deja el destino anotado en el
+  grupo compartido (`ForzaShortcut.swift`, que va en la app y en la extensión); la app lo lee con
+  `WidgetBridge.takeShortcut()` (`mobile/src/use-shortcuts.ts`) al abrirse y al volver al frente, y lleva a Comidas
+  (agregar alimento abierto en la solapa del escáner o de la foto, en la comida que toca a esa hora) o a Progreso (cuadro
+  del peso abierto). Funciona sin señal para el peso; el escáner y la foto necesitan internet, como siempre. Dentro de la
+  app el mismo pedido se puede hacer con el aviso `forza:shortcut` (así se prueba sin teléfono).
 - **Direcciones:** las pantallas internas usan las mismas direcciones que la web (`mobile/src/pages`,
   `src/lib/app-routes.ts`). `next/link`, `next/navigation` y `next/image` se reemplazan al armar.
 - **Pantallas:** `mobile/src/online/remote-screen.tsx` pide los datos al servidor (`src/server/mobile/*-pages.ts`, lo mismo

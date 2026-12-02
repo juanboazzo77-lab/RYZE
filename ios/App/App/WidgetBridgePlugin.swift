@@ -15,7 +15,8 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "setSnapshot", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startRest", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "endRest", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "endRest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "takeShortcut", returnType: CAPPluginReturnPromise)
     ]
 
     private static let group = "group.app.forzaai.mobile"
@@ -39,6 +40,12 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         UserDefaults(suiteName: WidgetBridgePlugin.group)?.removeObject(forKey: WidgetBridgePlugin.key)
         WidgetCenter.shared.reloadAllTimelines()
         call.resolve()
+    }
+
+    /// A dónde pidió ir un control del Centro de control o de la pantalla de bloqueo ("scan", "photo" o "weight").
+    /// Se entrega una sola vez; si no hay ninguno, el nombre viene vacío.
+    @objc func takeShortcut(_ call: CAPPluginCall) {
+        call.resolve(["name": ForzaShortcut.take() ?? ""])
     }
 
     /// Empieza (o actualiza) la cuenta regresiva del descanso en la pantalla de bloqueo.

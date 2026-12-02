@@ -15,6 +15,8 @@ interface WidgetBridgePlugin {
     subtitle?: string;
   }): Promise<{ started: boolean }>;
   endRest(): Promise<void>;
+  /** A dónde pidió ir un control del teléfono ("scan", "photo" o "weight"); vacío si no hay. Se entrega una sola vez. */
+  takeShortcut(): Promise<{ name: string }>;
 }
 
 export const WidgetBridge = registerPlugin<WidgetBridgePlugin>('WidgetBridge');

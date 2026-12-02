@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DateTime } from 'luxon';
 import { BarChart3, CalendarRange, Camera, ClipboardCheck, Flame, Pencil, Trash2, Trophy, Users } from 'lucide-react';
 import { toast } from 'sonner';
@@ -33,11 +33,17 @@ export function Progress({
   data,
   outbox,
   onChange,
+  launch = null,
+  onLaunched,
 }: {
   t: Dictionary;
   locale: string;
   data: AppData;
   outbox: QueuedOperation[];
+  /** Si un control del teléfono pidió cargar el peso, el cuadro arranca abierto. */
+  launch?: 'weight' | null;
+  /** Avisa que ya se usó el pedido (para que no se repita). */
+  onLaunched?: () => void;
   /** Guarda un cambio en el teléfono y trata de subirlo. */
   onChange: (type: string, payload: unknown) => Promise<void>;
 }) {
@@ -51,6 +57,10 @@ export function Progress({
   /** null = esta semana, así cambia sola. */
   const [chosenWeek, setChosenWeek] = useState<string | null>(null);
   const [section, setSection] = useState<ProgressSection | null>(null);
+  const [openWeight] = useState(launch === 'weight');
+  useEffect(() => {
+    if (launch) onLaunched?.();
+  }, [launch, onLaunched]);
   const week = chosenWeek ?? currentWeekKey;
 
   const points = useMemo(() => [...data.weights].reverse(), [data.weights]);
@@ -91,6 +101,7 @@ export function Progress({
       key={entry ? `${entry.date}:${entry.weightKg}:${entry.note ?? ''}` : todayISO}
       todayISO={todayISO}
       unitSystem={unitSystem}
+      openOnMount={!entry && openWeight}
       defaultDate={entry?.date}
       defaultKg={entry?.weightKg}
       defaultNote={entry?.note}

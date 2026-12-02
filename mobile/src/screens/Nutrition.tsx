@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DateTime } from 'luxon';
 import { Bookmark, CalendarClock, CopyPlus, ListPlus, Plus, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -25,6 +25,11 @@ import { useNow } from '../use-now';
 import { Card } from '../ui';
 import { AddFoodSheet } from './AddFood';
 
+/** La comida que le toca a esta hora, para cuando se llega desde un control del teléfono y no se dijo cuál. */
+function mealForHour(hour: number): Meal {
+  return hour < 11 ? 'BREAKFAST' : hour < 15 ? 'LUNCH' : hour < 19 ? 'MERIENDA' : 'DINNER';
+}
+
 /** Lo que tiene cambios sin subir, para marcarlo en la lista. */
 function pendingEntries(outbox: QueuedOperation[]): Set<string> {
   const ids = new Set<string>();
@@ -42,9 +47,15 @@ export function Nutrition({
   outbox,
   onChange,
   initialDate = null,
+  launch = null,
+  onLaunched,
 }: {
   /** El día con el que arranca (si se llegó desde el historial o el calendario). */
   initialDate?: string | null;
+  /** Si un control del teléfono pidió escanear el código o sacar la foto, arranca con eso abierto. */
+  launch?: 'scan' | 'photo' | null;
+  /** Avisa que ya se usó el pedido (para que no se repita). */
+  onLaunched?: () => void;
   t: Dictionary;
   data: AppData;
   outbox: QueuedOperation[];
@@ -56,7 +67,14 @@ export function Nutrition({
   const todayISO = localTodayISO(data.profile.timezone, DateTime.fromJSDate(now));
   /** null = hoy, así cambia solo a medianoche. */
   const [chosen, setChosen] = useState<string | null>(initialDate);
-  const [addTo, setAddTo] = useState<Meal | null>(null);
+  const [addTo, setAddTo] = useState<Meal | null>(() =>
+    launch ? mealForHour(DateTime.fromJSDate(now).setZone(data.profile.timezone).hour) : null,
+  );
+  // El pedido ya se usó al abrir: la pantalla de arriba lo olvida.
+  const [launched] = useState(launch);
+  useEffect(() => {
+    if (launch) onLaunched?.();
+  }, [launch, onLaunched]);
   const [savedTo, setSavedTo] = useState<Meal | null>(null);
   /** La comida del día que se está guardando como frecuente. */
   const [naming, setNaming] = useState<Meal | null>(null);
@@ -207,7 +225,7 @@ export function Nutrition({
           onClose={() => setNaming(null)}
         />
       ) : null}
-      {addTo ? <AddFoodSheet t={t} mealType={addTo} nutrition={nutrition} onAdd={add} onClose={() => setAddTo(null)} /> : null}
+      {addTo ? <AddFoodSheet t={t} mealType={addTo} initialTab={launched ?? 'search'} nutrition={nutrition} onAdd={add} onClose={() => setAddTo(null)} /> : null}
       {savedTo ? <SavedMealSheet t={t} mealType={savedTo} nutrition={nutrition} onAdd={add} onClose={() => setSavedTo(null)} /> : null}
       {copying ? <CopyDaySheet t={t} toDate={date} todayISO={todayISO} nutrition={nutrition} onAdd={add} onClose={() => setCopying(false)} /> : null}
     </div>

@@ -30,6 +30,7 @@ import { CoachPage } from '../pages/coach';
 import { Shell, type Tab } from '../shell';
 import { APP_TEXT, currentAppLocale, deviceLocale, setAppLocale, type AppText } from '../strings';
 import { useDraft } from '../use-draft';
+import { useShortcuts, type Shortcut } from '../use-shortcuts';
 import { useSync, type SyncStatus } from '../use-sync';
 import { Button, Card, Screen } from '../ui';
 import { Login } from './Login';
@@ -107,6 +108,9 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   const [nutritionDay, setNutritionDay] = useState<{ date: string | null; visit: number }>({ date: null, visit: 0 });
   const [renewing, setRenewing] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  /** Lo que pidió un control del teléfono (escanear, foto o peso), hasta que la pantalla lo usa. */
+  const [launch, setLaunch] = useState<Shortcut | null>(null);
+  const clearLaunch = useCallback(() => setLaunch(null), []);
 
   const data = loaded ? readAppData(engine.view(reducers)) : null;
   // El aviso de la mañana también mira lo anotado sin señal.
@@ -191,6 +195,14 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
       window.removeEventListener('forza:back', onBack);
     };
   }, [openLink]);
+
+  // Los controles del Centro de control y de la pantalla de bloqueo (iOS 18) abren la app directo en escanear, foto o peso.
+  useShortcuts(Boolean(data) && !sessionOpen && !finished && !renewing && !leaving, (shortcut) => {
+    goTo(shortcut === 'weight' ? 'progress' : 'nutrition');
+    // La pantalla de comidas arranca de nuevo, en el día de hoy.
+    if (shortcut !== 'weight') setNutritionDay((d) => ({ date: null, visit: d.visit + 1 }));
+    setLaunch(shortcut);
+  });
 
   // Si la app se cerró justo después de terminar, el entrenamiento ya está en la cola: el borrador sobra.
   const workoutQueued = drafts.draft
@@ -483,12 +495,30 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
       ) : tab === 'nutrition' ? (
         <>
           {activeCard}
-          <Nutrition key={nutritionDay.visit} initialDate={nutritionDay.date} t={t} data={data} outbox={state.outbox} onChange={change} />
+          <Nutrition
+            key={nutritionDay.visit}
+            initialDate={nutritionDay.date}
+            launch={launch === 'scan' || launch === 'photo' ? launch : null}
+            onLaunched={clearLaunch}
+            t={t}
+            data={data}
+            outbox={state.outbox}
+            onChange={change}
+          />
         </>
       ) : tab === 'progress' ? (
         <>
           {activeCard}
-          <Progress key={progressVisit} t={t} locale={locale} data={data} outbox={state.outbox} onChange={change} />
+          <Progress
+            key={progressVisit}
+            launch={launch === 'weight' ? launch : null}
+            onLaunched={clearLaunch}
+            t={t}
+            locale={locale}
+            data={data}
+            outbox={state.outbox}
+            onChange={change}
+          />
         </>
       ) : tab === 'train' ? (
         historyOpen ? (

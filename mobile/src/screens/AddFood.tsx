@@ -43,12 +43,15 @@ const asLibraryFood = (food: FoodSearchResult & { id: string }): LibraryFood => 
 export function AddFoodSheet({
   t,
   mealType,
+  initialTab = 'search',
   nutrition,
   onAdd,
   onClose,
 }: {
   t: Dictionary;
   mealType: Meal;
+  /** La solapa con la que arranca: el buscador, o directo el escáner o la foto. */
+  initialTab?: 'search' | 'scan' | 'photo';
   nutrition: Nutrition;
   onAdd: (items: AddItem[]) => Promise<boolean>;
   onClose: () => void;
@@ -58,7 +61,7 @@ export function AddFoodSheet({
   const [picked, setPicked] = useState<Picked | null>(null);
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState('search');
+  const [tab, setTab] = useState<string>(initialTab);
   const [prefill, setPrefill] = useState<{ name?: string; barcode?: string }>({});
   const online = useOnline();
   const full = !picked && isFullScreenTab(tab);

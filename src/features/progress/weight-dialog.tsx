@@ -26,6 +26,7 @@ export function WeightDialog({
   defaultKg,
   defaultNote,
   trigger,
+  openOnMount = false,
   onSubmit,
   onInvalid,
 }: {
@@ -35,6 +36,8 @@ export function WeightDialog({
   defaultKg?: number | null;
   defaultNote?: string | null;
   trigger?: React.ReactNode;
+  /** Arranca abierto (la app lo usa cuando un control del teléfono pide cargar el peso). */
+  openOnMount?: boolean;
   /** Devuelve true si se guardó (recién ahí se cierra). */
   onSubmit: (values: WeightValues) => Promise<boolean>;
   onInvalid: () => void;
@@ -43,7 +46,7 @@ export function WeightDialog({
   const imperial = unitSystem === 'IMPERIAL';
   const unit = imperial ? 'lb' : 'kg';
   const shown = (kg: number | null | undefined) => (kg != null ? round1(imperial ? kgToLb(kg) : kg) : null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(openOnMount);
   const [date, setDate] = useState(defaultDate ?? todayISO);
   const [weight, setWeight] = useState<number | null>(shown(defaultKg));
   const [note, setNote] = useState(defaultNote ?? '');
