@@ -1033,6 +1033,8 @@ export const it: Dictionary = {
         add: 'Scegli foto',
         max: 'Una foto alla volta.',
         imgError: 'Impossibile elaborare l’immagine.',
+        shoot: 'Scatta foto',
+        gallery: 'Scegli dalla galleria',
         noteLabel: 'Dicci cos’è (facoltativo) — aiuta a stimare meglio',
         notePh: 'Es: petto di pollo al forno, riso integrale, senza olio…',
         estimate: 'Stima',

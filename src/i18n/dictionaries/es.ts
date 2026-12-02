@@ -1031,6 +1031,8 @@ export const es = {
         add: 'Elegir foto',
         max: 'Una foto por vez.',
         imgError: 'No se pudo procesar la imagen.',
+        shoot: 'Sacar foto',
+        gallery: 'Elegir de la galería',
         noteLabel: 'Contanos qué es (opcional) — ayuda a estimar mejor',
         notePh: 'Ej: milanesa de pollo al horno, arroz integral, sin aceite…',
         estimate: 'Estimar',

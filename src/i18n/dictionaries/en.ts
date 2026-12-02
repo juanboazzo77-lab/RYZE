@@ -1033,6 +1033,8 @@ export const en: Dictionary = {
         add: 'Choose photo',
         max: 'One photo at a time.',
         imgError: "Couldn't process the image.",
+        shoot: 'Take photo',
+        gallery: 'Choose from gallery',
         noteLabel: 'Tell us what it is (optional) — helps the estimate',
         notePh: 'e.g. baked chicken cutlet, brown rice, no oil…',
         estimate: 'Estimate',

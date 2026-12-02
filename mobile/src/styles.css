@@ -16,6 +16,7 @@
 @source '../../src/features/nutrition/food-tabs-list.tsx';
 @source '../../src/features/nutrition/ai-tabs.tsx';
 @source '../../src/features/nutrition/barcode-scanner.tsx';
+@source '../../src/features/nutrition/photo-capture.tsx';
 @source '../../src/features/nutrition/manual-tab.tsx';
 @source '../../src/components/charts/calorie-ring.tsx';
 @source '../../src/components/charts/macro-bar.tsx';

@@ -1033,6 +1033,8 @@ export const de: Dictionary = {
         add: 'Foto auswählen',
         max: 'Ein Foto auf einmal.',
         imgError: 'Das Bild konnte nicht verarbeitet werden.',
+        shoot: 'Foto aufnehmen',
+        gallery: 'Aus Galerie wählen',
         noteLabel: 'Erzähl uns, was es ist (optional) — hilft bei der Schätzung',
         notePh: 'z. B. gebackenes Hähnchenschnitzel, Vollkornreis, ohne Öl…',
         estimate: 'Schätzen',

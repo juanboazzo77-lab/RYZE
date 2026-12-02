@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { PhotoPicker } from '@/components/form/photo-picker';
+import { PhotoCapture } from './photo-capture';
 import { useT } from '@/i18n/provider';
 import { uuid } from '@/lib/sync/engine';
 import type { MealPhotoEstimate } from './meal-photo-schema';
@@ -342,12 +342,10 @@ export function PhotoTab({
   if (!estimate) {
     return (
       <div className="flex h-full min-h-0 flex-col gap-3">
-        <PhotoPicker
-          large
+        <PhotoCapture
           value={photos}
           onChange={setPhotos}
-          max={1}
-          labels={{ add: tp.add, remove: t.common.delete, max: tp.max, error: tp.imgError }}
+          labels={{ add: tp.add, shoot: tp.shoot, gallery: tp.gallery, remove: t.common.delete, max: tp.max, error: tp.imgError }}
         />
         <p className="shrink-0 text-center text-xs text-muted-foreground">{tp.privacyNote}</p>
         <div className="shrink-0 space-y-1.5">

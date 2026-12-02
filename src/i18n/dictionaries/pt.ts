@@ -1033,6 +1033,8 @@ export const pt: Dictionary = {
         add: 'Escolher foto',
         max: 'Uma foto por vez.',
         imgError: 'Não foi possível processar a imagem.',
+        shoot: 'Tirar foto',
+        gallery: 'Escolher da galeria',
         noteLabel: 'Conte o que é (opcional) — ajuda a estimar melhor',
         notePh: 'Ex: filé de frango assado, arroz integral, sem óleo…',
         estimate: 'Estimar',
