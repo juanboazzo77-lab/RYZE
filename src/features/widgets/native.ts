@@ -17,6 +17,11 @@ interface WidgetBridgePlugin {
   endRest(): Promise<void>;
   /** A dónde pidió ir un control del teléfono ("scan", "photo" o "weight"); vacío si no hay. Se entrega una sola vez. */
   takeShortcut(): Promise<{ name: string }>;
+  /**
+   * Las fotos de progreso que guardó la app anterior (la que cargaba la web), que la app nueva no ve por tener otro
+   * origen. `found` es falso si esa base no existe (no había fotos). Rechaza si no pudo leerlas.
+   */
+  readOldPhotos(): Promise<{ photos: unknown[]; found: boolean }>;
 }
 
 export const WidgetBridge = registerPlugin<WidgetBridgePlugin>('WidgetBridge');

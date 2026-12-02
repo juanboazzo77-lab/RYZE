@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Toaster } from 'sonner';
+import { migrateOldPhotos } from '@/features/progress/photos/migrate-old';
 import { setFileSaver } from '@/lib/save-file';
 import { App } from './App';
 import { deviceFileSaver } from './platform/save-file';
@@ -9,6 +10,8 @@ import { applyStoredTheme } from './theme';
 
 applyStoredTheme();
 setFileSaver(deviceFileSaver);
+// Las fotos de progreso que se sacaron con la app anterior pasan solas a esta (una vez, sin internet).
+void migrateOldPhotos();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

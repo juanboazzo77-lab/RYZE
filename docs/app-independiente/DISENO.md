@@ -204,8 +204,16 @@ No se encola: si no hay señal se avisa en el momento.
 
 ## Antes de publicar en las tiendas
 
-- **Fotos de progreso:** las guardadas con la app actual están en el almacenamiento de la web dentro del teléfono; la
-  app nueva no las puede leer. Hay que decidir qué hacer antes de reemplazarla.
+- **Fotos de progreso (resuelto en iPhone, falta probarlo con fotos reales):** las guardadas con la app actual están en
+  el almacenamiento interno de la web (origen `https://www.forzaai.app`) y la app nueva tiene otro origen. Al abrirse, la
+  app nueva las copia sola una vez: `migrateOldPhotos` (`src/features/progress/photos/migrate-old.ts`) le pide al plugin
+  `WidgetBridge.readOldPhotos` (`WidgetBridgePlugin.swift`, clase `OldPhotosReader`), que abre una vista web invisible
+  con una página que viene adentro de la app y `https://www.forzaai.app/` como base, así toma ese origen y lee la base
+  `forza-progress-photos` sin internet. No borra nada de donde estaban; si falla reintenta en las próximas aperturas
+  (hasta 5). Los ids se conservan, así que repetirlo no duplica. Android: no hace falta mientras la app actual no esté
+  publicada ahí; si se publica, hay que hacer lo mismo con un `WebView` oculto.
+  Prueba: con la app de la tienda instalada y una foto sacada desde la revisión semanal, instalar la versión nueva por
+  encima y abrir Progreso → Fotos: tiene que estar la foto.
 - Probar en un teléfono: cámara y escáner, compras, avisos (entrenamiento, comidas, peso), widgets y compartir archivos.
 - Android: el botón "atrás" del teléfono todavía no vuelve a la pantalla anterior.
 - Sacar el cartel "versión de prueba" de Ajustes.

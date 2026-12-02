@@ -73,6 +73,36 @@ export async function addPhoto(input: Pick<ProgressPhoto, 'date' | 'dataUrl'> & 
   return photo;
 }
 
+/**
+ * Suma fotos que ya traen su id (las que vienen de la app anterior), sin pisar las que ya están. Devuelve cuántas sumó.
+ * Se puede repetir sin duplicar.
+ */
+export async function importPhotos(photos: ProgressPhoto[]): Promise<number> {
+  if (photos.length === 0) return 0;
+  const db = await openDb();
+  return new Promise<number>((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    let added = 0;
+    for (const photo of photos) {
+      const existing = store.get(photo.id);
+      existing.onsuccess = () => {
+        if (existing.result) return;
+        store.put(photo);
+        added += 1;
+      };
+    }
+    tx.oncomplete = () => {
+      db.close();
+      resolve(added);
+    };
+    tx.onerror = tx.onabort = () => {
+      db.close();
+      reject(tx.error ?? new Error('falló el almacenamiento'));
+    };
+  });
+}
+
 export async function deletePhoto(id: string): Promise<void> {
   await run('readwrite', (s) => s.delete(id));
 }
