@@ -74,7 +74,7 @@ export function Settings({
       )}
 
       <p className="pb-2 text-center text-xs text-muted-foreground">
-        {email} · {s.testVersion}
+        {email}
         <br />
         <a href="https://www.forzaai.app/privacy" target="_blank" rel="noreferrer" className="underline">{t.auth.privacyLink}</a>
         {' · '}
