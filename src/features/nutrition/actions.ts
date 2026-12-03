@@ -7,7 +7,7 @@ import { forUser } from '@/server/user-db';
 import { prisma } from '@/server/db';
 import { isoToUtcDate } from '@/lib/date';
 import { AiRateLimitedError } from '@/server/ai/errors';
-import { computeEntryMacros } from '@/lib/nutrition/food-math';
+import { computeEntryMacros, scaleMacros } from '@/lib/nutrition/food-math';
 import {
   addEntrySchema,
   addMealToDaySchema,
@@ -124,8 +124,8 @@ export async function updateFoodEntry(raw: UpdateEntryInput): Promise<Result> {
 
   if (p.macros) {
     Object.assign(data, { ...p.macros, isEstimated: true });
-  } else if (entry.foodId && qtyOrUnitChanged) {
-    const food = await loadUsableFood(entry.foodId);
+  } else if (qtyOrUnitChanged) {
+    const food = entry.foodId ? await loadUsableFood(entry.foodId) : null;
     if (food) {
       const m = computeEntryMacros(food, quantity, unit);
       Object.assign(data, {
@@ -135,6 +135,10 @@ export async function updateFoodEntry(raw: UpdateEntryInput): Promise<Result> {
         fatG: m.fatG,
         isEstimated: m.isEstimated,
       });
+    } else {
+      // Foto, descripción o carga a mano: no hay alimento de la biblioteca, se escalan en proporción.
+      const scaled = scaleMacros(entry, quantity, unit);
+      if (scaled) Object.assign(data, scaled);
     }
   }
 

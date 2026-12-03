@@ -77,10 +77,16 @@ describe('editar, mover y eliminar sin señal', () => {
     expect(out.entries[0]).toMatchObject({ mealType: 'DINNER', kcal: 999, position: 4 });
   });
 
-  it('en una entrada sin alimento los valores no se tocan, como en la web', () => {
-    const photo = row(0, { foodId: null, name: 'Milanesa (foto)', kcal: 450 });
+  it('en una entrada sin alimento (foto, descripción, a mano) los valores se escalan en proporción a la cantidad', () => {
+    const photo = row(0, { foodId: null, name: 'Milanesa (foto)', quantity: 150, kcal: 450, proteinG: 30, carbsG: 36, fatG: 21 });
     const out = applyFoodOp(base([photo]), FOOD_UPDATE_OP, { entryId: id(100), quantity: 300 });
-    expect(out.entries[0]).toMatchObject({ quantity: 300, kcal: 450 });
+    expect(out.entries[0]).toMatchObject({ quantity: 300, kcal: 900, proteinG: 60, carbsG: 72, fatG: 42 });
+  });
+
+  it('en una entrada sin alimento, si cambia la unidad no se inventan valores', () => {
+    const photo = row(0, { foodId: null, name: 'Milanesa (foto)', kcal: 450 });
+    const out = applyFoodOp(base([photo]), FOOD_UPDATE_OP, { entryId: id(100), quantity: 2, unit: 'unidad' });
+    expect(out.entries[0]).toMatchObject({ quantity: 2, unit: 'unidad', kcal: 450 });
   });
 
   it('elimina, y un cambio sobre algo que ya no está no rompe nada', () => {

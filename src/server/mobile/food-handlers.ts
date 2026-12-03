@@ -24,7 +24,7 @@ const FOOD_MATH = { kcalPer100: true, proteinPer100: true, carbsPer100: true, fa
 async function stillCurrent(tx: MobileTx, id: string, at: Date) {
   const entry = await tx.foodEntry.findFirst({
     where: { id },
-    select: { id: true, date: true, mealType: true, foodId: true, quantity: true, unit: true, editedAt: true, updatedAt: true },
+    select: { id: true, date: true, mealType: true, foodId: true, quantity: true, unit: true, kcal: true, proteinG: true, carbsG: true, fatG: true, editedAt: true, updatedAt: true },
   });
   if (!entry) return null;
   // Gana el cambio hecho más tarde: si después de esto se corrigió (por ejemplo en la web), no se pisa.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { computeEntryMacros, sumMacros, type FoodLike, type MacroTotals } from '@/lib/nutrition/food-math';
+import { computeEntryMacros, scaleMacros, sumMacros, type FoodLike, type MacroTotals } from '@/lib/nutrition/food-math';
 
 /**
  * La alimentación sin conexión: lo que la app guarda, lo que sube y cómo se ve cada cambio todavía sin subir. La usan
@@ -151,17 +151,23 @@ export const mealFromEntries = (mealId: string, name: string, entries: EntryRowD
 });
 
 /**
- * Lo que cambia al editar una entrada, igual que en la web: los valores sólo se vuelven a calcular si la entrada es de
- * un alimento de la biblioteca y cambió la cantidad o la unidad.
+ * Lo que cambia al editar una entrada, igual que en la web: si cambió la cantidad o la unidad, los valores se vuelven a
+ * calcular con el alimento de la biblioteca; si la entrada no tiene alimento (foto, descripción, a mano), se escalan en
+ * proporción a la cantidad anterior.
  */
 export function editedValues(
-  entry: { quantity: number; unit: string },
+  entry: { quantity: number; unit: string } & Partial<MacroTotals>,
   change: { quantity?: number; unit?: string },
   food: FoodLike | null,
 ) {
   const next = { quantity: change.quantity ?? entry.quantity, unit: change.unit ?? entry.unit };
   const moved = next.quantity !== entry.quantity || next.unit !== entry.unit;
-  return food && moved ? { ...next, ...computeEntryMacros(food, next.quantity, next.unit) } : next;
+  if (!moved) return next;
+  if (food) return { ...next, ...computeEntryMacros(food, next.quantity, next.unit) };
+  const { kcal, proteinG, carbsG, fatG } = entry;
+  if (kcal === undefined || proteinG === undefined || carbsG === undefined || fatG === undefined) return next;
+  const scaled = scaleMacros({ ...entry, kcal, proteinG, carbsG, fatG }, next.quantity, next.unit);
+  return scaled ? { ...next, ...scaled } : next;
 }
 
 /* ---------------- Cómo se ve lo pendiente ---------------- */

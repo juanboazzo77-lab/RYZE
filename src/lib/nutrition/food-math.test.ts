@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeEntryMacros, kcalFromMacros, resolveGrams, sumMacros } from './food-math';
+import { computeEntryMacros, kcalFromMacros, resolveGrams, scaleMacros, sumMacros } from './food-math';
 
 const chicken = { kcalPer100: 165, proteinPer100: 31, carbsPer100: 0, fatPer100: 3.6, servingQty: null };
 const egg = { kcalPer100: 143, proteinPer100: 12.6, carbsPer100: 0.7, fatPer100: 9.5, servingQty: 50 };
@@ -59,5 +59,18 @@ describe('sumMacros', () => {
 describe('kcalFromMacros', () => {
   it('4/4/9', () => {
     expect(kcalFromMacros({ proteinG: 30, carbsG: 40, fatG: 10 })).toBe(370);
+  });
+});
+
+describe('scaleMacros', () => {
+  const photo = { quantity: 200, unit: 'g', kcal: 300, proteinG: 20, carbsG: 30, fatG: 10 };
+  it('escala en proporción al cambiar los gramos', () => {
+    expect(scaleMacros(photo, 300, 'g')).toEqual({ kcal: 450, proteinG: 30, carbsG: 45, fatG: 15 });
+    expect(scaleMacros(photo, 100, 'g')).toEqual({ kcal: 150, proteinG: 10, carbsG: 15, fatG: 5 });
+  });
+  it('null si cambia la unidad o la cantidad no sirve', () => {
+    expect(scaleMacros(photo, 1, 'unidad')).toBeNull();
+    expect(scaleMacros(photo, 0, 'g')).toBeNull();
+    expect(scaleMacros({ ...photo, quantity: 0 }, 100, 'g')).toBeNull();
   });
 });

@@ -64,6 +64,26 @@ export interface MacroTotals {
   fatG: number;
 }
 
+/**
+ * Macros de una entrada que NO viene de la biblioteca (foto, descripción, carga a mano) cuando se cambia la cantidad:
+ * se escalan en proporción, porque ya valen para la cantidad que tenía. Sólo si la unidad es la misma y la cantidad
+ * anterior era positiva; si no, se dejan como estaban (no hay forma de saber cuánto pesa la unidad nueva).
+ */
+export function scaleMacros(
+  entry: MacroTotals & { quantity: number; unit: string },
+  quantity: number,
+  unit: string,
+): MacroTotals | null {
+  if (unit !== entry.unit || !(entry.quantity > 0) || !(quantity > 0) || !Number.isFinite(quantity)) return null;
+  const f = quantity / entry.quantity;
+  return {
+    kcal: round(entry.kcal * f, 0),
+    proteinG: round(entry.proteinG * f, 1),
+    carbsG: round(entry.carbsG * f, 1),
+    fatG: round(entry.fatG * f, 1),
+  };
+}
+
 export function sumMacros(rows: MacroTotals[]): MacroTotals {
   const t = rows.reduce(
     (a, r) => ({
