@@ -16,6 +16,7 @@ import { FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MEAL_SAVE_OP } from '@/lib
 import { newFreeDraft } from '@/lib/sync/library';
 import { ACTIVITY_DELETE_OP, ACTIVITY_LOG_OP, WEIGHT_DELETE_OP } from '@/lib/sync/progress';
 import { RevenueCatInit } from '@/features/billing/revenuecat-init';
+import { MetaRegistration } from '@/features/ads/meta-init';
 import { DeviceReminders, cancelDeviceReminders } from '@/features/notifications/device-reminders';
 import { NativePush } from '@/features/notifications/native-push';
 import { cancelWeighInReminders, WEIGHT_LOGGED_EVENT, WeighInReminder } from '@/features/notifications/weigh-in-reminder';
@@ -224,6 +225,8 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
       <WidgetSync />
       {/* Las compras son las de Apple y Google (RevenueCat), como en la app actual. */}
       <RevenueCatInit userId={account.userId} />
+      {/* Medición de anuncios (Meta): avisa el registro de una cuenta nueva, una sola vez. */}
+      {account.createdAt ? <MetaRegistration userId={account.userId} accountCreatedAt={account.createdAt} /> : null}
       {children}
     </I18nProvider>
   );

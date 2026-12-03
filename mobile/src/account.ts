@@ -6,6 +6,8 @@ import { deviceStore } from './platform/device-store';
 export interface Account {
   userId: string;
   email: string;
+  /** Cuándo se creó la cuenta. Sirve para contar un registro nuevo (y no una reinstalación) en la medición de anuncios. */
+  createdAt?: string;
 }
 
 const ACCOUNT_KEY = 'forza.account';
@@ -32,7 +34,8 @@ export async function loadAccount(): Promise<Account | null> {
   if (!raw) return null;
   try {
     const a = JSON.parse(raw) as Partial<Account>;
-    return typeof a.userId === 'string' && typeof a.email === 'string' ? { userId: a.userId, email: a.email } : null;
+    if (typeof a.userId !== 'string' || typeof a.email !== 'string') return null;
+    return { userId: a.userId, email: a.email, ...(typeof a.createdAt === 'string' ? { createdAt: a.createdAt } : {}) };
   } catch {
     return null;
   }
@@ -47,7 +50,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
       const connection = !error || isAuthRetryableFetchError(error) || (error.status ?? 0) >= 500;
       return { ok: false, reason: connection ? 'connection' : 'credentials' };
     }
-    const account = { userId: data.user.id, email: data.user.email ?? email.trim() };
+    const account: Account = { userId: data.user.id, email: data.user.email ?? email.trim(), createdAt: data.user.created_at };
     await deviceStore.set(ACCOUNT_KEY, JSON.stringify(account));
     return { ok: true, account };
   } catch {
@@ -75,7 +78,7 @@ export async function signUp(name: string, email: string, password: string): Pro
       return connection ? { ok: false, reason: 'connection' } : { ok: false, reason: 'rejected', message: error.message };
     }
     if (!data.session || !data.user) return { ok: true, account: null };
-    const account = { userId: data.user.id, email: data.user.email ?? email.trim() };
+    const account: Account = { userId: data.user.id, email: data.user.email ?? email.trim(), createdAt: data.user.created_at };
     await deviceStore.set(ACCOUNT_KEY, JSON.stringify(account));
     return { ok: true, account };
   } catch {

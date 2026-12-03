@@ -85,6 +85,11 @@
 	<string>Forza AI accede a tus fotos para que puedas elegir una imagen de tu físico o de una comida y analizarla.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Forza AI usa este permiso para medir si nuestros anuncios funcionan. No compartimos tu nombre, tu email ni tus datos de salud, alimentación o entrenamiento.</string>
+	<key>FacebookAppID</key>
+	<string>1185823960459154</string>
+	<!-- El Client Token de Meta es público (viaja dentro de toda app que usa el SDK); no es una clave secreta. -->
+	<key>FacebookClientToken</key>
+	<string>4d9ebfa36eda7b007755b990e25231f3</string>
 	<key>FacebookDisplayName</key>
 	<string>Forza AI</string>
 	<!-- El SDK de Meta no arranca solo: la app lo inicia después de que la persona responde el aviso de seguimiento (ATT). -->
