@@ -389,6 +389,7 @@ export const it: Dictionary = {
     restoreSuccess: 'Acquisti ripristinati.',
     restoreNothingFound: 'Nessun acquisto trovato da ripristinare.',
     topPlan: 'Il più completo',
+    mostChosen: 'Il più scelto',
     billingNote: 'I pagamenti vengono elaborati in modo sicuro tramite Lemon Squeezy (web) o Apple/Google (app installata).',
     recap: {
       title: 'Quello che hai già ottenuto',

@@ -387,6 +387,7 @@ export const es = {
     restoreSuccess: 'Compras restauradas.',
     restoreNothingFound: 'No encontramos compras para restaurar.',
     topPlan: 'El más top',
+    mostChosen: 'El más elegido',
     billingNote: 'Los pagos se procesan de forma segura a través de Lemon Squeezy (web) o Apple/Google (app instalada).',
     recap: {
       title: 'Lo que ya lograste',

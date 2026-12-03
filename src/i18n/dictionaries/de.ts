@@ -389,6 +389,7 @@ export const de: Dictionary = {
     restoreSuccess: 'Käufe wiederhergestellt.',
     restoreNothingFound: 'Keine Käufe zum Wiederherstellen gefunden.',
     topPlan: 'Der Top-Plan',
+    mostChosen: 'Am häufigsten gewählt',
     billingNote: 'Zahlungen werden sicher über Lemon Squeezy (Web) oder Apple/Google (installierte App) verarbeitet.',
     recap: {
       title: 'Das hast du schon erreicht',

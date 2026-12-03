@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Check, X, Crown } from 'lucide-react';
+import { ChevronLeft, Check, X, Crown, Star } from 'lucide-react';
 import type { EntitlementTier } from '@prisma/client';
 import type { Dictionary } from '@/i18n';
 import { TIER_LIMITS, TRIAL_LIMITS, showAds } from '@/lib/plans/limits';
@@ -67,6 +67,7 @@ export function PlansView({
           const limits = tier === 'FREE' ? TRIAL_LIMITS : TIER_LIMITS[tier];
           const isCurrent = tier === currentTier;
           const isTop = tier === 'COACH';
+          const isMostChosen = tier === 'PRO';
 
           return (
             <Card
@@ -81,6 +82,14 @@ export function PlansView({
                   <Badge className="gap-1">
                     <Crown className="size-3" />
                     {p.topPlan}
+                  </Badge>
+                </div>
+              ) : null}
+              {isMostChosen ? (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <Badge variant="secondary" className="gap-1">
+                    <Star className="size-3" />
+                    {p.mostChosen}
                   </Badge>
                 </div>
               ) : null}
