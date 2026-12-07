@@ -1,3 +1,4 @@
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { Dumbbell, History as HistoryIcon, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card as ListCard } from '@/components/ui/card';
@@ -31,6 +32,7 @@ export function Train({
   onPick: (planDayId: string) => void;
   onHistory: () => void;
 }) {
+  const names = useContentNames();
   const now = useNow();
   const s = useText();
   const training = data.training;
@@ -82,7 +84,7 @@ export function Train({
               <Button
                 variant={d.done ? 'outline' : 'default'}
                 className={d.done ? WEEK_BUTTONS.dayDone : WEEK_BUTTONS.day}
-                aria-label={`${d.done ? t.training.repeat : t.training.start}: ${d.name}`}
+                aria-label={`${d.done ? t.training.repeat : t.training.start}: ${names.day(d.name)}`}
                 onClick={() => onPick(d.id)}
               >
                 <Play className="size-4" />

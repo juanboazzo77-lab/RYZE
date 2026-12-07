@@ -1,3 +1,4 @@
+import { ContentName } from '@/lib/content-i18n/content-name';
 import Link from 'next/link';
 import { Check, Dumbbell, Flame, Scale, UtensilsCrossed } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -110,7 +111,7 @@ export function TodayHero({ t, data }: { t: Dictionary; data: DashboardData }) {
             <Row
               done={workoutDone}
               icon={<Dumbbell className="size-4" />}
-              title={data.training.name}
+              title={<ContentName kind="day" name={data.training.name} />}
               subtitle={`${data.training.exerciseCount} ${tt.exercises} · ${data.training.estMinutes} ${tt.minutesEst}`}
               href="/training"
               cta={trainingLabel}
@@ -154,7 +155,7 @@ function Row({
   done: boolean;
   muted?: boolean;
   icon: ReactNode;
-  title: string;
+  title: ReactNode;
   subtitle?: string;
   href: string;
   cta: string;

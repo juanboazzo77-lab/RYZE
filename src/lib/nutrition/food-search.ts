@@ -14,7 +14,13 @@ export interface Searchable {
 export const plainText = (text: string) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-export function searchLibrary<T extends Searchable>(foods: T[], query: string, limit = 20): T[] {
+export function searchLibrary<T extends Searchable>(
+  foods: T[],
+  query: string,
+  limit = 20,
+  /** Cómo se ve el nombre en el idioma de la app: también se busca por ahí. */
+  shown: (name: string) => string = (name) => name,
+): T[] {
   const q = plainText(query);
   if (q.length < 2) return [];
   const words = q.split(' ');
@@ -22,10 +28,11 @@ export function searchLibrary<T extends Searchable>(foods: T[], query: string, l
   const matches: Array<{ food: T; name: string; rank: number }> = [];
   for (const food of foods) {
     const name = plainText(food.name);
-    const all = `${name} ${plainText(food.brand ?? '')}`;
+    const other = plainText(shown(food.name));
+    const all = `${name} ${other === name ? '' : other} ${plainText(food.brand ?? '')}`;
     if (!words.every((w) => all.includes(w))) continue;
     // 0: el nombre empieza igual · 1: alguna palabra empieza igual · 2: está en el medio.
-    const rank = name.startsWith(q) ? 0 : ` ${all}`.includes(` ${words[0]}`) ? 1 : 2;
+    const rank = name.startsWith(q) || other.startsWith(q) ? 0 : ` ${all}`.includes(` ${words[0]}`) ? 1 : 2;
     matches.push({ food, name, rank });
   }
   matches.sort(

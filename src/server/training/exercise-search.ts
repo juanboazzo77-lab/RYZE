@@ -17,6 +17,8 @@ export async function searchExercises(
   query: string,
   limit = 30,
   muscle?: MuscleGroup,
+  /** Nombres guardados que también valen (lo buscado es su traducción). */
+  also: string[] = [],
 ): Promise<ExerciseResult[]> {
   const q = query.trim();
   const hasQ = q.length >= 2;
@@ -34,7 +36,7 @@ export async function searchExercises(
     FROM "exercise"
     WHERE (is_custom = false OR created_by = ${userId}::uuid)
       ${muscle ? Prisma.sql`AND primary_muscle = ${muscle}::"MuscleGroup"` : Prisma.empty}
-      ${hasQ ? Prisma.sql`AND name ILIKE ${'%' + q + '%'}` : Prisma.empty}
+      ${hasQ ? Prisma.sql`AND (name ILIKE ${'%' + q + '%'} OR name = ANY(${also}::text[]))` : Prisma.empty}
     ORDER BY
       ${hasQ ? Prisma.sql`(name ILIKE ${q + '%'}) DESC, similarity(name, ${q}) DESC,` : Prisma.empty}
       name ASC

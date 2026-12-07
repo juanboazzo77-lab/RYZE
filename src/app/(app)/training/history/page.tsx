@@ -1,3 +1,4 @@
+import { ContentName } from '@/lib/content-i18n/content-name';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronLeft, Trophy } from 'lucide-react';
@@ -45,7 +46,7 @@ export default async function TrainingHistoryPage() {
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium">{w.name}</span>
+                  <span className="truncate text-sm font-medium"><ContentName kind="day" name={w.name} /></span>
                   {w.prCount > 0 ? (
                     <span className="inline-flex items-center gap-0.5 text-xs text-warning">
                       <Trophy className="size-3" />

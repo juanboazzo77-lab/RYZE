@@ -1,5 +1,6 @@
 'use client';
 
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import Link from 'next/link';
 import { useTransition } from 'react';
 import { ChevronRight, Trash2 } from 'lucide-react';
@@ -10,6 +11,7 @@ import type { OverviewPlan } from './queries';
 import { deletePlan } from './actions';
 
 export function PlanRow({ plan }: { plan: OverviewPlan }) {
+  const names = useContentNames();
   const t = useT();
   const [pending, start] = useTransition();
 
@@ -20,7 +22,7 @@ export function PlanRow({ plan }: { plan: OverviewPlan }) {
         className="flex flex-1 items-center justify-between gap-3 px-4 py-3 hover:bg-secondary/50"
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">{plan.name}</span>
+          <span className="text-sm font-medium">{names.day(plan.name)}</span>
           {plan.isActive ? <Badge variant="success">{t.training.active}</Badge> : null}
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -35,7 +37,7 @@ export function PlanRow({ plan }: { plan: OverviewPlan }) {
         aria-label={t.training.deletePlan}
         disabled={pending}
         onClick={() => {
-          if (confirm(`${t.training.deletePlan}: ${plan.name}?`)) {
+          if (confirm(`${t.training.deletePlan}: ${names.day(plan.name)}?`)) {
             start(() => void deletePlan({ id: plan.id }));
           }
         }}

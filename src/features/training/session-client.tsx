@@ -1,5 +1,6 @@
 'use client';
 
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -50,6 +51,7 @@ function estMinutes(exs: WorkoutSession['exercises']): number {
 }
 
 export function SessionClient({ session }: { session: WorkoutSession }) {
+  const names = useContentNames();
   const t = useT();
   const router = useRouter();
   const ts = t.training.session;
@@ -210,7 +212,7 @@ export function SessionClient({ session }: { session: WorkoutSession }) {
             <ChevronLeft className="size-5" />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-muted-foreground">{session.name}</p>
+            <p className="truncate text-xs font-medium text-muted-foreground">{names.day(session.name)}</p>
             <p className="text-2xl font-extrabold leading-none tabular-nums">{elapsedStr(clockStart, now)}</p>
           </div>
           {setStats.done === 0 ? (
@@ -317,7 +319,7 @@ export function SessionClient({ session }: { session: WorkoutSession }) {
       {restEndsAt ? (
         <RestTimer
           endsAt={restEndsAt}
-          label={session.name}
+          label={names.day(session.name)}
           onSkip={() => setRestEndsAt(null)}
           onExtend={(sec) => setRestEndsAt((v) => (v ?? Date.now()) + sec * 1000)}
         />
@@ -357,6 +359,7 @@ function ReadyScreen({
   onStart: () => void;
   onCancel: () => Promise<void>;
 }) {
+  const names = useContentNames();
   const tr = t.training.session.ready;
   const [counting, setCounting] = useState(false);
   const [cancelling, startCancel] = useTransition();
@@ -393,7 +396,7 @@ function ReadyScreen({
               <span className="text-sm font-semibold uppercase tracking-wide">{tr.kicker}</span>
             </div>
 
-            <h1 className="text-3xl font-extrabold leading-tight">{session.name}</h1>
+            <h1 className="text-3xl font-extrabold leading-tight">{names.day(session.name)}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{line}</p>
 
             <div className="mt-4 flex flex-wrap gap-2">
@@ -442,7 +445,7 @@ function ReadyScreen({
                         {i + 1}
                       </span>
                     )}
-                    <span className="min-w-0 flex-1 truncate font-medium">{e.name}</span>
+                    <span className="min-w-0 flex-1 truncate font-medium">{names.exercise(e.name)}</span>
                     <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{target}</span>
                   </li>
                 );
@@ -495,6 +498,7 @@ function ExerciseBlock({
   onSwap: (variant: ExerciseVariant) => Promise<boolean>;
   excludeIds: string[];
 }) {
+  const names = useContentNames();
   const patchSet = useSession((s) => s.patchSet);
   const toggleComplete = useSession((s) => s.toggleComplete);
   const addSet = useSession((s) => s.addSet);
@@ -547,7 +551,7 @@ function ExerciseBlock({
               href={`/training/exercises/${ex.exerciseId}`}
               className="text-base font-bold leading-snug hover:underline"
             >
-              {ex.name}
+              {names.exercise(ex.name)}
             </Link>
             {isPr ? (
               <span
@@ -672,6 +676,7 @@ function VariantPicker({
   excludeIds: string[];
   onSwap: (variant: ExerciseVariant) => Promise<boolean>;
 }) {
+  const names = useContentNames();
   const ts = t.training.session;
   const [open, setOpen] = useState(false);
   const [variants, setVariants] = useState<ExerciseVariant[] | null>(null);
@@ -701,7 +706,7 @@ function VariantPicker({
       </DialogTrigger>
       <DialogContent className="gap-2 p-4">
         <DialogHeader>
-          <DialogTitle>{interpolate(ts.variantsTitle, { name: ex.name })}</DialogTitle>
+          <DialogTitle>{interpolate(ts.variantsTitle, { name: names.exercise(ex.name) })}</DialogTitle>
         </DialogHeader>
         <p className="text-xs text-muted-foreground">{ts.variantsHint}</p>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -726,9 +731,9 @@ function VariantPicker({
                     }}
                     className="flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-secondary/50 active:bg-secondary"
                   >
-                    <span className="text-sm font-medium">{v.name}</span>
+                    <span className="text-sm font-medium">{names.exercise(v.name)}</span>
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                      {v.equipment}
+                      {v.equipment ? names.equipment(v.equipment) : null}
                       {swapping === v.id ? <Loader2 className="size-3.5 animate-spin" /> : null}
                     </span>
                   </button>

@@ -1,3 +1,4 @@
+import { ContentName } from '@/lib/content-i18n/content-name';
 import Link from 'next/link';
 import { DateTime } from 'luxon';
 import { ChevronLeft, Clock, Dumbbell, Trophy } from 'lucide-react';
@@ -46,7 +47,7 @@ export function WorkoutDetailView({
             ? DateTime.fromJSDate(finished).setLocale(locale).toFormat('cccc d LLL · HH:mm')
             : ''}
         </p>
-        <h1 className="text-2xl font-bold tracking-tight">{w.name}</h1>
+        <h1 className="text-2xl font-bold tracking-tight"><ContentName kind="day" name={w.name} /></h1>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
@@ -92,7 +93,7 @@ export function WorkoutDetailView({
                     href={`/training/exercises/${e.exerciseId}`}
                     className="font-medium hover:underline"
                   >
-                    {e.name}
+                    <ContentName kind="exercise" name={e.name} />
                   </Link>
                   <PrBadges t={t} types={e.prTypes} />
                 </div>
@@ -111,7 +112,7 @@ export function WorkoutDetailView({
                   href={`/training/exercises/${e.exerciseId}`}
                   className="font-semibold hover:underline"
                 >
-                  {e.name}
+                  <ContentName kind="exercise" name={e.name} />
                 </Link>
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <PrBadges t={t} types={e.prTypes} />

@@ -4,6 +4,8 @@
  */
 import { toast } from 'sonner';
 import type * as web from '@/features/training/actions';
+import { normalizeLocale } from '@/i18n/config';
+import { exerciseName } from '@/lib/content-i18n';
 import { searchLibrary } from '@/lib/sync/library';
 import { exerciseLibrary, rememberCreated } from './exercise-library';
 import { remoteAction } from './remote';
@@ -58,8 +60,8 @@ export const deletePlan = (async (raw: unknown) => {
   return undefined;
 }) as unknown as Actions['deletePlan'];
 
-export const searchExercisesAction: Actions['searchExercisesAction'] = async (query, muscle) =>
-  searchLibrary(exerciseLibrary(), query, muscle).map((e) => ({
+export const searchExercisesAction: Actions['searchExercisesAction'] = async (query, muscle, locale) =>
+  searchLibrary(exerciseLibrary(), query, muscle, (name) => exerciseName(name, normalizeLocale(locale))).map((e) => ({
     id: e.id,
     name: e.name,
     primaryMuscle: e.primaryMuscle as NonNullable<typeof muscle>,

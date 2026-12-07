@@ -14,7 +14,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
-import { useT } from '@/i18n/provider';
+import { useI18n } from '@/i18n/provider';
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import type { Dictionary } from '@/i18n';
 import { MUSCLE_GROUPS } from './muscles';
 import type { MuscleGroup } from '@prisma/client';
@@ -80,7 +81,8 @@ export function ExercisePicker({
 }
 
 function Body({ onPick }: { onPick: (id: string, name: string) => void | Promise<void> }) {
-  const t = useT();
+  const { t, locale } = useI18n();
+  const names = useContentNames();
   const tp = t.training.picker;
   const [q, setQ] = useState('');
   const [results, setResults] = useState<ExerciseResult[]>([]);
@@ -92,14 +94,14 @@ function Body({ onPick }: { onPick: (id: string, name: string) => void | Promise
     const h = setTimeout(() => {
       startSearch(async () => {
         try {
-          setResults(await searchExercisesAction(q.trim(), muscle ?? undefined));
+          setResults(await searchExercisesAction(q.trim(), muscle ?? undefined, locale));
         } catch {
           setResults([]);
         }
       });
     }, 250);
     return () => clearTimeout(h);
-  }, [q, muscle]);
+  }, [q, muscle, locale]);
 
   const groups = MUSCLE_GROUPS.map(
     (g) => [g, results.filter((r) => r.primaryMuscle === g)] as const,
@@ -165,9 +167,9 @@ function Body({ onPick }: { onPick: (id: string, name: string) => void | Promise
                         onClick={() => onPick(ex.id, ex.name)}
                         className="flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-secondary/50 active:bg-secondary"
                       >
-                        <span className="text-sm font-medium">{ex.name}</span>
+                        <span className="text-sm font-medium">{names.exercise(ex.name)}</span>
                         {ex.equipment ? (
-                          <span className="text-xs text-muted-foreground">{ex.equipment}</span>
+                          <span className="text-xs text-muted-foreground">{names.equipment(ex.equipment)}</span>
                         ) : null}
                       </button>
                     </li>

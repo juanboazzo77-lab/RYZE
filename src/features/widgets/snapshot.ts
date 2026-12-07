@@ -1,3 +1,4 @@
+import { dayName as shownDayName } from '@/lib/content-i18n';
 import 'server-only';
 import { DateTime } from 'luxon';
 import type { UserContext } from '@/server/context';
@@ -74,9 +75,9 @@ export async function buildWidgetSnapshot(
       workout: wk
         ? wk.status === 'SKIPPED'
           ? null
-          : { name: wk.name, state: wk.status === 'COMPLETED' ? 'done' : wk.status === 'ACTIVE' ? 'active' : 'planned' }
+          : { name: shownDayName(wk.name, locale), state: wk.status === 'COMPLETED' ? 'done' : wk.status === 'ACTIVE' ? 'active' : 'planned' }
         : planned
-          ? { name: planned.name, state: 'planned' }
+          ? { name: shownDayName(planned.name, locale), state: 'planned' }
           : null,
       streak: data.progress.streak,
     },

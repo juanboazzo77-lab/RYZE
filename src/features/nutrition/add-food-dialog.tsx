@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
-import { useT } from '@/i18n/provider';
+import { useI18n, useT } from '@/i18n/provider';
 import { cn } from '@/lib/utils';
 import type { FoodSearchResult } from '@/server/nutrition/food-provider';
 import {
@@ -153,7 +153,7 @@ function SearchTab({
   mealType: MealType;
   onDone: () => void;
 }) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const td = t.nutrition.dialog;
   const [q, setQ] = useState('');
   const [results, setResults] = useState<FoodSearchResult[]>([]);
@@ -169,14 +169,14 @@ function SearchTab({
     const h = setTimeout(() => {
       startSearch(async () => {
         try {
-          setResults(await searchFoodAction(term));
+          setResults(await searchFoodAction(term, locale));
         } catch {
           setResults([]);
         }
       });
     }, 300);
     return () => clearTimeout(h);
-  }, [q]);
+  }, [q, locale]);
 
   if (picked) {
     return (

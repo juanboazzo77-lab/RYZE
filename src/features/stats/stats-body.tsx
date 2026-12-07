@@ -1,3 +1,4 @@
+import { ContentName } from '@/lib/content-i18n/content-name';
 import { Dumbbell, Flame, Trophy } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { interpolate } from '@/i18n/interpolate';
@@ -211,7 +212,7 @@ export function StatsBody({
                       <Trophy className="size-4" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">{pr.exerciseName}</span>
+                      <span className="block truncate text-sm font-semibold"><ContentName kind="exercise" name={pr.exerciseName} /></span>
                       <span className="block text-xs text-muted-foreground">
                         {t.training.pr[pr.type as 'MAX_WEIGHT']} ·{' '}
                         {DateTime.fromJSDate(pr.achievedAt).setLocale(locale).toFormat('d LLL')}

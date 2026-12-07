@@ -6,6 +6,8 @@ import { requireUser } from '@/server/context';
 import { forUser } from '@/server/user-db';
 import { prisma } from '@/server/db';
 import { isoToUtcDate } from '@/lib/date';
+import { normalizeLocale } from '@/i18n/config';
+import { storedNamesMatching } from '@/lib/content-i18n';
 import { AiRateLimitedError } from '@/server/ai/errors';
 import { computeEntryMacros, scaleMacros } from '@/lib/nutrition/food-math';
 import {
@@ -370,10 +372,10 @@ export async function copyDay(raw: CopyDayInput): Promise<Result<{ count: number
 }
 
 /** Buscador de alimentos para el diálogo de alta (Server Action). */
-export async function searchFoodAction(query: string) {
+export async function searchFoodAction(query: string, locale?: string) {
   const { userId } = await requireUser();
   const { searchFoods } = await import('@/server/nutrition/food-provider');
-  return searchFoods(userId, query, 20);
+  return searchFoods(userId, query, 20, storedNamesMatching('food', query, normalizeLocale(locale)));
 }
 
 /**

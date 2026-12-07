@@ -7,6 +7,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useT } from '@/i18n/provider';
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { interpolate } from '@/i18n/interpolate';
 import { MEASURE_UNITS, type MacroTotals } from '@/lib/nutrition/food-math';
 import { MEALS, type EntryView, type Meal } from '@/lib/sync/nutrition';
@@ -42,6 +43,7 @@ export function EntryItem({
   onDelete: () => void;
 }) {
   const t = useT();
+  const names = useContentNames();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>('view');
   const [quantity, setQuantity] = useState(entry.quantity);
@@ -98,10 +100,10 @@ export function EntryItem({
         className="flex w-full items-center gap-3 py-2.5 text-left"
       >
         <div className="min-w-0 flex-1">
-          <span className="block break-words text-sm font-medium">{entry.name}</span>
+          <span className="block break-words text-sm font-medium">{names.food(entry.name)}</span>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground tabular-nums">
             <span>
-              {entry.quantity} {entry.unit}
+              {entry.quantity} {names.serving(entry.unit)}
             </span>
             <span>P {entry.proteinG}</span>
             <span>C {entry.carbsG}</span>
@@ -121,7 +123,7 @@ export function EntryItem({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="break-words text-lg">{entry.name}</DialogTitle>
+            <DialogTitle className="break-words text-lg">{names.food(entry.name)}</DialogTitle>
             <DialogDescription>
               {[entry.brand, t.nutrition.meals[entry.mealType]].filter(Boolean).join(' · ')}
             </DialogDescription>
@@ -140,7 +142,7 @@ export function EntryItem({
                 <div className="text-right">
                   <p className="text-xs text-muted-foreground">{t.nutrition.detail.portion}</p>
                   <p className="text-lg font-semibold tabular-nums">
-                    {entry.quantity} {entry.unit}
+                    {entry.quantity} {names.serving(entry.unit)}
                   </p>
                 </div>
               </div>
@@ -201,7 +203,7 @@ export function EntryItem({
                   <NativeSelect value={unit} onChange={(e) => setUnit(e.target.value)} className="h-10 w-28">
                     {[unit, ...MEASURE_UNITS.filter((u) => u !== unit)].map((u) => (
                       <option key={u} value={u}>
-                        {u}
+                        {names.serving(u)}
                       </option>
                     ))}
                   </NativeSelect>

@@ -29,14 +29,15 @@ export interface FoodSearchResult {
 
 export interface FoodProvider {
   readonly name: string;
-  search(query: string, limit: number): Promise<FoodSearchResult[]>;
+  /** `also`: nombres guardados que también valen (lo buscado es su traducción). */
+  search(query: string, limit: number, also?: string[]): Promise<FoodSearchResult[]>;
 }
 
 /** Biblioteca local: SYSTEM + los del propio usuario. Prioriza prefijo, luego trigram. */
 export function localFoodProvider(userId: string): FoodProvider {
   return {
     name: 'local',
-    async search(query, limit) {
+    async search(query, limit, also = []) {
       const q = query.trim();
       if (q.length < 2) return [];
       const rows = await prisma.$queryRaw<
@@ -63,8 +64,10 @@ export function localFoodProvider(userId: string): FoodProvider {
         WHERE (
             unaccent(name) ILIKE unaccent(${'%' + q + '%'})
             OR similarity(unaccent(name), unaccent(${q})) > 0.2
+            OR name = ANY(${also}::text[])
           )
         ORDER BY
+          (name = ANY(${also}::text[])) DESC,
           (unaccent(name) ILIKE unaccent(${q + '%'})) DESC,
           COALESCE(created_by = ${userId}::uuid, false) DESC,
           similarity(unaccent(name), unaccent(${q})) DESC,
@@ -104,9 +107,10 @@ export async function searchFoods(
   userId: string,
   query: string,
   limit = 20,
+  also: string[] = [],
 ): Promise<FoodSearchResult[]> {
   // MVP: sólo local. Futuro: mergear con proveedor(es) externo(s).
-  return localFoodProvider(userId).search(query, limit);
+  return localFoodProvider(userId).search(query, limit, also);
 }
 
 /* ------------------------------------------------------------------ */

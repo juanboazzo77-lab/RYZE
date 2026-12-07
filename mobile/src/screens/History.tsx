@@ -1,3 +1,4 @@
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { useEffect, useState } from 'react';
 import { ChevronLeft, Clock, Dumbbell, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ function Pending() {
 }
 
 export function History({ t, data, pendingIds, onBack }: { t: Dictionary; data: AppData; pendingIds: Set<string>; onBack: () => void }) {
+  const names = useContentNames();
   const locale = data.profile.locale.toLowerCase();
   const items = data.training?.past;
   const [openId, setOpenId] = useState<string | null>(null);
@@ -60,7 +62,7 @@ export function History({ t, data, pendingIds, onBack }: { t: Dictionary; data: 
             <button key={w.id} type="button" onClick={() => setOpenId(w.id)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium">{w.name}</span>
+                  <span className="truncate text-sm font-medium">{names.day(w.name)}</span>
                   {w.records.length > 0 ? (
                     <span className="inline-flex items-center gap-0.5 text-xs text-warning">
                       <Trophy className="size-3" />
@@ -94,6 +96,7 @@ function Detail({
   pending: boolean;
   onBack: () => void;
 }) {
+  const names = useContentNames();
   const s = useText();
   const prTypes = [...new Set(workout.records.map((r) => r.type))];
   const prsOf = (exerciseId: string) => workout.records.filter((r) => r.exerciseId === exerciseId).map((r) => r.type);
@@ -122,7 +125,7 @@ function Detail({
         <p className="text-sm text-muted-foreground">
           {new Date(workout.finishedAt).toLocaleString(locale, { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timezone })}
         </p>
-        <h1 className="text-2xl font-bold tracking-tight">{workout.name}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{names.day(workout.name)}</h1>
         {pending ? <p className="mt-1 text-xs text-warning">{s.historyPending}</p> : null}
       </div>
 
@@ -151,7 +154,7 @@ function Detail({
               .filter((e) => prsOf(e.exerciseId).length > 0)
               .map((e) => (
                 <div key={e.id} className="flex items-center justify-between gap-2">
-                  <span className="font-medium">{e.name}</span>
+                  <span className="font-medium">{names.exercise(e.name)}</span>
                   <PrBadges t={t} types={prsOf(e.exerciseId)} />
                 </div>
               ))}
@@ -167,7 +170,7 @@ function Detail({
             <CardHeader className="flex-row items-start justify-between gap-2 pb-2">
               <div>
                 <Link href={`/training/exercises/${e.exerciseId}`} className="font-semibold">
-                  {e.name}
+                  {names.exercise(e.name)}
                 </Link>
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <PrBadges t={t} types={prsOf(e.exerciseId)} />

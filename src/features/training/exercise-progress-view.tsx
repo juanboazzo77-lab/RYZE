@@ -1,5 +1,6 @@
 'use client';
 
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { DateTime } from 'luxon';
@@ -13,6 +14,7 @@ import type { ExerciseProgress } from './history-queries';
 type Metric = 'weight' | 'oneRm' | 'volume';
 
 export function ExerciseProgressView({ data }: { data: ExerciseProgress }) {
+  const names = useContentNames();
   const { t, locale } = useI18n();
   const [metric, setMetric] = useState<Metric>('oneRm');
 
@@ -42,7 +44,7 @@ export function ExerciseProgressView({ data }: { data: ExerciseProgress }) {
     <div className="space-y-4">
       <div>
         <p className="text-sm text-muted-foreground">{t.training.muscles[data.exercise.primaryMuscle]}</p>
-        <h1 className="text-2xl font-bold tracking-tight">{data.exercise.name}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{names.exercise(data.exercise.name)}</h1>
       </div>
 
       {prCards.length > 0 ? (

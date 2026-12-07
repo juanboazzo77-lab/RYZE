@@ -1,5 +1,6 @@
 'use client';
 
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import type { MuscleGroup } from '@prisma/client';
 import { useRouter } from 'next/navigation';
@@ -317,6 +318,7 @@ function DraftReview({
   onDiscard: () => void;
   onReplace: (excluded: string[]) => void;
 }) {
+  const names = useContentNames();
   const t = useT();
   const tp = t.coach.plan;
   const [name, setName] = useState(draft.plan.name);
@@ -417,7 +419,7 @@ function DraftReview({
           <Card key={i}>
             <CardHeader className="pb-2">
               <CardTitle className="text-base">
-                {d.name}
+                {names.day(d.name)}
                 <span className="ml-2 text-xs font-normal text-muted-foreground">
                   {tp.weekdayShort[(d.weekday - 1) % 7]}
                 </span>
@@ -435,7 +437,7 @@ function DraftReview({
                     <li key={j} className="py-2.5">
                       <div className={cn('flex items-start justify-between gap-3', off && 'opacity-50')}>
                         <span className="min-w-0">
-                          <span className={cn('block', off && 'line-through')}>{chosen}</span>
+                          <span className={cn('block', off && 'line-through')}>{names.exercise(chosen)}</span>
                           {e.note ? (
                             <span className="block text-xs text-muted-foreground">{e.note}</span>
                           ) : null}
@@ -513,7 +515,7 @@ function DraftReview({
                                     : 'hover:bg-secondary',
                                 )}
                               >
-                                <span>{opt}</span>
+                                <span>{names.exercise(opt)}</span>
                                 {opt === chosen ? <Check className="size-4 shrink-0" /> : null}
                               </button>
                             </li>

@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import type { Locale, MuscleGroup } from '@prisma/client';
 import { requireUser } from '@/server/context';
 import { createManualPlan, removePlan } from './plan-core';
+import { normalizeLocale } from '@/i18n/config';
+import { storedNamesMatching } from '@/lib/content-i18n';
 import { forUser, type UserDb } from '@/server/user-db';
 import { prisma } from '@/server/db';
 import {
@@ -311,10 +313,10 @@ export async function createExercise(raw: CreateExerciseInput): Promise<Result<{
   return { ok: true, data: { id: ex.id } };
 }
 
-export async function searchExercisesAction(query: string, muscle?: MuscleGroup) {
+export async function searchExercisesAction(query: string, muscle?: MuscleGroup, locale?: string) {
   const { userId } = await requireUser();
   const { searchExercises } = await import('@/server/training/exercise-search');
-  return searchExercises(userId, query, 400, muscle);
+  return searchExercises(userId, query, 400, muscle, storedNamesMatching('exercise', query, normalizeLocale(locale)));
 }
 
 /* ============================ SESIÓN ============================ */

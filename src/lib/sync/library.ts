@@ -22,15 +22,22 @@ export const plain = (text: string) =>
     .trim();
 
 /** Primero los que empiezan como lo escrito; después, alfabético. */
-export function searchLibrary(library: LibraryExercise[], query: string, muscle?: string): LibraryExercise[] {
+export function searchLibrary(
+  library: LibraryExercise[],
+  query: string,
+  muscle?: string,
+  /** Cómo se ve el nombre en el idioma de la app: también se busca por ahí. */
+  shown: (name: string) => string = (name) => name,
+): LibraryExercise[] {
   const q = plain(query);
-  const found = library.filter((e) => (!muscle || e.primaryMuscle === muscle) && (q.length < 2 || plain(e.name).includes(q)));
+  const both = (name: string) => [plain(name), plain(shown(name))];
+  const found = library.filter((e) => (!muscle || e.primaryMuscle === muscle) && (q.length < 2 || both(e.name).some((n) => n.includes(q))));
   return found.sort((a, b) => {
     if (q.length >= 2) {
-      const starts = Number(plain(b.name).startsWith(q)) - Number(plain(a.name).startsWith(q));
+      const starts = Number(both(b.name).some((n) => n.startsWith(q))) - Number(both(a.name).some((n) => n.startsWith(q)));
       if (starts !== 0) return starts;
     }
-    return a.name.localeCompare(b.name, 'es');
+    return shown(a.name).localeCompare(shown(b.name), 'es');
   });
 }
 

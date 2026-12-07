@@ -1,5 +1,6 @@
 'use client';
 
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { useEffect, useState } from 'react';
 import { Check, Pause, Play } from 'lucide-react';
 import {
@@ -21,6 +22,7 @@ const FRAME_MS = 900;
  * arranca pausada. No muestra nada si el ejercicio no tiene demostración.
  */
 export function ExerciseDemo({ name, className }: { name: string; className?: string }) {
+  const names = useContentNames();
   const t = useT();
   const media = exerciseMedia(name);
   const [frame, setFrame] = useState(0);
@@ -57,7 +59,7 @@ export function ExerciseDemo({ name, className }: { name: string; className?: st
         <img
           key={src}
           src={src}
-          alt={i === 0 ? name : ''}
+          alt={i === 0 ? names.exercise(name) : ''}
           loading="lazy"
           decoding="async"
           draggable={false}
@@ -88,6 +90,7 @@ export function ExerciseThumb({
   index: number;
   done: boolean;
 }) {
+  const names = useContentNames();
   const t = useT();
   const media = exerciseMedia(name);
 
@@ -109,7 +112,7 @@ export function ExerciseThumb({
       <DialogTrigger asChild>
         <button
           type="button"
-          aria-label={`${t.training.guide.demo}: ${name}`}
+          aria-label={`${t.training.guide.demo}: ${names.exercise(name)}`}
           className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-secondary"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -126,7 +129,7 @@ export function ExerciseThumb({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{name}</DialogTitle>
+          <DialogTitle>{names.exercise(name)}</DialogTitle>
         </DialogHeader>
         <ExerciseDemo name={name} />
         <p className="text-center text-xs text-muted-foreground">{t.training.guide.demoHint}</p>

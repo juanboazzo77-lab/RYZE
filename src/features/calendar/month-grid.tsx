@@ -1,5 +1,6 @@
 'use client';
 
+import { ContentName } from '@/lib/content-i18n/content-name';
 import { useState } from 'react';
 import Link from 'next/link';
 import { DateTime } from 'luxon';
@@ -123,7 +124,7 @@ function DayDetail({
             >
               <span className="flex items-center gap-2">
                 <Dumbbell className="size-4 text-primary" />
-                {d.workout.name}
+                <ContentName kind="day" name={d.workout.name} />
               </span>
               <span className="text-xs text-muted-foreground">
                 {d.workout.status === 'COMPLETED'

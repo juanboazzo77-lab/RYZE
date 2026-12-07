@@ -1,5 +1,6 @@
 'use client';
 
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -268,6 +269,7 @@ function ExerciseRow({
   last: boolean;
   onMove: (dir: -1 | 1) => void;
 }) {
+  const names = useContentNames();
   const t = useT();
   const [v, setV] = useState<LocalTarget>(() => toLocal(ex));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -306,7 +308,7 @@ function ExerciseRow({
     <div className="rounded-lg border p-3">
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium leading-snug">{ex.name}</p>
+          <p className="text-sm font-medium leading-snug">{names.exercise(ex.name)}</p>
           <Badge variant="secondary" className="mt-0.5">
             {ex.type === 'CARDIO' ? t.training.fields.cardio : t.training.muscles[ex.primaryMuscle]}
           </Badge>

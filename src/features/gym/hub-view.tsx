@@ -1,3 +1,4 @@
+import { ContentName } from '@/lib/content-i18n/content-name';
 import Link from 'next/link';
 import { CalendarCheck, ChevronLeft, ChevronRight, Trophy } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -82,12 +83,12 @@ export function GymHubView({ gymName, routines, messages }: { gymName: string | 
                   <div className="space-y-4 border-t p-4">
                     {r.days.map((d, i) => (
                       <div key={i} className="space-y-2">
-                        <p className="text-sm font-semibold">{d.name}</p>
+                        <p className="text-sm font-semibold"><ContentName kind="day" name={d.name} /></p>
                         <ul className="divide-y rounded-lg border">
                           {d.exercises.map((e, j) => (
                             <li key={j} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
                               <span className="min-w-0">
-                                {e.name}
+                                <ContentName kind="exercise" name={e.name} />
                                 {e.note ? <span className="block text-xs text-muted-foreground">{e.note}</span> : null}
                               </span>
                               <span className="shrink-0 tabular-nums text-muted-foreground">{[e.sets && `${e.sets} x`, e.reps].filter(Boolean).join(' ')}</span>

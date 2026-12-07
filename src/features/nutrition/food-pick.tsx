@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useT } from '@/i18n/provider';
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { MEASURE_UNITS, computeEntryMacros, type FoodLike } from '@/lib/nutrition/food-math';
 import { cn } from '@/lib/utils';
 
@@ -21,6 +22,7 @@ export function FoodResultList<T extends { id: string | null; name: string; bran
   per100: string;
   onPick: (food: T) => void;
 }) {
+  const names = useContentNames();
   return (
     <ul className="divide-y">
       {foods.map((f) => (
@@ -31,7 +33,7 @@ export function FoodResultList<T extends { id: string | null; name: string; bran
             className="flex w-full items-center justify-between gap-3 py-2.5 text-left hover:bg-secondary/50"
           >
             <span className="min-w-0">
-              <span className="block truncate text-sm font-medium">{f.name}</span>
+              <span className="block truncate text-sm font-medium">{names.food(f.name)}</span>
               <span className="block truncate text-xs text-muted-foreground">
                 {f.brand ? `${f.brand} · ` : ''}
                 {Math.round(f.kcalPer100)} kcal {per100}
@@ -60,6 +62,7 @@ export function QuantityView({
   onAdd: (quantity: number, unit: string) => void;
 }) {
   const t = useT();
+  const names = useContentNames();
   const td = t.nutrition.dialog;
   const hasServing = Boolean(food.servingQty && food.servingQty > 0);
   const [quantity, setQuantity] = useState(initial?.quantity ?? (hasServing ? 1 : 100));
@@ -76,7 +79,7 @@ export function QuantityView({
   return (
     <div className="space-y-4 py-2">
       <div>
-        <p className="text-sm font-medium">{food.name}</p>
+        <p className="text-sm font-medium">{names.food(food.name)}</p>
         {food.brand ? <p className="text-xs text-muted-foreground">{food.brand}</p> : null}
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -92,7 +95,7 @@ export function QuantityView({
           <NativeSelect value={unit} onChange={(e) => setUnit(e.target.value)}>
             {units.map((u) => (
               <option key={u} value={u}>
-                {u === 'porción' && food.servingLabel ? `${u} (${food.servingLabel})` : u}
+                {u === 'porción' && food.servingLabel ? `${names.serving(u)} (${names.serving(food.servingLabel)})` : names.serving(u)}
               </option>
             ))}
           </NativeSelect>
@@ -101,7 +104,7 @@ export function QuantityView({
 
       <div className="rounded-lg bg-secondary/60 p-3 text-sm">
         <p className="mb-1 text-xs text-muted-foreground">
-          {td.previewFor.replace('{q}', String(quantity || 0)).replace('{u}', unit)}
+          {td.previewFor.replace('{q}', String(quantity || 0)).replace('{u}', names.serving(unit))}
         </p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 tabular-nums">
           <span className="font-semibold">{preview.kcal} kcal</span>

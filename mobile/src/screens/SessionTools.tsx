@@ -1,3 +1,4 @@
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { useState } from 'react';
 import { ArrowRightLeft, PlayCircle, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ export function ExerciseTools({
   onSwap: (next: LibraryExercise) => void;
   onRemove: () => void;
 }) {
+  const names = useContentNames();
   const ts = t.training.session;
   const s = useText();
   const online = useOnline();
@@ -47,7 +49,7 @@ export function ExerciseTools({
           </DialogTrigger>
           <DialogContent className="gap-3 p-4">
             <DialogHeader>
-              <DialogTitle>{ex.name}</DialogTitle>
+              <DialogTitle>{names.exercise(ex.name)}</DialogTitle>
             </DialogHeader>
             {/* Las fotos se bajan de internet: sin señal se dice en vez de mostrar un cuadro roto. */}
             {online ? <ExerciseDemo name={ex.name} /> : <p className="py-4 text-center text-sm text-muted-foreground">{s.needsInternet}</p>}
@@ -64,7 +66,7 @@ export function ExerciseTools({
         </DialogTrigger>
         <DialogContent className="gap-2 p-4">
           <DialogHeader>
-            <DialogTitle>{interpolate(ts.variantsTitle, { name: ex.name })}</DialogTitle>
+            <DialogTitle>{interpolate(ts.variantsTitle, { name: names.exercise(ex.name) })}</DialogTitle>
           </DialogHeader>
           <p className="text-xs text-muted-foreground">{ts.variantsHint}</p>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -82,8 +84,8 @@ export function ExerciseTools({
                       }}
                       className="flex w-full items-center justify-between gap-3 py-3 text-left active:bg-secondary"
                     >
-                      <span className="text-sm font-medium">{v.name}</span>
-                      <span className="text-xs text-muted-foreground">{v.equipment}</span>
+                      <span className="text-sm font-medium">{names.exercise(v.name)}</span>
+                      <span className="text-xs text-muted-foreground">{v.equipment ? names.equipment(v.equipment) : null}</span>
                     </button>
                   </li>
                 ))}

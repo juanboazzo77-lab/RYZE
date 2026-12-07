@@ -1,3 +1,4 @@
+import { ContentName } from '@/lib/content-i18n/content-name';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, Check, CloudOff, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -387,7 +388,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   const activeCard = active ? (
     <Card className="flex items-center justify-between gap-3 border-primary/50 bg-accent">
       <div className="min-w-0">
-        <p className="truncate font-semibold">{active.name}</p>
+        <p className="truncate font-semibold"><ContentName kind="day" name={active.name} /></p>
         <p className="text-xs text-muted-foreground">
           {t.training.inProgressSince.replace('{time}', new Date(active.startedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false }))}
         </p>

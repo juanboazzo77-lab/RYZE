@@ -1,3 +1,5 @@
+import { dayName } from '@/lib/content-i18n';
+import { ContentName } from '@/lib/content-i18n/content-name';
 import type { ReactNode } from 'react';
 import { Check, Dumbbell } from 'lucide-react';
 import type { Dictionary } from '@/i18n';
@@ -48,7 +50,8 @@ export function WeekLayout({
   // Si el nombre del día ya empieza con el día de la semana ("Lunes - Empuje"), no se repite en la etiqueta.
   const extraWeekday = (d: OverviewDay) => {
     const w = weekdayName(d.weekday);
-    return w && !d.name.toLowerCase().startsWith(w.toLowerCase()) ? w : null;
+    // También en inglés: "Lunes - Empuje" se ve como "Monday - Push".
+    return w && ![d.name, dayName(d.name, 'en')].some((n) => n.toLowerCase().startsWith(w.toLowerCase())) ? w : null;
   };
   const totalExercises = plan.days.reduce((n, d) => n + d.exerciseCount, 0);
 
@@ -61,7 +64,7 @@ export function WeekLayout({
           <Dumbbell aria-hidden="true" className="absolute right-5 top-5 size-7 opacity-30" />
           <div className="relative">
             <p className="text-xs font-semibold uppercase tracking-widest opacity-80">{hero.isToday ? t.training.heroToday : t.training.heroNext}</p>
-            <p className="mt-1.5 text-2xl font-extrabold leading-tight">{hero.day.name}</p>
+            <p className="mt-1.5 text-2xl font-extrabold leading-tight"><ContentName kind="day" name={hero.day.name} /></p>
             <p className="mt-1 text-sm opacity-90">
               {[extraWeekday(hero.day), `${hero.day.exerciseCount} ${t.training.exercises}`].filter(Boolean).join(' · ')}
             </p>
@@ -88,7 +91,7 @@ export function WeekLayout({
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t.training.yourWeek}</p>
-            <h2 className="mt-0.5 text-lg font-bold leading-snug">{plan.name}</h2>
+            <h2 className="mt-0.5 text-lg font-bold leading-snug"><ContentName kind="day" name={plan.name} /></h2>
             <p className="text-xs text-muted-foreground">
               {plan.days.length} {t.training.days} · {totalExercises} {t.training.exercises}
             </p>
@@ -108,7 +111,7 @@ export function WeekLayout({
                     {d.done ? <Check aria-hidden="true" className="size-5" /> : i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 font-semibold leading-snug">{d.name}</p>
+                    <p className="line-clamp-2 font-semibold leading-snug"><ContentName kind="day" name={d.name} /></p>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                       {extraWeekday(d) ? <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">{extraWeekday(d)}</span> : null}
                       <span>

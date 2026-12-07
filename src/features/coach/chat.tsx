@@ -1,5 +1,6 @@
 'use client';
 
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -48,6 +49,7 @@ function ExerciseSuggestion({
   planDays: PlanDayOption[];
   onClose: () => void;
 }) {
+  const names = useContentNames();
   const t = useT();
   const tc = t.coach;
   const cardio = exercise.type === 'CARDIO';
@@ -104,14 +106,14 @@ function ExerciseSuggestion({
   return (
     <div className="max-w-[85%] space-y-2 rounded-2xl border bg-card p-3 text-sm">
       <p className="font-medium">{tc.exerciseAsk}</p>
-      <p className="text-xs text-muted-foreground">{exercise.name}</p>
+      <p className="text-xs text-muted-foreground">{names.exercise(exercise.name)}</p>
       <div className="flex flex-wrap items-end gap-2">
         <label className="space-y-1">
           <span className="block text-xs text-muted-foreground">{tc.exerciseDay}</span>
           <NativeSelect value={dayId} onChange={(e) => setDayId(e.target.value)} className="h-9 w-40">
             {planDays.map((d) => (
               <option key={d.id} value={d.id}>
-                {d.name}
+                {names.day(d.name)}
               </option>
             ))}
           </NativeSelect>
@@ -148,6 +150,7 @@ function ExerciseSuggestion({
 
 /** Debajo de la respuesta: pregunta si quiere sumar el alimento al día de hoy y cuánta cantidad. */
 function FoodSuggestion({ food, onClose }: { food: CoachFood; onClose: () => void }) {
+  const names = useContentNames();
   const t = useT();
   const tc = t.coach;
   const [grams, setGrams] = useState<number>(Math.round(food.suggestedGrams));
@@ -190,7 +193,7 @@ function FoodSuggestion({ food, onClose }: { food: CoachFood; onClose: () => voi
     <div className="max-w-[85%] space-y-2 rounded-2xl border bg-card p-3 text-sm">
       <p className="font-medium">{tc.foodAsk}</p>
       <p className="text-xs text-muted-foreground tabular-nums">
-        {food.name} · {tc.foodPer100}: {food.kcalPer100} kcal · P {food.proteinPer100} · C {food.carbsPer100} · G {food.fatPer100}
+        {names.food(food.name)} · {tc.foodPer100}: {food.kcalPer100} kcal · P {food.proteinPer100} · C {food.carbsPer100} · G {food.fatPer100}
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <label className="space-y-1">

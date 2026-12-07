@@ -1,3 +1,4 @@
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, Dumbbell, MoreHorizontal, Plus, Timer, Trophy, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -39,6 +40,7 @@ function targetOf(e: PlanDay['exercises'][number], setsWord: string): string {
 
 /** Antes de arrancar: qué toca hoy y un botón grande, igual que en la web. */
 export function Ready({ t, day, onStart, onBack }: { t: Dictionary; day: PlanDay; onStart: () => void; onBack: () => void }) {
+  const names = useContentNames();
   const tr = t.training.session.ready;
   const [counting, setCounting] = useState(false);
   const [line] = useState(() => tr.lines[Math.floor(Math.random() * tr.lines.length)] ?? '');
@@ -64,7 +66,7 @@ export function Ready({ t, day, onStart, onBack }: { t: Dictionary; day: PlanDay
               <Dumbbell className="size-5" />
               <span className="text-sm font-semibold uppercase tracking-wide">{tr.kicker}</span>
             </div>
-            <h1 className="text-3xl font-extrabold leading-tight">{day.name}</h1>
+            <h1 className="text-3xl font-extrabold leading-tight">{names.day(day.name)}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{line}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Badge variant="secondary">
@@ -83,7 +85,7 @@ export function Ready({ t, day, onStart, onBack }: { t: Dictionary; day: PlanDay
               <li key={e.id} className="rounded-2xl border bg-card p-2 pr-3 text-sm">
                 <div className="flex items-center gap-3">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-sm font-bold tabular-nums text-muted-foreground">{i + 1}</span>
-                  <span className="min-w-0 flex-1 font-medium">{e.name}</span>
+                  <span className="min-w-0 flex-1 font-medium">{names.exercise(e.name)}</span>
                   <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{targetOf(e, tr.sets)}</span>
                 </div>
                 {e.notes ? <p className="mt-1.5 whitespace-pre-line pl-14 text-xs text-muted-foreground">{e.notes}</p> : null}
@@ -126,6 +128,7 @@ export function Session({
   onDiscard: () => void;
   onFinish: (effort: number | null) => Promise<void>;
 }) {
+  const names = useContentNames();
   const ts = t.training.session;
   const s = useText();
   const [now, setNow] = useState(() => Date.now());
@@ -188,7 +191,7 @@ export function Session({
             <ChevronLeft className="size-5" />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-muted-foreground">{draft.name}</p>
+            <p className="truncate text-xs font-medium text-muted-foreground">{names.day(draft.name)}</p>
             <p className="text-2xl font-extrabold leading-none tabular-nums">{elapsedStr(Date.parse(draft.startedAt), now)}</p>
           </div>
           {stats.done === 0 ? (
@@ -252,7 +255,7 @@ export function Session({
       </div>
 
       {restEndsAt ? (
-        <RestTimer endsAt={restEndsAt} label={draft.name} onSkip={() => setRestEndsAt(null)} onExtend={(sec) => setRestEndsAt((v) => (v ?? Date.now()) + sec * 1000)} />
+        <RestTimer endsAt={restEndsAt} label={names.day(draft.name)} onSkip={() => setRestEndsAt(null)} onExtend={(sec) => setRestEndsAt((v) => (v ?? Date.now()) + sec * 1000)} />
       ) : null}
 
       <FinishDialog
@@ -297,6 +300,7 @@ function ExerciseCard({
   change: (fn: (d: Draft) => Draft) => void;
   onCompleted: () => void;
 }) {
+  const names = useContentNames();
   const ts = t.training.session;
   const [tools, setTools] = useState(false);
   const cardio = ex.type === 'CARDIO';
@@ -323,7 +327,7 @@ function ExerciseCard({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
-            <h2 className="text-base font-bold leading-snug">{ex.name}</h2>
+            <h2 className="text-base font-bold leading-snug">{names.exercise(ex.name)}</h2>
             {isPr ? (
               <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">
                 <Trophy className="size-3" />
@@ -342,7 +346,7 @@ function ExerciseCard({
           ) : null}
           {ex.notes ? <p className="mt-1 whitespace-pre-line text-[11px] text-muted-foreground">{ex.notes}</p> : null}
         </div>
-        <button type="button" onClick={() => setTools((v) => !v)} aria-expanded={tools} aria-label={`${t.common.edit}: ${ex.name}`} className={cn('grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground', tools && 'bg-secondary text-foreground')}>
+        <button type="button" onClick={() => setTools((v) => !v)} aria-expanded={tools} aria-label={`${t.common.edit}: ${names.exercise(ex.name)}`} className={cn('grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground', tools && 'bg-secondary text-foreground')}>
           <MoreHorizontal className="size-5" />
         </button>
       </div>
@@ -474,6 +478,7 @@ function FinishDialog({
 
 /** Lo que se hizo, apenas se termina. */
 export function Summary({ t, workout, pending, onClose }: { t: Dictionary; workout: CompletedWorkout; pending: boolean; onClose: () => void }) {
+  const names = useContentNames();
   const minutes = Math.max(1, Math.round((Date.parse(workout.finishedAt) - Date.parse(workout.startedAt)) / 60000));
   const { done, total } = progress(workout);
   const s = useText();
@@ -490,7 +495,7 @@ export function Summary({ t, workout, pending, onClose }: { t: Dictionary; worko
       </span>
       <div>
         <h1 className="text-2xl font-extrabold">{s.workoutDone}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{workout.name}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{names.day(workout.name)}</p>
       </div>
       <div className="grid w-full max-w-sm grid-cols-3 gap-2">
         {stats.map((item) => (

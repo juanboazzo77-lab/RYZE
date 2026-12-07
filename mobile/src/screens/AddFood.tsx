@@ -11,6 +11,7 @@ import { FoodTabsList, FULL_SCREEN_CLOSE, FULL_SCREEN_DIALOG, isFullScreenTab } 
 import { ManualTab } from '@/features/nutrition/manual-tab';
 import type { CreateFoodInput } from '@/features/nutrition/schema';
 import type { Dictionary } from '@/i18n';
+import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { searchLibrary } from '@/lib/nutrition/food-search';
 import { uuid } from '@/lib/sync/engine';
 import { itemFromEntry, itemFromEstimate, itemFromFood, itemFromManual, recentFoods, type AddItem, type LibraryFood, type Meal, type Nutrition, type RecentFood } from '@/lib/sync/nutrition';
@@ -58,6 +59,7 @@ export function AddFoodSheet({
 }) {
   const td = t.nutrition.dialog;
   const s = useText();
+  const names = useContentNames();
   const [picked, setPicked] = useState<Picked | null>(null);
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
@@ -110,7 +112,7 @@ export function AddFoodSheet({
     </p>
   ) : null;
 
-  const results = useMemo(() => searchLibrary(nutrition.foods, query), [nutrition.foods, query]);
+  const results = useMemo(() => searchLibrary(nutrition.foods, query, 20, names.food), [nutrition.foods, query, names]);
   const recents = useMemo(() => recentFoods(nutrition.entries), [nutrition.entries]);
 
   /** Algo anotado antes: si es de la biblioteca se puede cambiar la cantidad; si no, se repite tal cual. */
@@ -183,9 +185,9 @@ export function AddFoodSheet({
                         <li key={r.key}>
                           <button type="button" onClick={() => pickRecent(r)} className="flex w-full items-center justify-between gap-3 py-2.5 text-left">
                             <span className="min-w-0">
-                              <span className="block truncate text-sm font-medium">{r.last.name}</span>
+                              <span className="block truncate text-sm font-medium">{names.food(r.last.name)}</span>
                               <span className="block truncate text-xs text-muted-foreground tabular-nums">
-                                {r.last.quantity} {r.last.unit}
+                                {r.last.quantity} {names.serving(r.last.unit)}
                               </span>
                             </span>
                             <span className="shrink-0 text-sm font-semibold tabular-nums">{Math.round(r.last.kcal)} kcal</span>
@@ -247,13 +249,14 @@ export function AddFoodSheet({
 }
 
 function RepeatView({ t, recent, busy, onBack, onAdd }: { t: Dictionary; recent: RecentFood; busy: boolean; onBack: () => void; onAdd: () => void }) {
+  const names = useContentNames();
   const e = recent.last;
   return (
     <div className="space-y-4 py-2">
-      <p className="text-sm font-medium">{e.name}</p>
+      <p className="text-sm font-medium">{names.food(e.name)}</p>
       <div className="rounded-lg bg-secondary/60 p-3 text-sm">
         <p className="mb-1 text-xs text-muted-foreground tabular-nums">
-          {e.quantity} {e.unit}
+          {e.quantity} {names.serving(e.unit)}
         </p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 tabular-nums">
           <span className="font-semibold">{Math.round(e.kcal)} kcal</span>
