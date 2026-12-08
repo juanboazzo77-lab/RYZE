@@ -22,7 +22,7 @@ import {
   SEX_OPTIONS,
   TRAINING_PLACE_OPTIONS,
 } from '@/lib/domain-options';
-import { MUSCLE_PRIORITIES, ROUTINE_STYLE, SPORT_PRIORITY } from '@/features/coach-profile/schema';
+import { MUSCLE_PRIORITIES, ROUTINE_STYLE, SPORT_FOCUS, SPORT_PRIORITY } from '@/features/coach-profile/schema';
 import { cmToFtIn, ftInToCm } from '@/lib/units';
 import { profileUpdateSchema, type ProfileUpdatePayload } from './schema';
 import { updateProfile } from './actions';
@@ -32,7 +32,9 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 export function ProfileForm({
   initial,
   unitSystem,
+  hasSport = false,
 }: {
+  hasSport?: boolean;
   initial: ProfileUpdatePayload;
   unitSystem: 'METRIC' | 'IMPERIAL';
 }) {
@@ -149,6 +151,15 @@ export function ProfileForm({
               onChange={(musclePriorities) => patch({ musclePriorities })}
             />
           </Field>
+          {hasSport ? (
+            <Field label={t.coachProfile.fields.sportFocus}>
+              <ChipMulti
+                options={SPORT_FOCUS.map((v) => ({ value: v, label: t.coachProfile.opts.sportFocus[v] }))}
+                value={d.sportFocus ?? []}
+                onChange={(sportFocus) => patch({ sportFocus })}
+              />
+            </Field>
+          ) : null}
           <Field label={t.coachProfile.fields.routineStyle}>
             <Segmented
               options={ROUTINE_STYLE.map((v) => ({ value: v, label: t.coachProfile.opts.routineStyle[v] }))}

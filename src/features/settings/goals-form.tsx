@@ -7,11 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Field } from '@/components/form/field';
-import { OptionCards } from '@/components/form/option-cards';
+import { GoalCards } from '@/components/form/goal-cards';
+import { goalPair, selectedGoals } from '@/lib/goals';
 import { NumberStepper } from '@/components/form/number-stepper';
-import { useT } from '@/i18n/provider';
+import { useI18n, useT } from '@/i18n/provider';
+import { interpolate } from '@/i18n/interpolate';
 import { useReturn } from '@/lib/use-return';
-import { GOAL_OPTIONS } from '@/lib/domain-options';
 import { kgToLb, lbToKg } from '@/lib/units';
 import { ageFromBirthdate, computeTargets, defaultWeeklyRateKg } from '@/lib/nutrition/targets';
 import { GOALS_WITH_TARGET_WEIGHT } from '@/features/onboarding/types';
@@ -34,10 +35,13 @@ export function GoalsForm({
     activityLevel: ActivityLevel;
     currentWeightKg: number;
     sportSessionsPerWeek?: number;
+    sessionMinutes?: number;
+    hasTarget?: boolean;
   };
   unitSystem: 'METRIC' | 'IMPERIAL';
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const f = t.onboarding.fields;
   const [d, setD] = useState<GoalUpdatePayload>(initial);
   const [pending, start] = useTransition();
@@ -49,18 +53,33 @@ export function GoalsForm({
   const fromDisp = (v: number) => (imperial ? round1(lbToKg(v)) : v);
   const needsTarget = GOALS_WITH_TARGET_WEIGHT.includes(d.primaryGoal);
 
-  function recalc() {
-    const r = computeTargets({
+  const compute = (x: GoalUpdatePayload) =>
+    computeTargets({
       sex: calc.sex,
       ageYears: ageFromBirthdate(new Date(`${calc.birthdate}T00:00:00Z`)),
       heightCm: calc.heightCm,
       weightKg: calc.currentWeightKg,
       activityLevel: calc.activityLevel,
-      goal: d.primaryGoal,
-      weeklyRateKg: d.weeklyRateKg,
+      goal: x.primaryGoal,
+      weeklyRateKg: x.weeklyRateKg,
+      secondaryGoal: x.secondaryGoal,
+      trainingDaysPerWeek: x.daysAvailable,
+      sessionMinutes: calc.sessionMinutes,
       sportSessionsPerWeek: calc.sportSessionsPerWeek ?? null,
     });
-    patch({ kcal: r.kcal, proteinG: r.proteinG, carbsG: r.carbsG, fatG: r.fatG, targetSource: 'CALCULATED' });
+
+  /** Aplica un cambio y, si hace falta, vuelve a calcular con él. */
+  function change(p: Partial<GoalUpdatePayload>, recompute: boolean) {
+    setD((x) => {
+      const next = { ...x, ...p };
+      if (!recompute) return next;
+      const r = compute(next);
+      return { ...next, kcal: r.kcal, proteinG: r.proteinG, carbsG: r.carbsG, fatG: r.fatG, targetSource: 'CALCULATED' };
+    });
+  }
+
+  function recalc() {
+    change({}, true);
     toast.message(t.goals.recalcApplied);
   }
 
@@ -91,19 +110,27 @@ export function GoalsForm({
           <CardTitle className="text-base">{t.goals.goalSection}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
-          <OptionCards
-            columns={2}
-            options={GOAL_OPTIONS.map((v) => ({ value: v, label: t.enums.primaryGoal[v] }))}
-            value={d.primaryGoal}
-            onChange={(primaryGoal) =>
-              patch({
-                primaryGoal,
-                weeklyRateKg: defaultWeeklyRateKg(primaryGoal),
-                targetWeightKg: GOALS_WITH_TARGET_WEIGHT.includes(primaryGoal)
-                  ? (d.targetWeightKg ?? calc.currentWeightKg)
-                  : null,
-              })
-            }
+          <p className="text-xs text-muted-foreground">{t.goals.twoHint}</p>
+          <GoalCards
+            value={selectedGoals(d.primaryGoal, d.secondaryGoal)}
+            onChange={(goals) => {
+              const pair = goalPair(goals);
+              if (!pair) return;
+              change(
+                {
+                  ...pair,
+                  ...(pair.primaryGoal !== d.primaryGoal
+                    ? {
+                        weeklyRateKg: defaultWeeklyRateKg(pair.primaryGoal),
+                        targetWeightKg: GOALS_WITH_TARGET_WEIGHT.includes(pair.primaryGoal)
+                          ? (d.targetWeightKg ?? calc.currentWeightKg)
+                          : null,
+                      }
+                    : {}),
+                },
+                calc.hasTarget === false,
+              );
+            }}
           />
           {needsTarget ? (
             <div className="flex flex-wrap gap-6">
@@ -141,6 +168,12 @@ export function GoalsForm({
           <CardDescription>{t.goals.manualHint}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <Field
+            label={f.daysPerWeek}
+            hint={interpolate(t.goals.stepsAdvice, { steps: new Intl.NumberFormat(locale).format(compute(d).stepsPerDay) })}
+          >
+            <NumberStepper value={d.daysAvailable ?? 3} min={1} max={7} onChange={(v) => change({ daysAvailable: v }, true)} />
+          </Field>
           <div className="grid grid-cols-2 gap-4">
             <Field label={`${t.onboarding.summary.calories} (${t.common.kcalUnit})`}>
               <NumberStepper value={d.kcal} min={800} max={8000} step={10} onChange={(v) => patch({ kcal: v, targetSource: 'MANUAL' })} />

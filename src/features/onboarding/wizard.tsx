@@ -10,7 +10,6 @@ import { useT } from '@/i18n/provider';
 import { interpolate } from '@/i18n/interpolate';
 import { ageFromBirthdate } from '@/lib/nutrition/targets';
 import { submitOnboarding } from './actions';
-import { packPhotos } from '@/lib/image/photo-payload';
 import { onboardingSchema } from './schema';
 import type { OnboardingData } from './types';
 import { GOALS_WITH_TARGET_WEIGHT } from './types';
@@ -122,6 +121,7 @@ export function OnboardingWizard({
     heightCm: initial.unitSystem === 'IMPERIAL' ? 178 : 170,
     currentWeightKg: 70,
     primaryGoal: null,
+    secondaryGoal: null,
     targetWeightKg: null,
     weeklyRateKg: null,
     experienceLevel: null,
@@ -131,6 +131,7 @@ export function OnboardingWizard({
     equipment: [],
     activityLevel: null,
     musclePriorities: [],
+    sportFocus: [],
     dislikedExercises: [],
     routineStyle: null,
     sportPriority: null,
@@ -143,6 +144,7 @@ export function OnboardingWizard({
     unitSystem: initial.unitSystem,
     locale: initial.locale,
     photos: [],
+    advice: null,
     doesSport: false,
     sport: { name: '', level: 'amateur', sessionsPerWeek: 3, sessionDays: [], goal: '' },
     competition: { name: '', date: '', priority: 'B' },
@@ -236,9 +238,11 @@ export function OnboardingWizard({
     const payload = onboardingSchema.safeParse({
       ...data,
       referralCode: referralCode.trim() || undefined,
+      sportFocus: sport ? data.sportFocus : [],
       injuries: data.injuries ?? '',
       trainingExperienceNote: data.trainingExperienceNote ?? '',
-      photos: data.primaryGoal === 'UNDECIDED' && data.photos.length > 0 ? packPhotos(data.photos) : undefined,
+      // Las fotos ya se analizaron (o no) en su paso: no viajan de nuevo.
+      photos: undefined,
       sport,
       competition,
     });

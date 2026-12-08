@@ -51,7 +51,9 @@ describe('computeTargets', () => {
   it('mantener: kcal ≈ TDEE y macros cierran', () => {
     const r = computeTargets({ ...base, goal: 'MAINTAIN' });
     expect(r.bmr).toBe(1854);
-    expect(r.tdee).toBe(Math.round(1854 * 1.55));
+    // Día a día (1854 × 1,32) + 8.000 pasos (5.000 de más × 80 kg × 0,0005).
+    expect(r.tdee).toBe(Math.round(1854 * 1.32 + 200));
+    expect(r.stepsPerDay).toBe(8000);
     expect(r.kcal).toBe(Math.round((r.tdee / 10)) * 10);
     // kcal reconstruido desde macros dentro de ±30 (redondeo a 5g)
     const fromMacros = r.proteinG * 4 + r.carbsG * 4 + r.fatG * 9;
@@ -72,13 +74,34 @@ describe('computeTargets', () => {
     expect(bulk.kcal).toBeGreaterThan(maintain.kcal);
   });
 
-  it('deporte sube el TDEE (3,5% por sesión, tope 25%)', () => {
+  it('cada día de entrenamiento sube el gasto, según el peso y los minutos', () => {
     const none = computeTargets({ ...base, goal: 'MAINTAIN' });
-    const some = computeTargets({ ...base, goal: 'MAINTAIN', sportSessionsPerWeek: 4 });
-    const capped = computeTargets({ ...base, goal: 'MAINTAIN', sportSessionsPerWeek: 20 });
+    const four = computeTargets({ ...base, goal: 'MAINTAIN', trainingDaysPerWeek: 4 });
+    const longer = computeTargets({ ...base, goal: 'MAINTAIN', trainingDaysPerWeek: 4, sessionMinutes: 90 });
+    // 4 h por semana × 4 MET × 80 kg / 7 días
+    expect(four.tdee - none.tdee).toBeCloseTo(183, -1);
+    expect(longer.tdee).toBeGreaterThan(four.tdee);
+  });
+
+  it('el deporte suma aparte y el gasto tiene un tope', () => {
+    const none = computeTargets({ ...base, goal: 'MAINTAIN' });
+    const some = computeTargets({ ...base, goal: 'MAINTAIN', sportSessionsPerWeek: 3 });
+    const capped = computeTargets({ ...base, goal: 'MAINTAIN', sportSessionsPerWeek: 14, trainingDaysPerWeek: 7, sessionMinutes: 180 });
     expect(some.tdee).toBeGreaterThan(none.tdee);
-    expect(some.tdee).toBe(Math.round(none.tdee * 1.14));
-    expect(capped.tdee).toBe(Math.round(none.tdee * 1.25));
+    expect(capped.tdee).toBe(Math.round(capped.bmr * 2.4));
+  });
+
+  it('se recomienda caminar más para bajar grasa y un poco menos con mucho deporte', () => {
+    expect(computeTargets({ ...base, goal: 'LOSE_FAT' }).stepsPerDay).toBe(10000);
+    expect(computeTargets({ ...base, goal: 'GAIN_MUSCLE' }).stepsPerDay).toBe(7000);
+    expect(computeTargets({ ...base, goal: 'LOSE_FAT', sportSessionsPerWeek: 5 }).stepsPerDay).toBe(9000);
+  });
+
+  it('bajar grasa con fuerza o rendimiento frena el déficit', () => {
+    const alone = computeTargets({ ...base, goal: 'LOSE_FAT', weeklyRateKg: 1 });
+    const both = computeTargets({ ...base, goal: 'LOSE_FAT', weeklyRateKg: 1, secondaryGoal: 'PERFORMANCE' });
+    expect(alone.adjustmentPct).toBe(-25);
+    expect(both.adjustmentPct).toBe(-18);
   });
 
   it('todos los macros son no negativos y múltiplos de 5', () => {

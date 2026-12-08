@@ -7,6 +7,7 @@ import { aiConfigured } from '@/server/ai/config';
 import { usageSnapshot } from '@/server/ai/usage';
 import { getNewPlanDraft } from '@/features/coach/queries';
 import { NewPlanFlow } from '@/features/coach/new-plan';
+import { primarySportName } from '@/features/sports/queries';
 import { EmptyState } from '@/components/ui/empty-state';
 
 export const metadata: Metadata = { title: 'Generar plan con IA' };
@@ -38,9 +39,10 @@ export default async function NewPlanPage({
     );
   }
 
-  const [initialDraft, usage] = await Promise.all([
+  const [initialDraft, usage, sportName] = await Promise.all([
     getNewPlanDraft(ctx.userId),
     usageSnapshot(ctx.userId, ctx.entitlement, ctx.profile.timezone),
+    primarySportName(ctx.userId),
   ]);
 
   return (
@@ -52,6 +54,7 @@ export default async function NewPlanPage({
         usage={{ used: usage.plansUsed, limit: usage.plansLimit }}
         autoGenerate={sp.auto === '1'}
         defaultDays={ctx.profile.daysAvailable}
+        sportName={sportName}
       />
     </div>
   );

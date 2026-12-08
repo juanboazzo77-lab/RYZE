@@ -72,7 +72,7 @@ export function ConsistencyBody({
                 <div className="flex items-baseline justify-between">
                   <h2 className="text-lg font-bold tabular-nums">{g.year}</h2>
                   <span className="text-xs text-muted-foreground">
-                    {interpolate(c.trainedYear, { n: g.trainedDays })}
+                    {g.trainedDays === 1 ? c.trainedOne : interpolate(c.trainedYear, { n: g.trainedDays })}
                   </span>
                 </div>
                 <DotCalendar grid={g} monthNames={monthNames} />
@@ -100,12 +100,13 @@ export function ConsistencyBody({
               monthNames={monthNames}
               labels={{
                 title: c.shareCardTitle,
-                streak: interpolate(c.streakDays, { n: view.streak }),
+                streak: view.streak === 1 ? c.streakOne : interpolate(c.streakDays, { n: view.streak }),
                 trained: c.trainedYear,
+                trainedOne: c.trainedOne,
                 rest: c.rest,
                 training: c.training,
               }}
-              shareText={interpolate(c.shareText, { n: thisYear?.trainedDays ?? 0 })}
+              shareText={thisYear?.trainedDays === 1 ? c.shareTextOne : interpolate(c.shareText, { n: thisYear?.trainedDays ?? 0 })}
               canDownload={canDownload}
             />
           </div>

@@ -18,6 +18,7 @@ export interface ShareLabels {
   title: string;
   streak: string; // "Racha de 12 días"
   trained: string; // "{n} días entrenados" (n = días del año)
+  trainedOne: string; // "1 día entrenado"
   rest: string;
   training: string;
 }
@@ -80,7 +81,7 @@ function drawCard(
     ctx.fillStyle = 'rgba(255,255,255,0.65)';
     ctx.font = `500 34px ${font}`;
     ctx.textAlign = 'right';
-    ctx.fillText(labels.trained.replace('{n}', String(g.trainedDays)), W - MX, y + 38);
+    ctx.fillText(g.trainedDays === 1 ? labels.trainedOne : labels.trained.replace('{n}', String(g.trainedDays)), W - MX, y + 38);
     ctx.textAlign = 'left';
 
     const gridW = W - MX * 2;

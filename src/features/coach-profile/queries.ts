@@ -95,6 +95,10 @@ const L: Record<string, string> = {
   noche: 'a la noche',
   todo_el_dia: 'todo el día',
   // entrenamiento
+  potencia_salto: 'potencia y salto',
+  fuerza_deporte: 'fuerza para el deporte',
+  prevencion_lesiones: 'prevención de lesiones',
+  movilidad_deporte: 'movilidad',
   pecho: 'pecho',
   espalda: 'espalda',
   brazos: 'brazos',
@@ -279,9 +283,15 @@ export async function buildCoachProfileLines(profile: Profile): Promise<string[]
   if (tr.mobility) out.push(`  Trabajo de movilidad y prevención: ${MOBILITY_LABEL[tr.mobility]}`);
   if (tr.sportSeason) out.push(`  Momento de la temporada de su deporte: ${SPORT_SEASON_LABEL[tr.sportSeason]}`);
   if (tr.sportPrep === 'si') out.push('  Quiere calentamiento y movilidad específicos de su deporte.');
+  if (tr.sportFocus.length) out.push(`  En su deporte quiere priorizar: ${list(tr.sportFocus)}`);
 
   // --- objetivo ---
   const g = cp.goal;
+  if (g.secondaryGoal) {
+    out.push(
+      `  Además del objetivo principal, tiene un SEGUNDO objetivo: ${g.secondaryGoal === 'STRENGTH' ? 'ganar fuerza' : 'mejorar su rendimiento'} (la rutina tiene que servir para los dos)`,
+    );
+  }
   if (g.goalInWords) out.push(`  En sus palabras, qué quiere lograr: "${g.goalInWords}"`);
   if (g.targetEvent || g.targetEventDate) {
     out.push(

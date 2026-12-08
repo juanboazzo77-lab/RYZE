@@ -7,6 +7,8 @@ import type {
   TrainingPlace,
   UnitSystem,
 } from '@prisma/client';
+import type { SecondGoal } from '@/lib/goals';
+import type { GoalAdvice } from './goal-advice-schema';
 
 export interface OnboardingData {
   name: string;
@@ -15,6 +17,8 @@ export interface OnboardingData {
   heightCm: number;
   currentWeightKg: number;
   primaryGoal: PrimaryGoal | null;
+  /** Segundo objetivo (fuerza o rendimiento), si eligió dos que se llevan. */
+  secondaryGoal: SecondGoal | null;
   targetWeightKg: number | null;
   weeklyRateKg: number | null;
   experienceLevel: ExperienceLevel | null;
@@ -25,6 +29,8 @@ export interface OnboardingData {
   activityLevel: ActivityLevel | null;
   /** Grupos musculares a priorizar (slugs, ver coach-profile/schema.ts). */
   musclePriorities: string[];
+  /** Qué priorizar en su deporte (slugs, ver coach-profile/schema.ts SPORT_FOCUS). */
+  sportFocus: string[];
   /** Ejercicios que prefiere evitar (tags libres). */
   dislikedExercises: string[];
   /** Estilo de split preferido (slug, ver coach-profile/schema.ts ROUTINE_STYLE). */
@@ -39,7 +45,9 @@ export interface OnboardingData {
   trainingExperienceNote: string;
   unitSystem: UnitSystem;
   locale: Locale;
-  /** Fotos para la recomendación de objetivo cuando el objetivo es "indeciso". */
+  /** Lo que la IA recomendó mirando las fotos (si pidió el análisis). */
+  advice: GoalAdvice | null;
+  /** Fotos del físico (opcionales). */
   photos: string[];
   /** ¿Practica algún deporte además del gimnasio? */
   doesSport: boolean;

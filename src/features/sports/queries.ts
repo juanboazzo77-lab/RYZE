@@ -141,3 +141,12 @@ export async function totalSportSessionsPerWeek(profile: Profile): Promise<numbe
   const rows = await db.sportProfile.findMany({ select: { sessionsPerWeek: true } });
   return rows.reduce((a, r) => a + (r.sessionsPerWeek || 0), 0);
 }
+
+/** El deporte principal de la persona (o el primero que cargó). */
+export async function primarySportName(userId: string): Promise<string | null> {
+  const row = await forUser(userId).sportProfile.findFirst({
+    orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }],
+    select: { name: true },
+  });
+  return row?.name ?? null;
+}

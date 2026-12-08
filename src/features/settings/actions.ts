@@ -1,5 +1,6 @@
 'use server';
 
+import { patchCoachProfile } from '@/features/coach-profile/patch';
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/server/context';
 import { forUser } from '@/server/user-db';
@@ -49,6 +50,8 @@ export async function updateProfile(raw: ProfileUpdatePayload): Promise<ActionRe
       trainingExperienceNote: d.trainingExperienceNote || null,
     },
   });
+
+  if (d.sportFocus !== undefined) await patchCoachProfile(userId, { training: { sportFocus: d.sportFocus } });
 
   revalidatePath('/settings/profile');
   revalidatePath('/dashboard');
@@ -128,6 +131,10 @@ export async function updateGoalAndTargets(raw: GoalUpdatePayload): Promise<Acti
   );
 
   await db.$transaction(ops);
+  if (d.daysAvailable !== undefined) {
+    await prisma.profile.update({ where: { id: userId }, data: { daysAvailable: d.daysAvailable } });
+  }
+  if (d.secondaryGoal !== undefined) await patchCoachProfile(userId, { goal: { secondaryGoal: d.secondaryGoal } });
   revalidatePath('/settings/goals');
   revalidatePath('/dashboard');
   return { ok: true };

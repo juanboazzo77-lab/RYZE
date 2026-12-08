@@ -1,5 +1,7 @@
 'use server';
 
+import { totalSportSessionsPerWeek } from '@/features/sports/queries';
+import { getCoachProfile } from '@/features/coach-profile/queries';
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
 import { learnFromChat } from '@/features/coach-memory/learn';
@@ -893,7 +895,12 @@ function nutritionDraftFor(profile: {
     | 'VERY_ACTIVE'
     | null;
   primaryGoal: PrimaryGoal | null;
-}, weightKg: number | null, weeklyRateKg: number | null): NutritionDraft | null {
+  sessionMinutes: number | null;
+}, weightKg: number | null, weeklyRateKg: number | null, training: {
+  trainingDays: number;
+  sportSessions: number;
+  secondaryGoal: PrimaryGoal | null;
+}): NutritionDraft | null {
   if (
     !profile.sex ||
     !profile.birthdate ||
@@ -912,8 +919,15 @@ function nutritionDraftFor(profile: {
     activityLevel: profile.activityLevel,
     goal: profile.primaryGoal,
     weeklyRateKg: weeklyRateKg ?? defaultWeeklyRateKg(profile.primaryGoal),
+    secondaryGoal: training.secondaryGoal,
+    trainingDaysPerWeek: training.trainingDays,
+    sessionMinutes: profile.sessionMinutes,
+    sportSessionsPerWeek: training.sportSessions,
   });
   return {
+    trainingDays: training.trainingDays,
+    sportSessions: training.sportSessions,
+    stepsPerDay: r.stepsPerDay,
     kcal: r.kcal,
     proteinG: r.proteinG,
     carbsG: r.carbsG,
@@ -967,7 +981,7 @@ export async function generatePlan(
 
   const excluded = [...new Set((parsed.data.excluded ?? []).map((n) => n.slice(0, 40)))];
   let brief = parsed.data.brief;
-  const { days: chosenDays, style: chosenStyle } = parsed.data;
+  const { days: chosenDays, style: chosenStyle, sportDays } = parsed.data;
   if (chosenDays || chosenStyle) {
     const parts = [
       chosenDays
@@ -977,6 +991,21 @@ export async function generatePlan(
     ].filter(Boolean);
     brief = `${brief}
 El usuario ELIGIÓ para este plan (tiene prioridad sobre lo que diga su perfil): ${parts.join('; ')}.`;
+  }
+  if (sportDays !== undefined) {
+    const sport = await db.sportProfile.findFirst({
+      orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }],
+      select: { name: true },
+    });
+    if (sport) {
+      const n = Math.min(sportDays, chosenDays ?? 7);
+      brief =
+        n > 0
+          ? `${brief}
+De los días del plan, EXACTAMENTE ${n} tiene(n) que ser específico(s) para su deporte (${sport.name}): potencia, velocidad, agilidad, resistencia, técnica o prevención según lo que pida ese deporte, no un día de gimnasio común. El nombre de esos días empieza con "${sport.name}".`
+          : `${brief}
+No quiere ningún día específico de ${sport.name}: todos los días son de gimnasio, pensados para acompañar el deporte.`;
+    }
   }
   if (excluded.length > 0) {
     brief =
@@ -1013,7 +1042,15 @@ NO puede hacer estos ejercicios (no tiene la máquina o no puede): ${excluded.jo
     db.weightEntry.findFirst({ orderBy: { date: 'desc' }, select: { weightKg: true } }),
   ]);
   const weightKg = lastWeight?.weightKg ?? goal?.startWeightKg ?? null;
-  const nutrition = nutritionDraftFor(profile, weightKg, goal?.weeklyRateKg ?? null);
+  const [sportSessions, coachProfile] = await Promise.all([
+    totalSportSessionsPerWeek(profile),
+    getCoachProfile(profile),
+  ]);
+  const nutrition = nutritionDraftFor(profile, weightKg, goal?.weeklyRateKg ?? null, {
+    trainingDays: draft.days.length,
+    sportSessions,
+    secondaryGoal: coachProfile.goal.secondaryGoal,
+  });
 
   const gen = await db.aiGeneration.create({
     data: {

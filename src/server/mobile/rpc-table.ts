@@ -32,6 +32,7 @@ const checkin = () => import('@/features/checkin/actions');
 const friends = () => import('@/features/friends/actions');
 const mealPlan = () => import('@/features/nutrition/meal-plan-actions');
 const onboarding = () => import('@/features/onboarding/complete');
+const onboardingPhotos = () => import('@/features/onboarding/analyze');
 const settings = () => import('@/features/settings/actions');
 const sports = () => import('@/features/sports/actions');
 const coachProfile = () => import('@/features/coach-profile/actions');
@@ -86,6 +87,7 @@ export const RPC_TABLE: RpcTable = {
   'notifications.saveToken': from(deviceTokens, 'saveDeviceToken'),
   // La de la web redirige: la app usa la parte que guarda y decide ella a dónde ir.
   'onboarding.submit': from(onboarding, 'completeOnboarding'),
+  'onboarding.analyzePhotos': from(onboardingPhotos, 'analyzeSignupPhotos'),
   'checkin.screen': from(checkinView, 'loadCheckinView'),
   'checkin.submit': from(checkin, 'submitCheckin'),
   'checkin.apply': from(checkin, 'applyCheckinAdjustments'),

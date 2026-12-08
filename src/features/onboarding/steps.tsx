@@ -3,7 +3,6 @@
 import type { Dictionary } from '@/i18n';
 import { Field } from '@/components/form/field';
 import { OptionCards } from '@/components/form/option-cards';
-import { PhotoPicker } from '@/components/form/photo-picker';
 import { ChipMulti } from '@/components/form/chip-multi';
 import { TagInput } from '@/components/form/tag-input';
 import { NumberStepper } from '@/components/form/number-stepper';
@@ -19,15 +18,20 @@ import {
   DIETARY_PREF_OPTIONS,
   EQUIPMENT_OPTIONS,
   EXPERIENCE_OPTIONS,
-  GOAL_OPTIONS,
   SEX_OPTIONS,
   SPORT_LEVELS,
   TRAINING_PLACE_OPTIONS,
   defaultEquipmentFor,
 } from '@/lib/domain-options';
-import { MUSCLE_PRIORITIES, ROUTINE_STYLE, SPORT_PRIORITY } from '@/features/coach-profile/schema';
+import { MUSCLE_PRIORITIES, ROUTINE_STYLE, SPORT_FOCUS, SPORT_PRIORITY } from '@/features/coach-profile/schema';
+import { GoalCards } from '@/components/form/goal-cards';
+import { goalPair, selectedGoals } from '@/lib/goals';
+import type { PrimaryGoal } from '@prisma/client';
 import { cmToFtIn, ftInToCm, kgToLb, lbToKg } from '@/lib/units';
 import { ageFromBirthdate, computeTargets, defaultWeeklyRateKg } from '@/lib/nutrition/targets';
+import { useI18n } from '@/i18n/provider';
+import { interpolate } from '@/i18n/interpolate';
+import { PhysiqueAdvice } from './physique-advice';
 import type { OnboardingData } from './types';
 import { GOALS_WITH_TARGET_WEIGHT } from './types';
 
@@ -104,13 +108,19 @@ export function StepWeightGoal({ data, patch, t, errors }: StepProps) {
   const fromDisplay = (v: number) => (imperial ? round1(lbToKg(v)) : v);
   const needsTarget = data.primaryGoal ? GOALS_WITH_TARGET_WEIGHT.includes(data.primaryGoal) : false;
 
-  function onGoal(goal: OnboardingData['primaryGoal']) {
-    if (!goal) return;
-    const needs = GOALS_WITH_TARGET_WEIGHT.includes(goal);
+  function onGoals(goals: PrimaryGoal[]) {
+    const pair = goalPair(goals);
+    if (!pair) return;
+    const changed = pair.primaryGoal !== data.primaryGoal;
+    const needs = GOALS_WITH_TARGET_WEIGHT.includes(pair.primaryGoal);
     patch({
-      primaryGoal: goal,
-      weeklyRateKg: defaultWeeklyRateKg(goal),
-      targetWeightKg: needs ? (data.targetWeightKg ?? data.currentWeightKg) : null,
+      ...pair,
+      ...(changed
+        ? {
+            weeklyRateKg: defaultWeeklyRateKg(pair.primaryGoal),
+            targetWeightKg: needs ? (data.targetWeightKg ?? data.currentWeightKg) : null,
+          }
+        : {}),
     });
   }
 
@@ -127,30 +137,13 @@ export function StepWeightGoal({ data, patch, t, errors }: StepProps) {
         />
       </Field>
 
-      <Field label={t.goals.goalSection} error={errors.primaryGoal}>
-        <OptionCards
-          columns={2}
-          options={GOAL_OPTIONS.map((v) => ({ value: v, label: t.enums.primaryGoal[v] }))}
-          value={data.primaryGoal}
-          onChange={onGoal}
-        />
+      <Field label={t.goals.goalSection} hint={t.goals.twoHint} error={errors.primaryGoal}>
+        <GoalCards value={selectedGoals(data.primaryGoal, data.secondaryGoal)} onChange={onGoals} />
       </Field>
 
-      {data.primaryGoal === 'UNDECIDED' ? (
-        <div className="space-y-2 rounded-lg border border-dashed p-3">
-          <p className="text-sm font-medium">{t.onboarding.goalPhotos.title}</p>
-          <p className="text-xs text-muted-foreground">{t.onboarding.goalPhotos.hint}</p>
-          <PhotoPicker
-            value={data.photos}
-            onChange={(photos) => patch({ photos })}
-            labels={{
-              add: t.onboarding.goalPhotos.add,
-              remove: t.onboarding.goalPhotos.remove,
-              max: t.onboarding.goalPhotos.max,
-              error: t.onboarding.goalPhotos.error,
-            }}
-          />
-        </div>
+      {/* Sólo mayores de 18: no se analizan cuerpos de menores. */}
+      {data.birthdate && ageFromBirthdate(new Date(`${data.birthdate}T00:00:00Z`)) >= 18 ? (
+        <PhysiqueAdvice data={data} patch={patch} t={t} />
       ) : null}
 
       {needsTarget ? (
@@ -244,14 +237,6 @@ export function StepTraining({ data, patch, t, errors }: StepProps) {
         />
       </Field>
 
-      <Field label={t.coachProfile.fields.musclePriorities}>
-        <ChipMulti
-          options={MUSCLE_PRIORITIES.map((v) => ({ value: v, label: t.coachProfile.opts.musclePriorities[v] }))}
-          value={data.musclePriorities as (typeof MUSCLE_PRIORITIES)[number][]}
-          onChange={(musclePriorities) => patch({ musclePriorities })}
-        />
-      </Field>
-
       <Field label={t.coachProfile.fields.routineStyle}>
         <Segmented
           options={ROUTINE_STYLE.map((v) => ({ value: v, label: t.coachProfile.opts.routineStyle[v] }))}
@@ -279,6 +264,24 @@ export function StepTraining({ data, patch, t, errors }: StepProps) {
       </Field>
 
       <SportSection data={data} patch={patch} t={t} />
+
+      <Field label={t.coachProfile.fields.musclePriorities}>
+        <ChipMulti
+          options={MUSCLE_PRIORITIES.map((v) => ({ value: v, label: t.coachProfile.opts.musclePriorities[v] }))}
+          value={data.musclePriorities as (typeof MUSCLE_PRIORITIES)[number][]}
+          onChange={(musclePriorities) => patch({ musclePriorities })}
+        />
+      </Field>
+
+      {data.doesSport ? (
+        <Field label={t.coachProfile.fields.sportFocus}>
+          <ChipMulti
+            options={SPORT_FOCUS.map((v) => ({ value: v, label: t.coachProfile.opts.sportFocus[v] }))}
+            value={data.sportFocus as (typeof SPORT_FOCUS)[number][]}
+            onChange={(sportFocus) => patch({ sportFocus })}
+          />
+        </Field>
+      ) : null}
     </div>
   );
 }
@@ -458,26 +461,26 @@ export function StepPreferences(props: StepProps) {
 }
 
 export function StepSummary({ data, t }: StepProps) {
+  const { locale } = useI18n();
   const s = t.onboarding.summary;
-  const canCompute =
-    data.sex && data.birthdate && data.primaryGoal && data.activityLevel && data.heightCm && data.currentWeightKg;
-
-  if (!canCompute) {
+  if (!data.sex || !data.birthdate || !data.primaryGoal || !data.activityLevel) {
     return <p className="text-sm text-muted-foreground">{t.onboarding.errors.generic}</p>;
   }
 
   const targets = computeTargets({
-    sex: data.sex!,
+    sex: data.sex,
     ageYears: ageFromBirthdate(new Date(`${data.birthdate}T00:00:00Z`)),
     heightCm: data.heightCm,
     weightKg: data.currentWeightKg,
-    activityLevel: data.activityLevel!,
-    goal: data.primaryGoal!,
+    activityLevel: data.activityLevel,
+    goal: data.primaryGoal,
     weeklyRateKg: data.weeklyRateKg,
+    secondaryGoal: data.secondaryGoal,
+    trainingDaysPerWeek: data.daysAvailable,
+    sessionMinutes: data.sessionMinutes,
+    sportSessionsPerWeek: data.doesSport && data.sport.name.trim() ? data.sport.sessionsPerWeek : 0,
   });
-
-  const phase =
-    targets.adjustmentPct < 0 ? s.deficit : targets.adjustmentPct > 0 ? s.surplus : s.maintenance;
+  const phase = targets.adjustmentPct < 0 ? s.deficit : targets.adjustmentPct > 0 ? s.surplus : s.maintenance;
 
   const rows: Array<{ label: string; value: string; color: string }> = [
     { label: s.calories, value: `${targets.kcal} ${t.common.kcalUnit}`, color: 'text-chart-kcal' },
@@ -505,7 +508,9 @@ export function StepSummary({ data, t }: StepProps) {
           ))}
         </CardContent>
       </Card>
-      <p className="text-xs text-muted-foreground">{s.basedOn}</p>
+      <p className="text-xs text-muted-foreground">
+        {interpolate(t.goals.stepsAdvice, { steps: new Intl.NumberFormat(locale).format(targets.stepsPerDay) })}
+      </p>
       <p className="rounded-md bg-accent px-3 py-2 text-xs text-accent-foreground">{s.estimateNote}</p>
     </div>
   );

@@ -18,6 +18,8 @@ export const generatePlanSchema = z.object({
   days: z.number().int().min(1).max(7).optional(),
   /** Tipo de rutina elegido. */
   style: z.enum(PLAN_STYLES).optional(),
+  /** Cuántos de esos días quiere específicos para su deporte (sin dato: que decida el coach). */
+  sportDays: z.number().int().min(0).max(7).optional(),
   /** Ejercicios que el usuario marcó como "no puedo hacerlo" (p. ej. no tiene la máquina). */
   excluded: z.array(z.string().trim().min(1).max(80)).max(30).optional(),
 });

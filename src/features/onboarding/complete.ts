@@ -6,6 +6,8 @@ import { computeTargets, ageFromBirthdate } from '@/lib/nutrition/targets';
 import { redeemCode } from '@/server/friends';
 import { onboardingSchema, type OnboardingPayload } from './schema';
 import { unpackPhotos } from '@/lib/image/photo-payload';
+import { patchCoachProfile } from '@/features/coach-profile/patch';
+import { getCoachProfile } from '@/features/coach-profile/queries';
 
 export type CompletedOnboarding = { error: string; next?: undefined } | { error?: undefined; next: string };
 
@@ -29,6 +31,9 @@ export async function completeOnboarding(raw: OnboardingPayload): Promise<Comple
     activityLevel: data.activityLevel,
     goal: data.primaryGoal,
     weeklyRateKg: data.weeklyRateKg,
+    secondaryGoal: data.secondaryGoal ?? null,
+    trainingDaysPerWeek: data.daysAvailable,
+    sessionMinutes: data.sessionMinutes,
     sportSessionsPerWeek: data.sport?.sessionsPerWeek ?? null,
   });
 
@@ -81,6 +86,7 @@ export async function completeOnboarding(raw: OnboardingPayload): Promise<Comple
       data: { userId, date: todayDate, weightKg: data.currentWeightKg },
     }),
     db.nutritionTarget.updateMany({ where: { active: true }, data: { active: false } }),
+    // Calorías de arranque, con los días que dijo; al aceptar una rutina se ajustan a la rutina.
     db.nutritionTarget.create({
       data: {
         userId,
@@ -94,6 +100,13 @@ export async function completeOnboarding(raw: OnboardingPayload): Promise<Comple
       },
     }),
   ]);
+
+  if (data.secondaryGoal || data.sportFocus?.length) {
+    await patchCoachProfile(userId, {
+      goal: { secondaryGoal: data.secondaryGoal ?? null },
+      training: { sportFocus: data.sport ? (data.sportFocus ?? []) : [] },
+    });
+  }
 
   // Código de un amigo (opcional): best-effort, un código mal escrito nunca frena el alta.
   if (data.referralCode) {
@@ -133,7 +146,9 @@ export async function completeOnboarding(raw: OnboardingPayload): Promise<Comple
 
   // Objetivo "indeciso": el Coach recomienda uno concreto a partir de los datos
   // y las fotos (efímeras, no se guardan). Best-effort: no bloquea el onboarding.
-  if (data.primaryGoal === 'UNDECIDED') {
+  // Si ya pidió el análisis de la foto durante el registro, no hace falta otra recomendación.
+  const analyzed = Boolean((await getCoachProfile(profile)).goal.physiqueNote);
+  if (data.primaryGoal === 'UNDECIDED' && !analyzed) {
     try {
       const { recommendGoalFromPhotos } = await import('@/server/ai/gateway');
       const profileFacts = [

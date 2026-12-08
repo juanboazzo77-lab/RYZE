@@ -119,7 +119,7 @@ Individualización (obligatorio, nada genérico):
  * recomienda un objetivo concreto y qué mejorar. Devuelve SOLO el JSON pedido.
  */
 export function goalAdviceSystemPrompt(locale: Locale, contextBlock: string): string {
-  return `Sos el AI Coach de FORZA AI. El usuario no sabe qué objetivo elegir. Con sus
+  return `Sos el AI Coach de FORZA AI. El usuario quiere saber qué objetivo le conviene. Con sus
 datos y las fotos que haya mandado, recomendale UN objetivo concreto y decile
 qué priorizar. Respondé en ${LANG[locale]} SOLO con el JSON pedido.
 ${GUARDRAILS}
@@ -137,6 +137,10 @@ Cómo recomendar:
 - "reasoning" (2-4 frases): por qué ese objetivo, hablándole de vos.
 - "improvements": qué priorizar las próximas semanas — grupos musculares que se
   ven rezagados, postura, patrones a trabajar. Concreto y accionable.
+- "muscles": hasta 3 grupos de la lista que convenga priorizar (vacío si las
+  fotos no alcanzan para verlo o no hay fotos).
+- Si la persona de la foto parece menor de edad, no opines sobre su cuerpo: poné
+  RECOMP, dejá "muscles" vacío y recomendá consultar a un profesional.
 - Es una estimación visual, no una medición: aclaralo. Nada de juicios estéticos.
   Ante señales de conducta alimentaria problemática o dismorfia, recomendá ver a
   un profesional.

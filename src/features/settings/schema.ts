@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { MUSCLE_PRIORITIES, ROUTINE_STYLE, SPORT_PRIORITY } from '@/features/coach-profile/schema';
+import { MUSCLE_PRIORITIES, ROUTINE_STYLE, SPORT_PRIORITY, SPORT_FOCUS } from '@/features/coach-profile/schema';
+import { SECOND_GOALS } from '@/lib/goals';
 
 export const profileUpdateSchema = z.object({
   name: z.string().trim().min(1).max(80),
@@ -13,6 +14,7 @@ export const profileUpdateSchema = z.object({
   equipment: z.array(z.string().max(40)).max(20),
   activityLevel: z.enum(['SEDENTARY', 'LIGHT', 'MODERATE', 'ACTIVE', 'VERY_ACTIVE']),
   musclePriorities: z.array(z.enum(MUSCLE_PRIORITIES)).max(8),
+  sportFocus: z.array(z.enum(SPORT_FOCUS)).max(7).optional(),
   dislikedExercises: z.array(z.string().trim().min(1).max(40)).max(20),
   routineStyle: z.enum(ROUTINE_STYLE).nullable(),
   sportPriority: z.enum(SPORT_PRIORITY).nullable(),
@@ -26,6 +28,9 @@ export const profileUpdateSchema = z.object({
 export type ProfileUpdatePayload = z.infer<typeof profileUpdateSchema>;
 
 export const goalUpdateSchema = z.object({
+  /** Segundo objetivo y días por semana. Las apps instaladas viejas no los mandan: no se tocan. */
+  secondaryGoal: z.enum(SECOND_GOALS).nullable().optional(),
+  daysAvailable: z.number().int().min(1).max(7).optional(),
   primaryGoal: z.enum([
     'LOSE_FAT',
     'GAIN_MUSCLE',

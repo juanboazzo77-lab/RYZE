@@ -1,7 +1,7 @@
 /**
- * Estimación inicial de objetivos nutricionales (Harris-Benedict revisada +
- * factor de actividad + ajuste por objetivo). Son ESTIMACIONES: la app las
- * ajusta después según evolución y adherencia (check-in semanal).
+ * Estimación de objetivos nutricionales: gasto en reposo (Harris-Benedict revisada) + el día a día fuera
+ * del entrenamiento + los pasos recomendados + los días de gimnasio + el deporte, y el ajuste por objetivo.
+ * Son ESTIMACIONES: la app las ajusta después según evolución y adherencia (check-in semanal).
  *
  * Función pura y testeada. No toca la DB.
  */
@@ -16,10 +16,13 @@ export interface TargetInput {
   goal: PrimaryGoal;
   /** Ritmo de cambio de peso deseado (kg/semana, siempre positivo). Opcional. */
   weeklyRateKg?: number | null;
-  /**
-   * Sesiones de deporte por semana (además del gimnasio). Suben el gasto:
-   * ~3,5 % de TDEE por sesión, tope +25 %.
-   */
+  /** Segundo objetivo (fuerza o rendimiento): con bajar grasa, el déficit se frena para poder rendir. */
+  secondaryGoal?: PrimaryGoal | null;
+  /** Días de entrenamiento por semana (los de la rutina). */
+  trainingDaysPerWeek?: number | null;
+  /** Duración de cada entrenamiento, en minutos (si falta, 60). */
+  sessionMinutes?: number | null;
+  /** Sesiones de deporte por semana, además del gimnasio. */
   sportSessionsPerWeek?: number | null;
 }
 
@@ -32,16 +35,43 @@ export interface TargetResult {
   fatG: number;
   /** Ajuste aplicado sobre el TDEE, en % (negativo = déficit). */
   adjustmentPct: number;
+  /** Pasos por día que se recomiendan, ya contados en el gasto. */
+  stepsPerDay: number;
   estimated: true;
 }
 
-const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
+/** El día a día SIN contar el entrenamiento ni las caminatas (trabajo, casa, traslados). */
+const DAILY_LIFE_FACTOR: Record<ActivityLevel, number> = {
   SEDENTARY: 1.2,
-  LIGHT: 1.375,
-  MODERATE: 1.55,
-  ACTIVE: 1.725,
-  VERY_ACTIVE: 1.9,
+  LIGHT: 1.25,
+  MODERATE: 1.32,
+  ACTIVE: 1.42,
+  VERY_ACTIVE: 1.55,
 };
+
+/** Pasos que ya están dentro del día a día: sólo suman los que pasan de acá. */
+const BASE_STEPS = 3000;
+/** kcal por paso y por kg de peso (10.000 pasos con 80 kg ≈ 400 kcal). */
+const KCAL_PER_STEP_KG = 0.0005;
+/** kcal por kg y por hora POR ENCIMA del reposo. */
+const GYM_NET_MET = 4;
+const SPORT_NET_MET = 6;
+const SPORT_SESSION_HOURS = 1.25;
+const MAX_TDEE_OVER_BMR = 2.4;
+
+/** Cuánto conviene caminar por día según el objetivo. Con mucho deporte, un poco menos. */
+export function recommendedSteps(goal: PrimaryGoal, sportSessionsPerWeek = 0): number {
+  const byGoal: Record<PrimaryGoal, number> = {
+    LOSE_FAT: 10000,
+    RECOMP: 9000,
+    MAINTAIN: 8000,
+    STRENGTH: 7000,
+    PERFORMANCE: 8000,
+    GAIN_MUSCLE: 7000,
+    UNDECIDED: 8000,
+  };
+  return byGoal[goal] - (sportSessionsPerWeek >= 4 ? 1000 : 0);
+}
 
 /** kcal por kg de peso corporal (aprox. termodinámica de grasa). */
 const KCAL_PER_KG = 7700;
@@ -95,11 +125,18 @@ export function goalAdjustmentPct(
 
 export function computeTargets(input: TargetInput): TargetResult {
   const bmr = Math.round(harrisBenedict(input));
-  const base = Math.round(bmr * ACTIVITY_FACTOR[input.activityLevel]);
-  const sportPct = clamp((input.sportSessionsPerWeek ?? 0) * 3.5, 0, 25) / 100;
-  const tdee = Math.round(base * (1 + sportPct));
+  const sportSessions = clamp(input.sportSessionsPerWeek ?? 0, 0, 14);
+  const stepsPerDay = recommendedSteps(input.goal, sportSessions);
 
-  const adjustmentPct = goalAdjustmentPct(input.goal, tdee, input.weeklyRateKg);
+  const dailyLife = bmr * DAILY_LIFE_FACTOR[input.activityLevel];
+  const walking = (stepsPerDay - BASE_STEPS) * input.weightKg * KCAL_PER_STEP_KG;
+  const gymHours = (clamp(input.trainingDaysPerWeek ?? 0, 0, 7) * clamp(input.sessionMinutes ?? 60, 15, 180)) / 60;
+  const gym = (gymHours * GYM_NET_MET * input.weightKg) / 7;
+  const sport = (sportSessions * SPORT_SESSION_HOURS * SPORT_NET_MET * input.weightKg) / 7;
+  const tdee = Math.round(Math.min(dailyLife + walking + gym + sport, bmr * MAX_TDEE_OVER_BMR));
+
+  let adjustmentPct = goalAdjustmentPct(input.goal, tdee, input.weeklyRateKg);
+  if (input.goal === 'LOSE_FAT' && input.secondaryGoal) adjustmentPct = Math.max(adjustmentPct, -18);
   const kcal = round(tdee * (1 + adjustmentPct / 100), 10);
 
   // Proteína: 2.0 g/kg (2.2 si hay déficit), tope razonable.
@@ -121,6 +158,7 @@ export function computeTargets(input: TargetInput): TargetResult {
     carbsG,
     fatG,
     adjustmentPct: Math.round(adjustmentPct * 10) / 10,
+    stepsPerDay,
     estimated: true,
   };
 }

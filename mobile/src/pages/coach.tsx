@@ -43,7 +43,7 @@ export function MemoryPage({ t }: PageProps) {
   );
 }
 
-type PlanData = { configured: false } | ({ configured: true } & Pick<ComponentProps<typeof NewPlanFlow>, 'initialDraft' | 'usage' | 'defaultDays'>);
+type PlanData = { configured: false } | ({ configured: true } & Pick<ComponentProps<typeof NewPlanFlow>, 'initialDraft' | 'usage' | 'defaultDays' | 'sportName'>);
 
 export function NewPlanPage({ t, link }: PageProps) {
   return (
@@ -52,7 +52,7 @@ export function NewPlanPage({ t, link }: PageProps) {
       <RemoteScreen<PlanData> action="newPlan.screen">
         {(data) =>
           data.configured ? (
-            <NewPlanFlow initialDraft={data.initialDraft} usage={data.usage} defaultDays={data.defaultDays} autoGenerate={link.query.auto === '1'} />
+            <NewPlanFlow initialDraft={data.initialDraft} usage={data.usage} defaultDays={data.defaultDays} sportName={data.sportName} autoGenerate={link.query.auto === '1'} />
           ) : (
             <Card className="text-sm text-muted-foreground">{t.coach.notConfigured}</Card>
           )

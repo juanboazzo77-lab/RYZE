@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import { getT } from '@/i18n/server';
 import { requireUser } from '@/server/context';
-import { profileFormData } from '@/features/settings/page-data';
+import { profileFormData, profileSportData } from '@/features/settings/page-data';
 import { ProfileForm } from '@/features/settings/profile-form';
 
 export const metadata: Metadata = { title: 'Perfil' };
@@ -14,6 +14,7 @@ export default async function ProfileSettingsPage() {
 
   const initial = profileFormData(profile);
   if (!initial) redirect('/onboarding');
+  const sport = await profileSportData(profile);
 
   return (
     <div className="space-y-4">
@@ -22,7 +23,7 @@ export default async function ProfileSettingsPage() {
         {t.settings.title}
       </Link>
       <h1 className="text-2xl font-bold tracking-tight">{t.profile.title}</h1>
-      <ProfileForm initial={initial} unitSystem={profile.unitSystem} />
+      <ProfileForm initial={{ ...initial, sportFocus: sport.sportFocus }} hasSport={sport.hasSport} unitSystem={profile.unitSystem} />
     </div>
   );
 }

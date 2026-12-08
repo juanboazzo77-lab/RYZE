@@ -102,6 +102,10 @@ export interface NutritionDraft {
   carbsG: number;
   fatG: number;
   adjustmentPct: number;
+  /** Con qué se calcularon (los borradores viejos no lo traen). */
+  trainingDays?: number;
+  sportSessions?: number;
+  stepsPerDay?: number;
   /** Por qué estos números para este cliente (objetivo, ritmo, actividad). */
   rationale: string;
 }

@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Check, X, Crown, Star } from 'lucide-react';
+import { ChevronLeft, Check, X, Crown } from 'lucide-react';
 import type { EntitlementTier } from '@prisma/client';
 import type { Dictionary } from '@/i18n';
 import { TIER_LIMITS, TRIAL_LIMITS, showAds } from '@/lib/plans/limits';
@@ -66,7 +66,6 @@ export function PlansView({
         {tiers.map((tier) => {
           const limits = tier === 'FREE' ? TRIAL_LIMITS : TIER_LIMITS[tier];
           const isCurrent = tier === currentTier;
-          const isTop = tier === 'COACH';
           const isMostChosen = tier === 'PRO';
 
           return (
@@ -74,21 +73,13 @@ export function PlansView({
               key={tier}
               className={cn(
                 'relative flex flex-col',
-                isTop && 'border-primary shadow-md',
+                isMostChosen && 'border-primary shadow-md',
               )}
             >
-              {isTop ? (
+              {isMostChosen ? (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <Badge className="gap-1">
                     <Crown className="size-3" />
-                    {p.topPlan}
-                  </Badge>
-                </div>
-              ) : null}
-              {isMostChosen ? (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <Badge variant="secondary" className="gap-1">
-                    <Star className="size-3" />
                     {p.mostChosen}
                   </Badge>
                 </div>
@@ -113,7 +104,7 @@ export function PlansView({
                   <li className="flex items-start gap-2">
                     <Check className="mt-0.5 size-4 shrink-0 text-primary" />
                     <span>
-                      {limits.aiPlansPerMonth} {p.features.aiPlans}
+                      {limits.aiPlansPerMonth} {limits.aiPlansPerMonth === 1 ? p.features.aiPlansOne : p.features.aiPlans}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -201,7 +192,7 @@ export function PlansView({
                     purchasingLabel={p.purchasing}
                     successMessage={p.purchaseSuccess}
                     errorMessage={p.purchaseError}
-                    variant={isTop ? 'default' : 'outline'}
+                    variant={isMostChosen ? 'default' : 'outline'}
                   />
                 )}
               </CardContent>

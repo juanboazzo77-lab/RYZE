@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SECOND_GOALS } from '@/lib/goals';
 
 /**
  * Perfil de coaching: preferencias del cliente para individualizar dieta y
@@ -76,6 +77,16 @@ export const MUSCLE_PRIORITIES = [
   'piernas',
   'abdomen',
   'fuerza_general',
+] as const;
+/** "¿Qué querés que prioricemos?" para quien hace un deporte (además de los grupos musculares). */
+export const SPORT_FOCUS = [
+  'velocidad',
+  'potencia_salto',
+  'resistencia',
+  'agilidad',
+  'fuerza_deporte',
+  'prevencion_lesiones',
+  'movilidad_deporte',
 ] as const;
 export const TECHNIQUE_LEVEL = ['cero', 'algo', 'bien', 'muy_bien'] as const;
 export const HOME_EQUIPMENT = [
@@ -229,9 +240,12 @@ export const trainingSchema = z.object({
   mobility: optEnum(MOBILITY_PREF),
   sportSeason: optEnum(SPORT_SEASON),
   sportPrep: optEnum(YES_NO),
+  sportFocus: chips(SPORT_FOCUS),
 });
 
 export const goalSchema = z.object({
+  /** El segundo objetivo, si eligió dos (el principal está en el perfil). */
+  secondaryGoal: optEnum(SECOND_GOALS),
   goalInWords: note(600),
   targetEvent: note(120),
   targetEventDate: dateOpt,

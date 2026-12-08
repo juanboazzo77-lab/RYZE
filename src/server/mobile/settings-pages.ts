@@ -4,7 +4,7 @@ import { can } from '@/server/entitlements';
 import { deleteUserAccount } from '@/features/account/delete';
 import { getCoachProfile } from '@/features/coach-profile/queries';
 import { getNotificationPrefs } from '@/features/notifications/queries';
-import { goalsPageData, profileFormData } from '@/features/settings/page-data';
+import { goalsPageData, profileFormData, profileSportData } from '@/features/settings/page-data';
 import { getSports } from '@/features/sports/queries';
 
 /** Lo que arman las páginas de ajustes de la web, para las mismas pantallas dentro de la app. */
@@ -12,7 +12,9 @@ import { getSports } from '@/features/sports/queries';
 export async function profileScreen() {
   const { profile } = await requireUser();
   const initial = profileFormData(profile);
-  return initial ? { initial, unitSystem: profile.unitSystem } : null;
+  if (!initial) return null;
+  const sport = await profileSportData(profile);
+  return { initial: { ...initial, sportFocus: sport.sportFocus }, hasSport: sport.hasSport, unitSystem: profile.unitSystem };
 }
 
 export async function goalsScreen() {

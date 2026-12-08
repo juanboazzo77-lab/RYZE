@@ -639,7 +639,8 @@ export async function recommendGoalFromPhotos(args: {
   photos: string[];
 }): Promise<{ advice: GoalAdvice | null }> {
   const { userId, locale, timezone, profileFacts, photos } = args;
-  const model = modelFor('weekly_checkin');
+  // Para mirar fotos hace falta mejor visión que la del modelo liviano.
+  const model = photos.length > 0 ? visionModel() : modelFor('weekly_checkin');
 
   const system = goalAdviceSystemPrompt(
     locale,

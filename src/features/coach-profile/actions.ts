@@ -27,6 +27,12 @@ export async function saveCoachProfile(raw: unknown): Promise<Result> {
     return { error: 'INVALID' };
   }
   const d = parsed.data;
+  // Una app instalada vieja no conoce estos campos: si no los manda, se conservan los guardados.
+  const sent = raw as { goal?: Record<string, unknown>; training?: Record<string, unknown> };
+  const goal: Record<string, unknown> = { ...d.goal };
+  const training: Record<string, unknown> = { ...d.training };
+  if (!sent.goal || !('secondaryGoal' in sent.goal)) delete goal.secondaryGoal;
+  if (!sent.training || !('sportFocus' in sent.training)) delete training.sportFocus;
 
   // Sólo necesitamos el id de sesión: evitamos los dos upserts de requireUser()
   // (con connection_limit=15 cada round-trip extra suma latencia y riesgo de
@@ -53,14 +59,14 @@ export async function saveCoachProfile(raw: unknown): Promise<Result> {
       ("id", "user_id", "health", "food", "training", "goal", "lifestyle", "updated_at")
     VALUES (
       gen_random_uuid(), ${user.id}::uuid,
-      ${j(d.health)}::jsonb, ${j(d.food)}::jsonb, ${j(d.training)}::jsonb,
-      ${j(d.goal)}::jsonb, ${j(d.lifestyle)}::jsonb, now()
+      ${j(d.health)}::jsonb, ${j(d.food)}::jsonb, ${j(training)}::jsonb,
+      ${j(goal)}::jsonb, ${j(d.lifestyle)}::jsonb, now()
     )
     ON CONFLICT ("user_id") DO UPDATE SET
       "health" = EXCLUDED."health",
       "food" = EXCLUDED."food",
-      "training" = EXCLUDED."training",
-      "goal" = EXCLUDED."goal",
+      "training" = "coach_profile"."training" || EXCLUDED."training",
+      "goal" = "coach_profile"."goal" || EXCLUDED."goal",
       "lifestyle" = EXCLUDED."lifestyle",
       "updated_at" = now()
   `;

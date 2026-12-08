@@ -12,7 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { useT } from '@/i18n/provider';
+import { Segmented } from '@/components/form/segmented';
+import { useI18n, useT } from '@/i18n/provider';
 import { interpolate } from '@/i18n/interpolate';
 import { cn } from '@/lib/utils';
 import { guessPrimary, inferSecondary, summarizeVolume } from '@/lib/training/volume';
@@ -37,6 +38,7 @@ export function NewPlanFlow({
   usage,
   autoGenerate = false,
   defaultDays = null,
+  sportName = null,
 }: {
   initialDraft: Draft | null;
   usage: { used: number; limit: number };
@@ -45,6 +47,8 @@ export function NewPlanFlow({
   autoGenerate?: boolean;
   /** Días por semana del perfil: se marcan en la lista como sugerencia. */
   defaultDays?: number | null;
+  /** Su deporte, si cargó uno: se pregunta si quiere algún día específico para él. */
+  sportName?: string | null;
 }) {
   const t = useT();
   const tp = t.coach.plan;
@@ -58,7 +62,7 @@ export function NewPlanFlow({
   const [genFailed, setGenFailed] = useState<string | null>(null);
   const atLimit = used >= usage.limit;
 
-  function generate(opts?: { brief?: string; days?: number; style?: PlanStyle }) {
+  function generate(opts?: { brief?: string; days?: number; style?: PlanStyle; sportDays?: number }) {
     if (pending || atLimit) return;
     setGenDays(opts?.days ?? null);
     setGenFailed(null);
@@ -67,6 +71,7 @@ export function NewPlanFlow({
         brief: (opts?.brief ?? brief).trim(),
         days: opts?.days,
         style: opts?.style,
+        sportDays: opts?.sportDays,
       });
       if (res.ok && res.data) {
         setDraft(res.data);
@@ -108,6 +113,7 @@ export function NewPlanFlow({
     return (
       <PlanWizard
         defaultDays={defaultDays}
+        sportName={sportName}
         refining={refining}
         pending={pending}
         atLimit={atLimit}
@@ -155,6 +161,7 @@ export function NewPlanFlow({
 
 function PlanWizard({
   defaultDays,
+  sportName,
   refining,
   pending,
   atLimit,
@@ -165,6 +172,7 @@ function PlanWizard({
   onGenerate,
 }: {
   defaultDays: number | null;
+  sportName: string | null;
   refining: boolean;
   pending: boolean;
   atLimit: boolean;
@@ -172,12 +180,13 @@ function PlanWizard({
   limit: number;
   generatingDays: number | null;
   failed: string | null;
-  onGenerate: (opts: { brief?: string; days?: number; style?: PlanStyle }) => void;
+  onGenerate: (opts: { brief?: string; days?: number; style?: PlanStyle; sportDays?: number }) => void;
 }) {
   const t = useT();
   const tp = t.coach.plan;
   const [days, setDays] = useState<number | null>(null);
   const [extra, setExtra] = useState('');
+  const [sportDays, setSportDays] = useState<string | null>(null);
 
   if (pending) {
     return (
@@ -192,7 +201,7 @@ function PlanWizard({
 
   const usageLine = (
     <p className="text-xs text-muted-foreground tabular-nums">
-      {interpolate(tp.usage, { used, limit })}
+      {interpolate(limit === 1 ? tp.usageOne : tp.usage, { used, limit })}
     </p>
   );
   const notice = (
@@ -261,6 +270,21 @@ function PlanWizard({
         <p className="text-sm text-muted-foreground">{interpolate(tp.styleHint, { n: days })}</p>
       </div>
       {notice}
+      {sportName ? (
+        <div className="space-y-2 rounded-xl border p-3">
+          <p className="text-sm font-medium">{interpolate(tp.sportDayTitle, { sport: sportName })}</p>
+          <Segmented
+            options={[0, 1, 2]
+              .filter((n) => n <= days)
+              .map((n) => ({
+                value: String(n),
+                label: n === 0 ? tp.sportDayNone : n === 1 ? tp.dayOne : interpolate(tp.dayMany, { n }),
+              }))}
+            value={sportDays}
+            onChange={setSportDays}
+          />
+        </div>
+      ) : null}
       <ul className="space-y-2">
         {options.map((style) => (
           <li key={style}>
@@ -270,7 +294,14 @@ function PlanWizard({
               // Evita que el primer toque sólo cierre el teclado del campo de texto
               // (en iPhone el botón se movía y el toque se perdía).
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => onGenerate({ days, style, brief: extra })}
+              onClick={() =>
+                onGenerate({
+                  days,
+                  style,
+                  brief: extra,
+                  sportDays: sportName && sportDays !== null ? Math.min(Number(sportDays), days) : undefined,
+                })
+              }
               className="flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors active:bg-secondary disabled:opacity-50"
             >
               <span className="min-w-0">
@@ -320,6 +351,7 @@ function DraftReview({
 }) {
   const names = useContentNames();
   const t = useT();
+  const { locale } = useI18n();
   const tp = t.coach.plan;
   const [name, setName] = useState(draft.plan.name);
   const [applyNutrition, setApplyNutrition] = useState(Boolean(draft.nutrition));
@@ -549,6 +581,17 @@ function DraftReview({
               <span>C {draft.nutrition.carbsG} g</span>
               <span>G {draft.nutrition.fatG} g</span>
             </div>
+            {draft.nutrition.trainingDays && draft.nutrition.stepsPerDay ? (
+              <p className="text-xs font-medium">
+                {interpolate(draft.nutrition.sportSessions ? tp.nutritionBasisSport : tp.nutritionBasis, {
+                  days:
+                    draft.nutrition.trainingDays === 1
+                      ? tp.dayOne
+                      : interpolate(tp.dayMany, { n: draft.nutrition.trainingDays }),
+                  steps: new Intl.NumberFormat(locale).format(draft.nutrition.stepsPerDay),
+                })}
+              </p>
+            ) : null}
             {draft.nutrition.rationale ? (
               <p className="text-xs text-muted-foreground">{draft.nutrition.rationale}</p>
             ) : null}

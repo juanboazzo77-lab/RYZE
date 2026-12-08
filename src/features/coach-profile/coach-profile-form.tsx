@@ -257,6 +257,15 @@ export function CoachProfileForm({
               onChange={(v) => set('training', { musclePriorities: v })}
             />
           </Field>
+          {hasSport ? (
+            <Field label={c.fields.sportFocus}>
+              <ChipMulti
+                options={optList(S.SPORT_FOCUS, c.opts.sportFocus)}
+                value={tr.sportFocus}
+                onChange={(v) => set('training', { sportFocus: v })}
+              />
+            </Field>
+          ) : null}
           <Field label={c.fields.dislikedExercises}>
             <TagInput
               value={tr.dislikedExercises}
