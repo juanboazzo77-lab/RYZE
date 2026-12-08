@@ -136,8 +136,8 @@ export const appDataSchema = z.object({
   trainedDays: z.array(dateISOSchema).optional(),
   /** Los calcula el servidor: sin señal se ven como quedaron la última vez. */
   achievements: z.array(achievementSchema).optional(),
-  /** Todos los días con comida y con peso anotados, para los niveles. */
-  loggedDays: z.object({ food: z.array(dateISOSchema), weigh: z.array(dateISOSchema) }).optional(),
+  /** Para los niveles: todos los días con comida y con peso, y las marcas superadas (las calcula el servidor). */
+  levelHistory: z.object({ food: z.array(dateISOSchema), weigh: z.array(dateISOSchema), records: z.number() }).optional(),
 });
 
 export type AppData = z.infer<typeof appDataSchema>;

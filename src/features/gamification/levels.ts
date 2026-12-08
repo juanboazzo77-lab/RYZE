@@ -1,9 +1,13 @@
 /**
  * Niveles. No se guarda nada: el nivel sale de lo que la persona ya hizo, así vale para todo el historial y se calcula
  * igual en la web y en el teléfono (con y sin señal). Se cuenta por DÍA: cargar diez comidas juntas no suma más.
+ * Cuenta el uso de la app y también el progreso en el gimnasio (superar la marca propia).
  */
 
-export const XP = { workoutDay: 100, foodDay: 20, weighDay: 10, achievement: 50 } as const;
+export const XP = { workoutDay: 100, foodDay: 20, weighDay: 10, achievement: 50, record: 30 } as const;
+
+/** Marcas superadas que suman como máximo en un mismo día. */
+export const RECORDS_PER_DAY = 3;
 
 /** XP para llegar a cada nivel. Los nombres están en los diccionarios (`t.levels.names`), en el mismo orden. */
 export const LEVELS = [
@@ -54,6 +58,37 @@ export interface LevelDays {
   weigh: Iterable<string>;
   /** Logros desbloqueados. */
   achievements: number;
+  /** Marcas superadas que suman (ver `countImprovements`). */
+  records: number;
+}
+
+export interface RecordRow {
+  exerciseId: string;
+  type: string;
+  value: number;
+  achievedAt: Date;
+  /** El día (yyyy-mm-dd) en la zona de la persona. */
+  day: string;
+}
+
+/**
+ * En cuántos ejercicios superó su marca, por día. La primera vez de un ejercicio es el punto de partida y no suma. El
+ * volumen total no cuenta: sube con sólo agregar series.
+ */
+export function countImprovements(rows: RecordRow[]): number {
+  const best = new Map<string, number>();
+  const byDay = new Map<string, Set<string>>();
+  for (const row of [...rows].sort((a, b) => a.achievedAt.getTime() - b.achievedAt.getTime())) {
+    if (row.type === 'MAX_VOLUME') continue;
+    const key = `${row.exerciseId}|${row.type}`;
+    const before = best.get(key);
+    best.set(key, Math.max(before ?? 0, row.value));
+    if (before === undefined || row.value <= before) continue;
+    byDay.set(row.day, (byDay.get(row.day) ?? new Set()).add(row.exerciseId));
+  }
+  let total = 0;
+  for (const exercises of byDay.values()) total += Math.min(exercises.size, RECORDS_PER_DAY);
+  return total;
 }
 
 /** Los días futuros (comidas planificadas) todavía no suman. */
@@ -68,6 +103,7 @@ export function levelFromDays(days: LevelDays, todayISO: string): LevelState {
     countUntil(days.trained, todayISO) * XP.workoutDay +
       countUntil(days.food, todayISO) * XP.foodDay +
       countUntil(days.weigh, todayISO) * XP.weighDay +
-      days.achievements * XP.achievement,
+      days.achievements * XP.achievement +
+      days.records * XP.record,
   );
 }

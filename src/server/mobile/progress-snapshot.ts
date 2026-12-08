@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import { DateTime } from 'luxon';
-import { loggedDays } from '@/features/gamification/days';
+import { levelHistory } from '@/features/gamification/days';
 import { addDaysISO, isoToUtcDate, localTodayISO } from '@/lib/date';
 import { STATS_WEEKS } from '@/lib/stats/compute';
 import { ACTIVITY_DAYS } from '@/lib/sync/progress';
@@ -60,7 +60,7 @@ export async function progressSnapshot(
   db: ProgressDb,
   timezone: string,
   now: Date,
-): Promise<Pick<AppData, 'goal' | 'activity' | 'stats' | 'trainedDays' | 'achievements' | 'loggedDays'>> {
+): Promise<Pick<AppData, 'goal' | 'activity' | 'stats' | 'trainedDays' | 'achievements' | 'levelHistory'>> {
   const since = addDaysISO(localTodayISO(timezone, DateTime.fromJSDate(now)), -(ACTIVITY_DAYS - 1));
   const goal = await db.goal.findFirst({
     where: { status: 'ACTIVE' },
@@ -78,6 +78,6 @@ export async function progressSnapshot(
     stats: await statsData(db, now),
     trainedDays: await trainedDays(db, timezone),
     achievements: await achievements(db),
-    loggedDays: await loggedDays(db),
+    levelHistory: await levelHistory(db, timezone),
   };
 }

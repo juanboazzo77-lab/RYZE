@@ -1444,6 +1444,7 @@ export const en: Dictionary = {
     max: 'You reached the top level',
     howTitle: 'How to earn XP',
     howWorkout: 'A day with a workout',
+    howRecord: 'An exercise where you beat your best (up to 3 a day)',
     howFood: 'A day with meals logged',
     howWeigh: 'A day with weight logged',
     howAchievement: 'Each achievement unlocked',

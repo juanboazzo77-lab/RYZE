@@ -1444,6 +1444,7 @@ export const fr: Dictionary = {
     max: 'Tu as atteint le niveau maximum',
     howTitle: 'Comment gagner des XP',
     howWorkout: 'Un jour avec une séance',
+    howRecord: 'Un exercice où tu bats ton record (3 par jour maximum)',
     howFood: 'Un jour avec des repas notés',
     howWeigh: 'Un jour avec le poids noté',
     howAchievement: 'Chaque succès débloqué',

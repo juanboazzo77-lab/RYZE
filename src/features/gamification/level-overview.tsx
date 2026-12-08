@@ -10,6 +10,7 @@ export function LevelOverview({ t, state }: { t: Dictionary; state: LevelState }
   const tl = t.levels;
   const ways = [
     [tl.howWorkout, XP.workoutDay],
+    [tl.howRecord, XP.record],
     [tl.howFood, XP.foodDay],
     [tl.howWeigh, XP.weighDay],
     [tl.howAchievement, XP.achievement],

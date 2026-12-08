@@ -1442,6 +1442,7 @@ export const es = {
     max: 'Llegaste al nivel máximo',
     howTitle: 'Cómo sumar XP',
     howWorkout: 'Día con entrenamiento',
+    howRecord: 'Ejercicio en el que superás tu marca (hasta 3 por día)',
     howFood: 'Día con comidas anotadas',
     howWeigh: 'Día con peso anotado',
     howAchievement: 'Cada logro desbloqueado',
