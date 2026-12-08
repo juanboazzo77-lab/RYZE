@@ -8,7 +8,8 @@ import { MEAL_ORDER, getDayLog, getFrequentMeals } from '@/features/nutrition/qu
 import { DayNav } from '@/features/nutrition/day-nav';
 import { DaySummary } from '@/features/nutrition/day-summary';
 import { MealSection } from '@/features/nutrition/meal-section';
-import { CopyDayDialog } from '@/features/nutrition/frequent-and-copy';
+import { WebCopyDialog } from '@/features/nutrition/frequent-and-copy';
+import { lastFoodDay } from '@/lib/nutrition/copy-meals';
 import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = { title: 'Nutrición' };
@@ -21,7 +22,7 @@ export default async function NutritionPage({
   const [{ t }, ctx, sp] = await Promise.all([getT(), requireUser(), searchParams]);
   const todayISO = localTodayISO(ctx.profile.timezone);
   const wanted = sp.date ?? '';
-  const dateISO = /^\d{4}-\d{2}-\d{2}$/.test(wanted) && wanted <= todayISO ? wanted : todayISO;
+  const dateISO = /^\d{4}-\d{2}-\d{2}$/.test(wanted) && wanted <= lastFoodDay(todayISO) ? wanted : todayISO;
 
   const [log, frequent] = await Promise.all([
     getDayLog(ctx.profile, dateISO),
@@ -39,12 +40,12 @@ export default async function NutritionPage({
               <span className="hidden sm:inline">{t.nutrition.planWithAi}</span>
             </Link>
           </Button>
-          <CopyDayDialog toDate={dateISO} todayISO={todayISO}>
+          <WebCopyDialog date={dateISO} todayISO={todayISO} meal={null}>
             <Button variant="ghost" size="sm" className="text-muted-foreground">
               <CopyPlus className="size-4" />
-              <span className="hidden sm:inline">{t.nutrition.copyFromDay}</span>
+              <span className="hidden sm:inline">{t.nutrition.copyPaste.open}</span>
             </Button>
-          </CopyDayDialog>
+          </WebCopyDialog>
           <Button variant="ghost" size="icon" asChild aria-label={t.nutrition.history.title}>
             <Link href="/nutrition/history">
               <CalendarClock className="size-4" />
@@ -60,6 +61,7 @@ export default async function NutritionPage({
         <MealSection
           key={m}
           date={dateISO}
+          todayISO={todayISO}
           mealType={m}
           entries={log.meals[m]}
           total={log.mealTotals[m]}

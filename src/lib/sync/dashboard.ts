@@ -35,7 +35,7 @@ export function dashboardFromLocal(
       consumed.carbsG += e.carbsG;
       consumed.fatG += e.fatG;
     }
-    if (e.date >= weekStartDay) {
+    if (e.date >= weekStartDay && e.date <= todayISO) {
       const day = week.get(e.date) ?? { kcal: 0, proteinG: 0 };
       week.set(e.date, { kcal: day.kcal + e.kcal, proteinG: day.proteinG + e.proteinG });
     }

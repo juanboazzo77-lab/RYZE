@@ -33,7 +33,7 @@ export default function DevNutritionPreview() {
     <div className="min-h-screen bg-background px-4 pt-6 text-foreground" style={{ width: 390 }}>
       <style>{'nextjs-portal { display: none !important; }'}</style>
       <h1 className="pb-3 text-2xl font-bold tracking-tight">Nutrición</h1>
-      <MealSection date="2026-11-24" mealType="LUNCH" entries={ENTRIES} total={TOTAL} target={TARGET} frequentMeals={[]} />
+      <MealSection date="2026-11-24" todayISO="2026-11-24" mealType="LUNCH" entries={ENTRIES} total={TOTAL} target={TARGET} frequentMeals={[]} />
     </div>
   );
 }

@@ -75,5 +75,9 @@ export const copyDaySchema = z.object({
   fromDate: dateISO,
   toDate: dateISO,
   mealTypes: z.array(mealType).min(1).optional(),
+  /** En qué comida pegarlo; sin esto cada alimento queda en la suya. */
+  toMealType: mealType.optional(),
+  /** Para copiar un solo alimento. */
+  entryId: z.string().uuid().optional(),
 });
 export type CopyDayInput = z.infer<typeof copyDaySchema>;

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { DecimalInput } from '@/components/form/decimal-input';
-import { ArrowRightLeft, ChevronRight, Copy, Pencil, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, CalendarPlus, ChevronRight, Copy, Pencil, Trash2 } from 'lucide-react';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -12,8 +12,9 @@ import { interpolate } from '@/i18n/interpolate';
 import { MEASURE_UNITS, type MacroTotals } from '@/lib/nutrition/food-math';
 import { MEALS, type EntryView, type Meal } from '@/lib/sync/nutrition';
 import { cn } from '@/lib/utils';
+import { CopyFields, type CopyContext } from './copy-meals-dialog';
 
-type Mode = 'view' | 'edit' | 'move';
+type Mode = 'view' | 'edit' | 'move' | 'copy';
 
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
@@ -30,6 +31,7 @@ export function EntryItem({
   onMove,
   onDuplicate,
   onDelete,
+  copy,
 }: {
   entry: EntryView;
   target: MacroTotals | null;
@@ -41,6 +43,8 @@ export function EntryItem({
   onMove: (to: Meal) => void;
   onDuplicate: () => void;
   onDelete: () => void;
+  /** Para pegar este alimento en otro día. */
+  copy: CopyContext;
 }) {
   const t = useT();
   const names = useContentNames();
@@ -158,8 +162,8 @@ export function EntryItem({
               ) : null}
             </div>
 
-            {/* Macronutrientes */}
-            <div className="space-y-3">
+            {/* Macronutrientes (al copiar se esconden, para que el botón quede a la vista) */}
+            <div className={cn('space-y-3', mode === 'copy' && 'hidden')}>
               <h3 className="text-sm font-semibold">{t.nutrition.detail.macros}</h3>
               {macros.map((m) => {
                 const share = pct(m.fromKcal, macroKcal);
@@ -183,7 +187,7 @@ export function EntryItem({
             </div>
 
             {/* Valores de referencia del alimento */}
-            {entry.per100 ? (
+            {entry.per100 && mode !== 'copy' ? (
               <div className="rounded-xl border p-3 text-xs text-muted-foreground">
                 <p className="mb-1 font-medium text-foreground">{t.nutrition.detail.reference}</p>
                 <p className="tabular-nums">
@@ -228,6 +232,8 @@ export function EntryItem({
               </div>
             ) : null}
 
+            {mode === 'copy' ? <CopyFields {...copy} meal={entry.mealType} sendOnly onDone={close} /> : null}
+
             {mode === 'move' ? (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-xs text-muted-foreground">{t.nutrition.actions.moveTo}</span>
@@ -269,6 +275,16 @@ export function EntryItem({
               <Button variant="outline" className="gap-1.5 text-destructive" disabled={pending} onClick={remove}>
                 <Trash2 className="size-4" />
                 {t.nutrition.actions.deleteE}
+              </Button>
+              <Button
+                variant="outline"
+                className="col-span-2 gap-1.5"
+                disabled={pending}
+                aria-expanded={mode === 'copy'}
+                onClick={() => setMode((m) => (m === 'copy' ? 'view' : 'copy'))}
+              >
+                <CalendarPlus className="size-4" />
+                {t.nutrition.copyPaste.entry}
               </Button>
             </div>
           ) : null}

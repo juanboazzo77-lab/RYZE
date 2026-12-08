@@ -6,13 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CopyMealsDialog, type CopyContext } from '@/features/nutrition/copy-meals-dialog';
 import { DayNavBar } from '@/features/nutrition/day-nav-bar';
 import { DayTotalsCard } from '@/features/nutrition/day-totals-card';
 import { EntryItem } from '@/features/nutrition/entry-item';
 import { MealCard } from '@/features/nutrition/meal-card';
 import type { Dictionary } from '@/i18n';
 import { interpolate } from '@/i18n/interpolate';
-import { addDaysISO, localTodayISO } from '@/lib/date';
+import { localTodayISO } from '@/lib/date';
+import { entriesToCopy, lastFoodDay, type CopyRequest, type CopyResult } from '@/lib/nutrition/copy-meals';
 import type { AppData } from '@/lib/sync/data';
 import { uuid, type QueuedOperation } from '@/lib/sync/engine';
 import {
@@ -78,7 +80,6 @@ export function Nutrition({
   const [savedTo, setSavedTo] = useState<Meal | null>(null);
   /** La comida del día que se está guardando como frecuente. */
   const [naming, setNaming] = useState<Meal | null>(null);
-  const [copying, setCopying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const nutrition = data.nutrition;
@@ -91,7 +92,7 @@ export function Nutrition({
     );
   }
 
-  const date = chosen && chosen <= todayISO && chosen >= nutrition.since ? chosen : todayISO;
+  const date = chosen && chosen <= lastFoodDay(todayISO) && chosen >= nutrition.since ? chosen : todayISO;
   const day = dayData(nutrition, date);
   const pending = pendingEntries(outbox);
 
@@ -106,11 +107,11 @@ export function Nutrition({
     }
   }
 
-  async function add(items: AddItem[]): Promise<boolean> {
+  async function add(items: AddItem[], on: string = date): Promise<boolean> {
     // En tandas, y todas revisadas antes de guardar la primera: o entran todas o ninguna.
     const batches = [];
     for (let i = 0; i < items.length; i += MAX_ITEMS) {
-      const batch = foodAddSchema.safeParse({ date, items: items.slice(i, i + MAX_ITEMS) });
+      const batch = foodAddSchema.safeParse({ date: on, items: items.slice(i, i + MAX_ITEMS) });
       if (!batch.success) {
         setError(s.invalidValue);
         return false;
@@ -135,6 +136,15 @@ export function Nutrition({
     if (original) void add([itemFromEntry(original, original.mealType, 'duplicate', original.isEstimated, uuid())]);
   }
 
+  /** Copiar o pegar con lo guardado en el teléfono: anda sin señal. */
+  async function copy(request: CopyRequest, entryId?: string): Promise<CopyResult> {
+    const source = entriesToCopy(nutrition!.entries, request).filter((e) => !entryId || e.id === entryId);
+    if (source.length === 0) return 'empty';
+    const items = source.map((e) => itemFromEntry(e, request.toMeal ?? e.mealType, 'copy', e.isEstimated, uuid()));
+    return (await add(items, request.toDate)) ? { count: items.length } : 'error';
+  }
+  const copyContext: CopyContext = { date, todayISO, minISO: nutrition.since, onCopy: copy };
+
   const row = (entry: EntryView) => (
     <EntryItem
       key={entry.id}
@@ -146,6 +156,7 @@ export function Nutrition({
       onMove={(mealType) => void update(entry.id, { mealType })}
       onDuplicate={() => duplicate(entry.id)}
       onDelete={() => void save(FOOD_DELETE_OP, { entryId: entry.id })}
+      copy={{ ...copyContext, onCopy: (request) => copy(request, entry.id) }}
     />
   );
 
@@ -159,9 +170,11 @@ export function Nutrition({
               <Sparkles className="size-4" />
             </Link>
           </Button>
-          <Button variant="ghost" size="sm" className="text-muted-foreground" aria-label={t.nutrition.copyFromDay} onClick={() => setCopying(true)}>
-            <CopyPlus className="size-4" />
-          </Button>
+          <CopyMealsDialog {...copyContext} meal={null}>
+            <Button variant="ghost" size="sm" className="text-muted-foreground" aria-label={t.nutrition.copyPaste.open}>
+              <CopyPlus className="size-4" />
+            </Button>
+          </CopyMealsDialog>
           <Button variant="ghost" size="icon" className="text-muted-foreground" asChild>
             <Link href="/nutrition/history" aria-label={t.nutrition.history.title}>
               <CalendarClock className="size-4" />
@@ -208,6 +221,12 @@ export function Nutrition({
                 <ListPlus className="size-4" />
                 {t.nutrition.addFrequent}
               </Button>
+              <CopyMealsDialog {...copyContext} meal={m}>
+                <Button variant="ghost" size="sm" className="text-muted-foreground">
+                  <CopyPlus className="size-4" />
+                  {t.nutrition.copyPaste.open}
+                </Button>
+              </CopyMealsDialog>
             </>
           }
         >
@@ -227,7 +246,6 @@ export function Nutrition({
       ) : null}
       {addTo ? <AddFoodSheet t={t} mealType={addTo} initialTab={launched ?? 'search'} nutrition={nutrition} onAdd={add} onClose={() => setAddTo(null)} /> : null}
       {savedTo ? <SavedMealSheet t={t} mealType={savedTo} nutrition={nutrition} onAdd={add} onClose={() => setSavedTo(null)} /> : null}
-      {copying ? <CopyDaySheet t={t} toDate={date} todayISO={todayISO} nutrition={nutrition} onAdd={add} onClose={() => setCopying(false)} /> : null}
     </div>
   );
 }
@@ -317,52 +335,6 @@ function SavedMealSheet({
             ))}
           </ul>
         )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function CopyDaySheet({
-  t,
-  toDate,
-  todayISO,
-  nutrition,
-  onAdd,
-  onClose,
-}: {
-  t: Dictionary;
-  toDate: string;
-  todayISO: string;
-  nutrition: NutritionData;
-  onAdd: (items: AddItem[]) => Promise<boolean>;
-  onClose: () => void;
-}) {
-  const s = useText();
-  const [from, setFrom] = useState(() => addDaysISO(toDate, -1));
-  const [busy, setBusy] = useState(false);
-  const source = nutrition.entries.filter((e) => e.date === from).sort((a, b) => a.position - b.position);
-  const usable = from !== toDate && from >= nutrition.since && from <= todayISO;
-  return (
-    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t.nutrition.copyTitle}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-1.5">
-          <Label>{t.nutrition.copyFromLabel}</Label>
-          <Input type="date" value={from} min={nutrition.since} max={todayISO} onChange={(e) => setFrom(e.target.value)} />
-        </div>
-        {usable && source.length === 0 ? <p className="text-sm text-muted-foreground">{s.emptyDay}</p> : null}
-        <Button
-          disabled={busy || !usable || source.length === 0}
-          onClick={async () => {
-            setBusy(true);
-            if (await onAdd(source.map((e) => itemFromEntry(e, e.mealType, 'copy', e.isEstimated, uuid())))) onClose();
-            else setBusy(false);
-          }}
-        >
-          {t.common.confirm}
-        </Button>
       </DialogContent>
     </Dialog>
   );

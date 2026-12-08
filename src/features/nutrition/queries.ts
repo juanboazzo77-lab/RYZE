@@ -1,7 +1,7 @@
 import 'server-only';
 import type { MealType, Profile } from '@prisma/client';
 import { forUser } from '@/server/user-db';
-import { addDaysISO, isoToUtcDate } from '@/lib/date';
+import { addDaysISO, isoToUtcDate, localTodayISO } from '@/lib/date';
 import { sumMacros, type MacroTotals } from '@/lib/nutrition/food-math';
 
 export const MEAL_ORDER: MealType[] = ['BREAKFAST', 'LUNCH', 'MERIENDA', 'DINNER', 'SNACK'];
@@ -117,7 +117,7 @@ export async function getRecentDays(profile: Profile, days = 30): Promise<Recent
   const from = isoToUtcDate(addDaysISO(new Date().toISOString().slice(0, 10), -days));
   const grouped = await db.foodEntry.groupBy({
     by: ['date'],
-    where: { date: { gte: from } },
+    where: { date: { gte: from, lte: isoToUtcDate(localTodayISO(profile.timezone)) } },
     _sum: { kcal: true, proteinG: true, carbsG: true, fatG: true },
     orderBy: { date: 'desc' },
   });

@@ -4,6 +4,7 @@ import { DateTime } from 'luxon';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/i18n/provider';
+import { lastFoodDay } from '@/lib/nutrition/copy-meals';
 
 /** Las flechas para cambiar de día. Las usan la web y la app. */
 export function DayNavBar({
@@ -24,11 +25,14 @@ export function DayNavBar({
     onGo(DateTime.fromISO(dateISO, { zone: 'utc' }).plus({ days: n }).toISODate()!);
 
   const yesterdayISO = DateTime.fromISO(todayISO, { zone: 'utc' }).minus({ days: 1 }).toISODate()!;
+  const tomorrowISO = lastFoodDay(todayISO);
   const label =
     dateISO === todayISO
       ? t.nutrition.today
       : dateISO === yesterdayISO
         ? t.nutrition.yesterday
+        : dateISO === tomorrowISO
+          ? t.nutrition.tomorrow
         : DateTime.fromISO(dateISO, { zone: 'utc' }).setLocale(locale).toFormat('ccc d LLL');
 
   return (
@@ -53,7 +57,7 @@ export function DayNavBar({
         variant="ghost"
         size="icon"
         aria-label={t.nutrition.nextDay}
-        disabled={dateISO >= todayISO}
+        disabled={dateISO >= tomorrowISO}
         onClick={() => shift(1)}
       >
         <ChevronRight className="size-5" />

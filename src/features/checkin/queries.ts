@@ -81,7 +81,7 @@ export async function computeWeekStats(profile: Profile, period: ReviewPeriod): 
     db.nutritionTarget.findFirst({ where: { active: true }, select: { kcal: true, proteinG: true } }),
     db.foodEntry.groupBy({
       by: ['date'],
-      where: { date: { gte: weekStartDate, lt: weekEndExclusive } },
+      where: { date: { gte: weekStartDate, lt: weekEndExclusive, lte: isoToUtcDate(localTodayISO(profile.timezone)) } },
       _sum: { kcal: true, proteinG: true },
     }),
     db.workout.count({

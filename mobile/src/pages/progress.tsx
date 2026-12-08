@@ -126,9 +126,10 @@ export function NutritionHistoryPage({ t, locale, data }: PageProps) {
   const days = new Map<string, { kcal: number; proteinG: number; carbsG: number; fatG: number }>();
   if (data && nutrition) {
     // Los mismos 45 días que muestra la web.
-    const from = addDaysISO(localTodayISO(data.profile.timezone), -44);
+    const today = localTodayISO(data.profile.timezone);
+    const from = addDaysISO(today, -44);
     for (const e of nutrition.entries) {
-      if (e.date < from) continue;
+      if (e.date < from || e.date > today) continue;
       const d = days.get(e.date) ?? { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
       days.set(e.date, { kcal: d.kcal + e.kcal, proteinG: d.proteinG + e.proteinG, carbsG: d.carbsG + e.carbsG, fatG: d.fatG + e.fatG });
     }

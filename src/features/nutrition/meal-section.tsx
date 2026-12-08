@@ -1,6 +1,6 @@
 'use client';
 
-import { BookmarkPlus, ListPlus, Plus } from 'lucide-react';
+import { BookmarkPlus, CopyPlus, ListPlus, Plus } from 'lucide-react';
 import type { MealType } from '@prisma/client';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/i18n/provider';
@@ -9,10 +9,11 @@ import type { DayEntry, FrequentMeal } from './queries';
 import { EntryRow } from './entry-row';
 import { MealCard } from './meal-card';
 import { AddFoodDialog } from './add-food-dialog';
-import { FrequentPickDialog, SaveFrequentDialog } from './frequent-and-copy';
+import { FrequentPickDialog, SaveFrequentDialog, WebCopyDialog } from './frequent-and-copy';
 
 export function MealSection({
   date,
+  todayISO,
   mealType,
   entries,
   total,
@@ -20,6 +21,7 @@ export function MealSection({
   frequentMeals,
 }: {
   date: string;
+  todayISO: string;
   mealType: MealType;
   entries: DayEntry[];
   total: MacroTotals;
@@ -59,11 +61,17 @@ export function MealSection({
               {t.nutrition.addFrequent}
             </Button>
           </FrequentPickDialog>
+          <WebCopyDialog date={date} todayISO={todayISO} meal={mealType}>
+            <Button variant="ghost" size="sm" className="text-muted-foreground">
+              <CopyPlus className="size-4" />
+              {t.nutrition.copyPaste.open}
+            </Button>
+          </WebCopyDialog>
         </>
       }
     >
       {entries.map((e) => (
-        <EntryRow key={e.id} entry={e} target={target} />
+        <EntryRow key={e.id} entry={e} target={target} date={date} todayISO={todayISO} />
       ))}
     </MealCard>
   );

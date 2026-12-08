@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
-import { DateTime } from 'luxon';
 import type { MealType } from '@prisma/client';
 import {
   Dialog,
@@ -18,6 +17,8 @@ import { useT } from '@/i18n/provider';
 import { interpolate } from '@/i18n/interpolate';
 import type { FrequentMeal } from './queries';
 import { addMealToDay, copyDay, saveMealFromDay } from './actions';
+import { CopyMealsDialog } from './copy-meals-dialog';
+import type { CopyRequest, CopyResult } from '@/lib/nutrition/copy-meals';
 
 export function SaveFrequentDialog({
   date,
@@ -124,52 +125,33 @@ export function FrequentPickDialog({
   );
 }
 
-export function CopyDayDialog({
-  toDate,
+/** "Copiar o pegar" en la web: lo hace el servidor. */
+export async function copyOnServer(request: CopyRequest, entryId?: string): Promise<CopyResult> {
+  const res = await copyDay({
+    fromDate: request.fromDate,
+    toDate: request.toDate,
+    mealTypes: request.fromMeal ? [request.fromMeal] : undefined,
+    toMealType: request.toMeal ?? undefined,
+    entryId,
+  });
+  if (res.ok) return { count: res.data?.count ?? 0 };
+  return res.error === 'EMPTY' ? 'empty' : 'error';
+}
+
+export function WebCopyDialog({
+  date,
   todayISO,
+  meal,
   children,
 }: {
-  toDate: string;
+  date: string;
   todayISO: string;
+  meal: MealType | null;
   children: React.ReactNode;
 }) {
-  const t = useT();
-  const [open, setOpen] = useState(false);
-  const [from, setFrom] = useState(
-    DateTime.fromISO(toDate, { zone: 'utc' }).minus({ days: 1 }).toISODate()!,
-  );
-  const [pending, start] = useTransition();
-
-  function submit() {
-    start(async () => {
-      const res = await copyDay({ fromDate: from, toDate });
-      if (res.ok) {
-        toast.success(interpolate(t.nutrition.copyDone, { n: res.data?.count ?? 0 }));
-        setOpen(false);
-      } else toast.error(t.nutrition.toast.genericError);
-    });
-  }
-
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t.nutrition.copyTitle}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-1.5">
-          <Label>{t.nutrition.copyFromLabel}</Label>
-          <Input
-            type="date"
-            value={from}
-            max={todayISO}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-        </div>
-        <Button onClick={submit} disabled={pending || from === toDate}>
-          {pending ? t.common.loading : t.common.confirm}
-        </Button>
-      </DialogContent>
-    </Dialog>
+    <CopyMealsDialog date={date} todayISO={todayISO} meal={meal} onCopy={(request) => copyOnServer(request)}>
+      {children}
+    </CopyMealsDialog>
   );
 }

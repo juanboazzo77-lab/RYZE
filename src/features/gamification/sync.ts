@@ -61,6 +61,8 @@ export async function syncAchievements(db: UserDb, userId: string, timezone: str
     const todayISO = localTodayISO(timezone);
     const since120 = addDaysISO(todayISO, -120);
     const sinceDate = new Date(`${since120}T00:00:00Z`);
+    // Lo anotado para mañana todavía no desbloquea nada.
+    const todayDate = new Date(`${todayISO}T00:00:00Z`);
 
     const [
       workoutsCompleted,
@@ -79,7 +81,7 @@ export async function syncAchievements(db: UserDb, userId: string, timezone: str
       db.workout.count({ where: { status: 'COMPLETED' } }),
       db.personalRecord.count(),
       db.weightEntry.count(),
-      db.foodEntry.count(),
+      db.foodEntry.count({ where: { date: { lte: todayDate } } }),
       db.workout.findMany({
         where: { status: 'COMPLETED', finishedAt: { not: null } },
         orderBy: { finishedAt: 'desc' },
@@ -89,7 +91,7 @@ export async function syncAchievements(db: UserDb, userId: string, timezone: str
       db.nutritionTarget.findFirst({ where: { active: true }, select: { proteinG: true } }),
       db.foodEntry.groupBy({
         by: ['date'],
-        where: { date: { gte: sinceDate } },
+        where: { date: { gte: sinceDate, lte: todayDate } },
         _sum: { proteinG: true },
       }),
       db.workoutSet.count({

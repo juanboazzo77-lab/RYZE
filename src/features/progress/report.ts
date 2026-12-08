@@ -55,7 +55,8 @@ export async function getMonthlyReport(profile: Profile, month: string): Promise
     }),
     db.foodEntry.groupBy({
       by: ['date'],
-      where: { date: { gte: startDate, lte: endDate } },
+      // Lo anotado para mañana todavía no es parte del mes.
+      where: { date: { gte: startDate, lte: new Date(Math.min(endDate.getTime(), Date.parse(DateTime.now().setZone(profile.timezone).toISODate()!))) } },
       _sum: { kcal: true, proteinG: true },
       orderBy: { date: 'asc' },
     }),

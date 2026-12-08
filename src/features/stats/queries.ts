@@ -45,7 +45,7 @@ export async function getStatsPage(profile: Profile, weeksCount = STATS_WEEKS): 
     }),
     db.foodEntry.groupBy({
       by: ['date'],
-      where: { date: { gte: last30 } },
+      where: { date: { gte: last30, lte: isoToUtcDate(todayISO) } },
       _sum: { kcal: true, proteinG: true },
     }),
     db.nutritionTarget.findFirst({ where: { active: true }, select: { kcal: true, proteinG: true } }),

@@ -35,7 +35,7 @@ function foodByDay(data: AppData, todayISO: string) {
   const from = addDaysISO(todayISO, -30);
   const days = new Map<string, { kcal: number; proteinG: number }>();
   for (const e of data.nutrition?.entries ?? []) {
-    if (e.date < from) continue;
+    if (e.date < from || e.date > todayISO) continue;
     const d = days.get(e.date) ?? { kcal: 0, proteinG: 0 };
     days.set(e.date, { kcal: d.kcal + e.kcal, proteinG: d.proteinG + e.proteinG });
   }

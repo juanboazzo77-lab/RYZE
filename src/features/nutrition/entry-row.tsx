@@ -8,8 +8,19 @@ import type { MacroTotals } from '@/lib/nutrition/food-math';
 import type { DayEntry } from './queries';
 import { deleteFoodEntry, duplicateFoodEntry, updateFoodEntry } from './actions';
 import { EntryItem } from './entry-item';
+import { copyOnServer } from './frequent-and-copy';
 
-export function EntryRow({ entry, target }: { entry: DayEntry; target: MacroTotals | null }) {
+export function EntryRow({
+  entry,
+  target,
+  date,
+  todayISO,
+}: {
+  entry: DayEntry;
+  target: MacroTotals | null;
+  date: string;
+  todayISO: string;
+}) {
   const t = useT();
   const [removed, setRemoved] = useState(false);
   const [pending, start] = useTransition();
@@ -67,6 +78,7 @@ export function EntryRow({ entry, target }: { entry: DayEntry; target: MacroTota
       onMove={move}
       onDuplicate={duplicate}
       onDelete={remove}
+      copy={{ date, todayISO, onCopy: (request) => copyOnServer(request, entry.id) }}
     />
   );
 }

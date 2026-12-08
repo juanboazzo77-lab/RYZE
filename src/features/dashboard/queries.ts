@@ -131,7 +131,7 @@ export async function getDashboardData(profile: Profile): Promise<DashboardData>
       db.workout.count({ where: { status: 'COMPLETED', finishedAt: { gte: weekStartDate } } }),
       db.foodEntry.groupBy({
         by: ['date'],
-        where: { date: { gte: weekStartDate } },
+        where: { date: { gte: weekStartDate, lte: todayDate } },
         _sum: { kcal: true, proteinG: true },
         orderBy: { date: 'asc' },
       }),

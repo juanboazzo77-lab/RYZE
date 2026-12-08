@@ -5,7 +5,8 @@ import type { MealType } from '@prisma/client';
 import { requireUser } from '@/server/context';
 import { forUser } from '@/server/user-db';
 import { prisma } from '@/server/db';
-import { isoToUtcDate } from '@/lib/date';
+import { isoToUtcDate, localTodayISO } from '@/lib/date';
+import { lastFoodDay } from '@/lib/nutrition/copy-meals';
 import { normalizeLocale } from '@/i18n/config';
 import { storedNamesMatching } from '@/lib/content-i18n';
 import { AiRateLimitedError } from '@/server/ai/errors';
@@ -324,8 +325,10 @@ export async function copyDay(raw: CopyDayInput): Promise<Result<{ count: number
   const parsed = copyDaySchema.safeParse(raw);
   if (!parsed.success) return { error: 'INVALID' };
   const c = parsed.data;
-  if (c.fromDate === c.toDate) return { error: 'SAME_DAY' };
-  const { userId } = await requireUser();
+  const sameMeal = !c.toMealType || (c.mealTypes?.length === 1 && c.mealTypes[0] === c.toMealType);
+  if (c.fromDate === c.toDate && sameMeal) return { error: 'SAME_DAY' };
+  const { userId, profile } = await requireUser();
+  if (c.toDate > lastFoodDay(localTodayISO(profile.timezone))) return { error: 'INVALID' };
   const db = forUser(userId);
   const toDate = isoToUtcDate(c.toDate);
 
@@ -333,6 +336,7 @@ export async function copyDay(raw: CopyDayInput): Promise<Result<{ count: number
     where: {
       date: isoToUtcDate(c.fromDate),
       ...(c.mealTypes ? { mealType: { in: c.mealTypes } } : {}),
+      ...(c.entryId ? { id: c.entryId } : {}),
     },
     orderBy: [{ mealType: 'asc' }, { position: 'asc' }],
   });
@@ -340,19 +344,21 @@ export async function copyDay(raw: CopyDayInput): Promise<Result<{ count: number
 
   // posición base por meal en el día destino
   const bases = new Map<MealType, number>();
-  for (const m of new Set(src.map((e) => e.mealType))) {
+  const into = (e: { mealType: MealType }) => c.toMealType ?? e.mealType;
+  for (const m of new Set(src.map(into))) {
     bases.set(m, await nextPosition(db, toDate, m));
   }
   const counters = new Map<MealType, number>();
 
   await db.foodEntry.createMany({
     data: src.map((e) => {
-      const n = counters.get(e.mealType) ?? 0;
-      counters.set(e.mealType, n + 1);
+      const meal = into(e);
+      const n = counters.get(meal) ?? 0;
+      counters.set(meal, n + 1);
       return {
         userId,
         date: toDate,
-        mealType: e.mealType,
+        mealType: meal,
         foodId: e.foodId,
         customName: e.customName,
         quantity: e.quantity,
@@ -363,7 +369,7 @@ export async function copyDay(raw: CopyDayInput): Promise<Result<{ count: number
         fatG: e.fatG,
         isEstimated: e.isEstimated,
         source: 'COPIED' as const,
-        position: (bases.get(e.mealType) ?? 0) + n,
+        position: (bases.get(meal) ?? 0) + n,
       };
     }),
   });
