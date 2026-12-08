@@ -77,7 +77,7 @@ workflows:
         # App Store Connect cuando esté todo listo.
         submit_to_app_store: false
 
-  # La app independiente (funciona sin internet). Va sólo a TestFlight, como versión 2.0; la que está en el App Store
+  # La app independiente (funciona sin internet). Va sólo a TestFlight, como versión 2.1 (la 2.0 ya fue aprobada); la del App Store
   # no cambia hasta que se decida publicar la nueva. Se arranca a mano desde Codemagic.
   ios-app-nueva:
     name: App nueva (sin internet) — TestFlight
@@ -157,7 +157,7 @@ workflows:
           xcode-project build-ipa \
             --project "$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME" \
-            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER MARKETING_VERSION=2.0"
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER MARKETING_VERSION=2.1"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
