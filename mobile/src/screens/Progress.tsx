@@ -35,6 +35,7 @@ export function Progress({
   onChange,
   launch = null,
   onLaunched,
+  initialSection = null,
 }: {
   t: Dictionary;
   locale: string;
@@ -44,6 +45,8 @@ export function Progress({
   launch?: 'weight' | null;
   /** Avisa que ya se usó el pedido (para que no se repita). */
   onLaunched?: () => void;
+  /** La parte que se pidió abrir desde otra pantalla. */
+  initialSection?: ProgressSection | null;
   /** Guarda un cambio en el teléfono y trata de subirlo. */
   onChange: (type: string, payload: unknown) => Promise<void>;
 }) {
@@ -56,7 +59,7 @@ export function Progress({
   const [range, setRange] = useState<WeightRange>('30');
   /** null = esta semana, así cambia sola. */
   const [chosenWeek, setChosenWeek] = useState<string | null>(null);
-  const [section, setSection] = useState<ProgressSection | null>(null);
+  const [section, setSection] = useState<ProgressSection | null>(initialSection);
   const [openWeight] = useState(launch === 'weight');
   useEffect(() => {
     if (launch) onLaunched?.();

@@ -4,6 +4,7 @@ import { CheckinReminder } from '@/features/dashboard/checkin-reminder';
 import { ProgressCard, WeightCard } from '@/features/dashboard/cards';
 import { FirstPlanCard } from '@/features/dashboard/first-plan-card';
 import { TodayHero } from '@/features/dashboard/today-hero';
+import { LevelCard } from '@/features/gamification/level-card';
 import { CoachProfileNudgeView } from '@/features/coach-profile/nudge-view';
 import { brandTheme } from '@/features/gym/brand';
 import { ChallengeBanner } from '@/features/gym/challenge-banner';
@@ -17,6 +18,7 @@ import type { Locale } from '@/i18n/config';
 import { dayPart } from '@/lib/date';
 import type { AppData } from '@/lib/sync/data';
 import { dashboardFromLocal } from '@/lib/sync/dashboard';
+import { levelFromLocal } from '@/lib/sync/level';
 import type { Draft } from '@/lib/sync/workout';
 import { useHomeExtras } from '../use-home-extras';
 import { useNow } from '../use-now';
@@ -47,6 +49,7 @@ export function Home({
   const greeting =
     part === 'morning' ? t.dashboard.greetingMorning : part === 'afternoon' ? t.dashboard.greetingAfternoon : t.dashboard.greetingEvening;
   const gym = extras?.gym ?? null;
+  const level = levelFromLocal(data, summary.todayISO);
 
   // Si es socio de un gimnasio con su marca cargada, la app toma sus colores (como la web).
   const color = gym?.brandColor ?? null;
@@ -72,6 +75,8 @@ export function Home({
           {name ? `, ${name}` : ''}
         </h1>
       </div>
+
+      {level ? <LevelCard userId={userId} state={level} /> : null}
 
       {gym ? <GymBrandCard gym={gym} routineCount={gym.routineCount} /> : null}
       {gym?.trial ? <GymTrialCard gymName={gym.name} gymCode={null} state={gym.trial.state} daysLeft={gym.trial.daysLeft} storeApp /> : null}

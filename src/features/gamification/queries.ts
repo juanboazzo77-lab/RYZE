@@ -1,6 +1,10 @@
 import 'server-only';
 import type { Profile } from '@prisma/client';
-import { forUser } from '@/server/user-db';
+import { DateTime } from 'luxon';
+import { localTodayISO } from '@/lib/date';
+import { forUser, type UserDb } from '@/server/user-db';
+import { loggedDays } from './days';
+import { levelFromDays, type LevelState } from './levels';
 
 export interface AchievementView {
   key: string;
@@ -34,4 +38,20 @@ export async function getAchievements(profile: Profile): Promise<AchievementView
       unlockedAt: m?.unlockedAt ?? null,
     };
   });
+}
+
+export async function getLevel(profile: Profile): Promise<LevelState> {
+  const db: UserDb = forUser(profile.id);
+  const workouts = await db.workout.findMany({ where: { status: 'COMPLETED', finishedAt: { not: null } }, select: { finishedAt: true } });
+  const logged = await loggedDays(db as unknown as Parameters<typeof loggedDays>[0]);
+  const achievements = await db.userAchievement.count({ where: { unlockedAt: { not: null } } });
+  return levelFromDays(
+    {
+      trained: workouts.map((w) => DateTime.fromJSDate(w.finishedAt!).setZone(profile.timezone).toISODate()!),
+      food: logged.food,
+      weigh: logged.weigh,
+      achievements,
+    },
+    localTodayISO(profile.timezone),
+  );
 }

@@ -103,6 +103,8 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   const [historyOpen, setHistoryOpen] = useState(false);
   /** Cambia al tocar la barra de abajo: Progreso vuelve a su pantalla principal. */
   const [progressVisit, setProgressVisit] = useState(0);
+  /** El nivel del inicio lleva directo a Logros. */
+  const [progressSection, setProgressSection] = useState<'achievements' | null>(null);
   const [settings, setSettings] = useState(false);
   /** Las pantallas internas abiertas encima de la sección; la última es la que se ve. */
   const [pages, setPages] = useState<AppLink[]>([]);
@@ -137,6 +139,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
     if (next === 'settings') setLeaving(false);
     else {
       setProgressVisit((n) => n + 1);
+      setProgressSection(null);
       setTab(next);
     }
     window.scrollTo(0, 0);
@@ -156,6 +159,9 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
         goTo(section);
         const date = link!.query.date;
         if (section === 'nutrition' && date) setNutritionDay((d) => ({ date, visit: d.visit + 1 }));
+      } else if (link?.path === '/progress/achievements') {
+        goTo('progress');
+        setProgressSection('achievements');
       } else if (link?.path === '/training/history') {
         goTo('train');
         setHistoryOpen(true);
@@ -515,6 +521,7 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
           {activeCard}
           <Progress
             key={progressVisit}
+            initialSection={progressSection}
             launch={launch === 'weight' ? launch : null}
             onLaunched={clearLaunch}
             t={t}

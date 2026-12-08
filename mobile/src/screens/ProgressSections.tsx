@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { ChevronLeft } from 'lucide-react';
 import { UpsellCard } from '@/components/upsell-card';
 import { AchievementsGrid } from '@/features/gamification/achievements-grid';
+import { LevelOverview } from '@/features/gamification/level-overview';
 import { ConsistencyBody } from '@/features/consistency/screen-body';
 import { consistencyView } from '@/features/consistency/view';
 import { StatsBody } from '@/features/stats/stats-body';
@@ -10,6 +11,7 @@ import { addDaysISO, localTodayISO } from '@/lib/date';
 import { computeStats } from '@/lib/stats/compute';
 import type { AppData } from '@/lib/sync/data';
 import { hasStats } from '@/lib/sync/progress';
+import { levelFromLocal } from '@/lib/sync/level';
 import Link from '../online/next-link';
 import { useText } from '../strings';
 import { useNow } from '../use-now';
@@ -74,6 +76,7 @@ export function Section({
   }
 
   if (section === 'achievements') {
+    const level = levelFromLocal(data, todayISO);
     return (
       <div className="space-y-4">
         {back}
@@ -81,6 +84,7 @@ export function Section({
           <AchievementsGrid
             t={t}
             locale={locale}
+            level={level ? <LevelOverview t={t} state={level} /> : null}
             items={data.achievements.map((a) => ({ ...a, unlockedAt: a.unlockedAt ? new Date(a.unlockedAt) : null }))}
           />
         ) : (

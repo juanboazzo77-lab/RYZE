@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { DateTime } from 'luxon';
 import type { Dictionary } from '@/i18n';
 import { interpolate } from '@/i18n/interpolate';
@@ -16,13 +17,25 @@ export interface AchievementItem {
 }
 
 /** El título de la pantalla de logros y sus tarjetas por categoría. Lo usan la web y la app. */
-export function AchievementsGrid({ t, locale, items }: { t: Dictionary; locale: string; items: AchievementItem[] }) {
+export function AchievementsGrid({
+  t,
+  locale,
+  items,
+  level,
+}: {
+  t: Dictionary;
+  locale: string;
+  items: AchievementItem[];
+  /** El nivel, arriba de los logros. */
+  level?: ReactNode;
+}) {
   const unlockedCount = items.filter((a) => a.unlockedAt).length;
   const byCategory = new Map<string, AchievementItem[]>();
   for (const a of items) byCategory.set(a.category, [...(byCategory.get(a.category) ?? []), a]);
 
   return (
     <>
+      {level}
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t.gamification.title}</h1>
         <p className="text-sm text-muted-foreground">
