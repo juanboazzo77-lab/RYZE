@@ -1,4 +1,4 @@
-import { dayName } from '@/lib/content-i18n';
+import { dayNameVariants } from '@/lib/content-i18n';
 import { ContentName } from '@/lib/content-i18n/content-name';
 import type { ReactNode } from 'react';
 import { Check, Dumbbell } from 'lucide-react';
@@ -50,8 +50,8 @@ export function WeekLayout({
   // Si el nombre del día ya empieza con el día de la semana ("Lunes - Empuje"), no se repite en la etiqueta.
   const extraWeekday = (d: OverviewDay) => {
     const w = weekdayName(d.weekday);
-    // También en inglés: "Lunes - Empuje" se ve como "Monday - Push".
-    return w && ![d.name, dayName(d.name, 'en')].some((n) => n.toLowerCase().startsWith(w.toLowerCase())) ? w : null;
+    // En cualquier idioma: "Lunes - Empuje" se ve como "Monday - Push".
+    return w && !dayNameVariants(d.name).some((n) => n.toLowerCase().startsWith(w.toLowerCase())) ? w : null;
   };
   const totalExercises = plan.days.reduce((n, d) => n + d.exerciseCount, 0);
 

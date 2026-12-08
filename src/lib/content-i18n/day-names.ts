@@ -1,5 +1,5 @@
 /**
- * Nombres de días y rutinas ("Día 1 · Pecho y tríceps") al inglés. Son texto libre (los escribe la persona o la IA),
+ * Nombres de días y rutinas ("Día 1 · Pecho y tríceps") en los otros idiomas. Son texto libre (los escribe la persona o la IA),
  * así que sólo se traducen si se reconocen TODAS las palabras: ante la duda queda como está, nunca a medias.
  */
 
@@ -35,12 +35,51 @@ const PHRASES: Record<string, [string, Kind]> = {
   y: ['&', 'join'], e: ['&', 'join'], con: ['with', 'join'],
 };
 
+/** Cada palabra reconocida (nombrada en inglés) en los demás idiomas: [portugués, francés, italiano, alemán]. */
+const OTHERS: Record<string, [string, string, string, string]> = {
+  monday: ['segunda', 'lundi', 'lunedì', 'montag'], tuesday: ['terça', 'mardi', 'martedì', 'dienstag'],
+  wednesday: ['quarta', 'mercredi', 'mercoledì', 'mittwoch'], thursday: ['quinta', 'jeudi', 'giovedì', 'donnerstag'],
+  friday: ['sexta', 'vendredi', 'venerdì', 'freitag'], saturday: ['sábado', 'samedi', 'sabato', 'samstag'],
+  sunday: ['domingo', 'dimanche', 'domenica', 'sonntag'],
+  day: ['dia', 'jour', 'giorno', 'tag'], week: ['semana', 'semaine', 'settimana', 'woche'],
+  session: ['sessão', 'séance', 'sessione', 'einheit'], routine: ['rotina', 'routine', 'scheda', 'plan'],
+  'full body': ['corpo inteiro', 'corps entier', 'total body', 'ganzkörper'],
+  'upper body': ['parte superior', 'haut du corps', 'parte superiore', 'oberkörper'],
+  'lower body': ['parte inferior', 'bas du corps', 'parte inferiore', 'unterkörper'],
+  'posterior chain': ['cadeia posterior', 'chaîne postérieure', 'catena posteriore', 'hintere kette'],
+  'anterior chain': ['cadeia anterior', 'chaîne antérieure', 'catena anteriore', 'vordere kette'],
+  'active rest': ['descanso ativo', 'repos actif', 'riposo attivo', 'aktive pause'],
+  'active recovery': ['recuperação ativa', 'récupération active', 'recupero attivo', 'aktive erholung'],
+  chest: ['peito', 'pectoraux', 'petto', 'brust'], back: ['costas', 'dos', 'schiena', 'rücken'],
+  shoulders: ['ombros', 'épaules', 'spalle', 'schultern'], delts: ['deltoides', 'deltoïdes', 'deltoidi', 'deltamuskeln'],
+  biceps: ['bíceps', 'biceps', 'bicipiti', 'bizeps'], triceps: ['tríceps', 'triceps', 'tricipiti', 'trizeps'],
+  arms: ['braços', 'bras', 'braccia', 'arme'], forearms: ['antebraços', 'avant-bras', 'avambracci', 'unterarme'],
+  traps: ['trapézio', 'trapèzes', 'trapezio', 'nacken'], legs: ['pernas', 'jambes', 'gambe', 'beine'],
+  quads: ['quadríceps', 'quadriceps', 'quadricipiti', 'quadrizeps'],
+  hamstrings: ['posteriores de coxa', 'ischios', 'femorali', 'beinbeuger'],
+  glutes: ['glúteos', 'fessiers', 'glutei', 'gesäß'], calves: ['panturrilhas', 'mollets', 'polpacci', 'waden'],
+  adductors: ['adutores', 'adducteurs', 'adduttori', 'adduktoren'], abs: ['abdômen', 'abdos', 'addominali', 'bauch'],
+  core: ['core', 'gainage', 'core', 'core'], push: ['empurrar', 'poussée', 'spinta', 'drücken'],
+  pull: ['puxar', 'tirage', 'tirata', 'ziehen'], upper: ['superiores', 'haut', 'upper', 'oberkörper'],
+  lower: ['inferiores', 'bas', 'lower', 'unterkörper'], strength: ['força', 'force', 'forza', 'kraft'],
+  hypertrophy: ['hipertrofia', 'hypertrophie', 'ipertrofia', 'hypertrophie'], volume: ['volume', 'volume', 'volume', 'volumen'],
+  power: ['potência', 'puissance', 'potenza', 'schnellkraft'], endurance: ['resistência', 'endurance', 'resistenza', 'ausdauer'],
+  cardio: ['cardio', 'cardio', 'cardio', 'cardio'], HIIT: ['HIIT', 'HIIT', 'HIIT', 'HIIT'],
+  mobility: ['mobilidade', 'mobilité', 'mobilità', 'mobilität'], rest: ['descanso', 'repos', 'riposo', 'pause'],
+  recovery: ['recuperação', 'récupération', 'recupero', 'erholung'], technique: ['técnica', 'technique', 'tecnica', 'technik'],
+  heavy: ['pesadas', 'lourdes', 'pesanti', 'schwer'], light: ['leves', 'légères', 'leggere', 'leicht'],
+  '&': ['e', 'et', 'e', '&'], with: ['com', 'avec', 'con', 'mit'],
+};
+
+export type DayLanguage = 'en' | 'pt' | 'fr' | 'it' | 'de';
+const COLUMN = { pt: 0, fr: 1, it: 2, de: 3 } as const;
+
 const LONGEST = Math.max(...Object.keys(PHRASES).map((k) => k.split(' ').length));
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const WEEKDAYS = new Set(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']);
 
-/** Traduce un tramo sin signos ("Pecho y tríceps"). null = hay algo que no se reconoce. */
-function segment(text: string): string | null {
+/** Traduce un tramo sin signos ("Pecho y tríceps"). null = hay algo que no se sabe decir bien. */
+function segment(text: string, lang: DayLanguage): string | null {
   const words = text.trim().split(/\s+/);
   const out: { en: string; kind: Kind; upper: boolean }[] = [];
   for (let i = 0; i < words.length; ) {
@@ -60,18 +99,39 @@ function segment(text: string): string | null {
     }
     i += hit;
   }
-  // En inglés el adjetivo va antes: "pierna pesada" → "heavy legs".
-  for (let i = 1; i < out.length; i++) {
-    if (out[i]!.kind === 'adj' && out[i - 1]!.kind === 'noun') {
-      const [noun, adj] = [out[i - 1]!, out[i]!];
+  for (let i = 0; i < out.length; i++) {
+    if (out[i]!.kind !== 'adj') continue;
+    const noun = out[i - 1];
+    if (lang === 'en' && noun?.kind === 'noun') {
+      // En inglés el adjetivo va antes: "pierna pesada" → "heavy legs".
+      const adj = out[i]!;
       out[i - 1] = { ...adj, upper: noun.upper };
       out[i] = { ...noun, upper: false };
+    } else if (lang === 'pt' || lang === 'fr' || lang === 'it') {
+      // El adjetivo tiene que concordar: sólo se sabe para "piernas".
+      if (noun?.en !== 'legs') return null;
     }
   }
-  return out.map((w) => (w.upper || WEEKDAYS.has(w.en) ? cap(w.en) : w.en)).join(' ');
+  return out
+    .map((w) => {
+      const word = lang === 'en' ? w.en : (OTHERS[w.en]?.[COLUMN[lang]] ?? w.en);
+      // En alemán los sustantivos y los días van siempre con mayúscula.
+      const always = (lang === 'en' && WEEKDAYS.has(w.en)) || (lang === 'de' && (w.kind === 'noun' || w.kind === 'other'));
+      return w.upper || always ? cap(word) : word;
+    })
+    .join(' ');
 }
 
-export function dayNameToEnglish(name: string): string {
+/** "Día de pierna" en cada idioma. */
+const DAY_OF: Record<DayLanguage, (what: string) => string> = {
+  en: (w) => cap(`${w.toLowerCase().replace(/^legs$/, 'leg')} day`),
+  pt: (w) => `Dia de ${w.toLowerCase()}`,
+  fr: (w) => `Jour ${w.toLowerCase()}`,
+  it: (w) => `Giorno ${w.toLowerCase()}`,
+  de: (w) => `${cap(w).replace(/^Beine$/, 'Bein')}-Tag`,
+};
+
+export function translateDayName(name: string, lang: DayLanguage): string {
   // Los signos separan tramos y se conservan tal cual.
   const parts = name.split(/(\s*[·:|()/+,&]\s*|\s+[-–—]\s+)/);
   const out: string[] = [];
@@ -81,17 +141,10 @@ export function dayNameToEnglish(name: string): string {
       out.push(part);
       continue;
     }
-    // "Día de pierna" → "Leg day".
     const dayOf = /^(d[ií]a)\s+de\s+(.+)$/i.exec(part.trim());
-    if (dayOf) {
-      const what = segment(dayOf[2]!);
-      if (what === null) return name;
-      out.push(cap(`${what.toLowerCase().replace(/^legs$/, 'leg')} day`));
-      continue;
-    }
-    const done = segment(part);
+    const done = segment(dayOf ? dayOf[2]! : part, lang);
     if (done === null) return name;
-    out.push(done);
+    out.push(dayOf ? DAY_OF[lang](done) : done);
   }
   return out.join('');
 }
