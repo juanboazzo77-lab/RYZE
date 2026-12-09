@@ -6,7 +6,7 @@ import { ExerciseGuideView } from './exercise-guide-view';
 /** Async: puede disparar una generación con IA la 1ª vez. Envolver en <Suspense>. */
 export async function ExerciseGuideCard({ exerciseId }: { exerciseId: string }) {
   const [{ t }, ctx] = await Promise.all([getT(), requireUser()]);
-  const guide = await getExerciseGuide(ctx.profile, exerciseId);
+  const guide = await getExerciseGuide(ctx.profile, exerciseId, ctx.entitlement);
   if (!guide) return null;
   return <ExerciseGuideView t={t} guide={guide} />;
 }

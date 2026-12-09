@@ -48,7 +48,8 @@ export const updatePlanExerciseSchema = z.object({
   restSeconds: z.number().int().min(0).max(1200).nullable().optional(),
   targetDurationSec: z.number().int().min(0).max(36000).nullable().optional(),
   targetDistanceMeters: z.number().min(0).max(200000).nullable().optional(),
-  notes: z.string().trim().max(300).nullable().optional(),
+  // Hasta 600: sobre las notas de la persona se suma la corrección de técnica de ese ejercicio.
+  notes: z.string().trim().max(600).nullable().optional(),
 });
 
 export const exerciseType = z.enum(['STRENGTH', 'CARDIO']);

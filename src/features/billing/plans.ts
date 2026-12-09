@@ -34,5 +34,6 @@ export const FEATURE_ROWS = [
   'weekly_checkin',
   'advanced_stats',
   'progression_analysis',
+  'technique_analysis',
   'coach_profile',
 ] as const satisfies readonly Feature[];

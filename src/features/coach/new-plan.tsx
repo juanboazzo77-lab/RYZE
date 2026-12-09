@@ -1,7 +1,7 @@
 'use client';
 
 import { useContentNames } from '@/lib/content-i18n/use-content-names';
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import type { MuscleGroup } from '@prisma/client';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -61,11 +61,13 @@ export function NewPlanFlow({
   const [genDays, setGenDays] = useState<number | null>(null);
   const [genFailed, setGenFailed] = useState<string | null>(null);
   const atLimit = used >= usage.limit;
+  const chosen = useRef<{ brief?: string; days?: number; style?: PlanStyle; sportDays?: number }>({});
 
   function generate(opts?: { brief?: string; days?: number; style?: PlanStyle; sportDays?: number }) {
     if (pending || atLimit) return;
     setGenDays(opts?.days ?? null);
     setGenFailed(null);
+    chosen.current = opts ?? {};
     start(async () => {
       const res = await generatePlan({
         brief: (opts?.brief ?? brief).trim(),
@@ -96,7 +98,15 @@ export function NewPlanFlow({
     start(async () => {
       // Descartar el borrador anterior le devuelve el cupo; el nuevo lo vuelve a usar.
       await discardGeneratedPlan({ generationId: old });
-      const res = await generatePlan({ brief: '', excluded });
+      const last = chosen.current;
+      const res = await generatePlan({
+        brief: (last.brief ?? '').trim(),
+        // Sin elección en memoria (se volvió a abrir la pantalla): los mismos días que tiene el borrador.
+        days: last.days ?? draft.plan.days.length,
+        style: last.style,
+        sportDays: last.sportDays,
+        excluded,
+      });
       if (res.ok && res.data) {
         setDraft(res.data);
       } else {

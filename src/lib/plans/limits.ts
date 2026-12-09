@@ -13,7 +13,8 @@ export type Feature =
   | 'advanced_stats'
   | 'progression_analysis'
   | 'coach_profile'
-  | 'physique_analysis';
+  | 'physique_analysis'
+  | 'technique_analysis';
 
 export interface TierLimits {
   /** Mensajes/día con el AI Coach. `Infinity` = sin límite. */
@@ -22,6 +23,8 @@ export interface TierLimits {
   aiPlansPerMonth: number;
   /** Análisis de físico por foto por mes (cada uno cuesta ~4 centavos de IA). */
   physiquePerMonth: number;
+  /** Correcciones de técnica con video por mes (~0,5 centavos de IA cada una). Sólo hace falta como tope de seguridad: se corrige una vez por ejercicio. */
+  techniquePerMonth: number;
   /** Cada cuántas semanas puede hacer la revisión semanal con IA (0 = no incluida). */
   checkinEveryWeeks: number;
   /** Lecturas de comida por foto/texto con IA por día. */
@@ -45,6 +48,7 @@ export const GYM_LIMITS: TierLimits = {
   aiCoachMessagesPerDay: 5,
   aiPlansPerMonth: 1,
   physiquePerMonth: 0,
+  techniquePerMonth: 0,
   checkinEveryWeeks: 2,
   aiQuickPerDay: 5,
   mealPlansPerMonth: 1,
@@ -57,6 +61,7 @@ export const GYM_LIMITS: TierLimits = {
     progression_analysis: true,
     coach_profile: false,
     physique_analysis: false,
+    technique_analysis: false,
   },
 };
 
@@ -67,6 +72,7 @@ export const TIER_LIMITS: Record<EntitlementTier, TierLimits> = {
     aiCoachMessagesPerDay: 0,
     aiPlansPerMonth: 0,
     physiquePerMonth: 0,
+    techniquePerMonth: 0,
     checkinEveryWeeks: 0,
     aiQuickPerDay: 0,
     mealPlansPerMonth: 0,
@@ -79,12 +85,14 @@ export const TIER_LIMITS: Record<EntitlementTier, TierLimits> = {
       progression_analysis: false,
       coach_profile: false,
       physique_analysis: false,
+      technique_analysis: false,
     },
   },
   BASIC: {
     aiCoachMessagesPerDay: 10,
     aiPlansPerMonth: 1,
     physiquePerMonth: 0,
+    techniquePerMonth: 0,
     checkinEveryWeeks: 0,
     aiQuickPerDay: 5,
     mealPlansPerMonth: 0,
@@ -97,6 +105,7 @@ export const TIER_LIMITS: Record<EntitlementTier, TierLimits> = {
       progression_analysis: false,
       coach_profile: false,
       physique_analysis: false,
+      technique_analysis: false,
     },
   },
   // Plan GYM de las tiendas: lo mismo que recibe un socio de gimnasio.
@@ -105,6 +114,7 @@ export const TIER_LIMITS: Record<EntitlementTier, TierLimits> = {
     aiCoachMessagesPerDay: 30,
     aiPlansPerMonth: 4,
     physiquePerMonth: 0,
+    techniquePerMonth: 0,
     checkinEveryWeeks: 2,
     aiQuickPerDay: 12,
     mealPlansPerMonth: 4,
@@ -117,12 +127,14 @@ export const TIER_LIMITS: Record<EntitlementTier, TierLimits> = {
       progression_analysis: true,
       coach_profile: false,
       physique_analysis: false,
+      technique_analysis: false,
     },
   },
   COACH: {
     aiCoachMessagesPerDay: 60,
     aiPlansPerMonth: 8,
     physiquePerMonth: 2,
+    techniquePerMonth: 60,
     checkinEveryWeeks: 1,
     aiQuickPerDay: 20,
     mealPlansPerMonth: 10,
@@ -135,6 +147,7 @@ export const TIER_LIMITS: Record<EntitlementTier, TierLimits> = {
       progression_analysis: true,
       coach_profile: true,
       physique_analysis: false,
+      technique_analysis: true,
     },
   },
 };
@@ -160,6 +173,7 @@ export const TRIAL_LIMITS: TierLimits = {
   aiCoachMessagesPerDay: 5,
   aiPlansPerMonth: 1,
   physiquePerMonth: 1,
+  techniquePerMonth: 3,
   checkinEveryWeeks: 1,
   aiQuickPerDay: 8,
   mealPlansPerMonth: 1,

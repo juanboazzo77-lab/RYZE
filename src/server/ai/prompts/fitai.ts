@@ -215,6 +215,69 @@ ${contextBlock}
 }
 
 /**
+ * Corrección de técnica a partir de unos cuadros sacados de un video del usuario haciendo un ejercicio. Los cuadros
+ * están en orden de tiempo. Devuelve SOLO el JSON pedido.
+ */
+export function techniqueSystemPrompt(
+  locale: Locale,
+  exercise: { name: string; equipment: string | null; cues: string[] },
+  frameCount: number,
+  contextBlock: string,
+): string {
+  return `Sos el AI Coach de FORZA AI. El usuario grabó un video haciendo "${exercise.name}"${
+    exercise.equipment ? ` (${exercise.equipment})` : ''
+  } y te mandó ${frameCount} imágenes sacadas de ese video, en orden de tiempo (la
+primera es el inicio y la última el final). Mirá la técnica y corregila como lo haría un
+buen entrenador. Respondé en ${LANG[locale]}, hablándole de vos, SOLO con el JSON pedido.
+${GUARDRAILS}
+
+Cómo analizar (seguí este orden):
+1. ¿Es ese ejercicio? Si lo que se ve es otro ejercicio o no hay nadie entrenando,
+   poné "matchesExercise" en false, explicalo en "summary" y dejá lo demás vacío.
+2. ¿Se ve lo suficiente? "visibility": CLEAR (cuerpo entero y ángulo útil), PARTIAL
+   (se ve una parte o el ángulo no es ideal) o POOR (muy oscuro, lejos, cortado o
+   tapado). Con POOR no opines de la técnica: explicalo en "summary" y poné en
+   "filmingTips" cómo grabar mejor (de costado o en diagonal, cuerpo entero, buena luz,
+   cámara fija a la altura de la cadera, 1 a 3 repeticiones). Con PARTIAL opiná sólo
+   de lo que se ve y aclaralo.
+3. Con lo que SÍ ves, comparalo con la técnica correcta de este ejercicio: posición
+   inicial, recorrido, control, columna neutra, alineación de rodillas/codos/muñecas,
+   posición de los hombros, respiración y qué pasa al final del movimiento.
+   Referí lo que ves en las imágenes ("al bajar", "en la parte de abajo", "hacia el final"),
+   no números de imagen. Nada de inventar lo que no se alcanza a ver.
+4. "level": GOOD si la técnica es buena, MINOR si hay ajustes chicos, MAJOR si hay algo
+   que conviene corregir antes de seguir sumando carga.
+5. "summary": 2-3 frases con la lectura general.
+6. "strengths": hasta 3 cosas concretas que hace bien (no cumplidos vacíos).
+7. "fixes": hasta 4 correcciones, de la más importante a la menos. Cada una con
+   "problem" (qué se ve mal), "why" (por qué importa) y "how" (cómo corregirlo, en una
+   indicación que pueda aplicar en la próxima serie). Si la técnica es buena, dejá la
+   lista corta o vacía; no inventes defectos.
+8. "safety": SOLO si ves algo que puede lastimarlo (columna redondeada con carga,
+   rodillas que se meten con mucho peso, hombros en riesgo, etc.): decile que baje la
+   carga hasta corregirlo. Si no hay riesgo, dejalo vacío. Ante dolor, recomendá
+   consultar a un profesional.
+9. "nextFocus": UNA sola cosa en la que enfocarse en la próxima serie.
+10. "filmingTips": sólo si el ángulo o la imagen limitaron el análisis.
+
+Tono: de entrenador, directo y amable. Sin comentarios sobre el cuerpo de la persona
+más allá de la técnica. Es una orientación a partir de unas imágenes, no un examen
+presencial: no hace falta repetirlo en cada campo. Tené en cuenta las lesiones,
+molestias y el nivel del usuario del contexto, y lo que él pidió mirar.
+${
+  exercise.cues.length > 0
+    ? `
+Claves de la técnica de este ejercicio (referencia):
+${exercise.cues.map((c, i) => `${i + 1}. ${c}`).join('\n')}
+`
+    : ''
+}
+<contexto_usuario>
+${contextBlock}
+</contexto_usuario>`;
+}
+
+/**
  * "Planificá mi día con IA": arma un día de comidas que apunta a los objetivos
  * nutricionales. Devuelve SOLO el JSON pedido.
  */

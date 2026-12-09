@@ -2,6 +2,9 @@ import 'server-only';
 import type { MuscleGroup, Profile } from '@prisma/client';
 import { prisma } from '@/server/db';
 import { aiConfigured } from '@/server/ai/config';
+import { can, type TrialInfo } from '@/server/entitlements';
+import type { TechniqueStatus } from '@/features/technique/schema';
+import { getSavedTechnique } from '@/features/technique/store';
 
 export interface ExerciseGuide {
   id: string;
@@ -11,6 +14,8 @@ export interface ExerciseGuide {
   equipment: string | null;
   cues: string[];
   alternatives: Array<{ id: string; name: string; equipment: string | null }>;
+  /** Corrección de técnica con video: si el plan la incluye y la corrección ya guardada de este ejercicio. */
+  technique: TechniqueStatus;
 }
 
 function asMuscleArray(v: unknown): MuscleGroup[] {
@@ -27,6 +32,7 @@ function asStringArray(v: unknown): string[] {
 export async function getExerciseGuide(
   profile: Profile,
   exerciseId: string,
+  entitlement?: TrialInfo,
 ): Promise<ExerciseGuide | null> {
   const ex = await prisma.exercise.findUnique({
     where: { id: exerciseId },
@@ -86,6 +92,9 @@ export async function getExerciseGuide(
     select: { id: true, name: true, equipment: true },
   });
 
+  const allowed = entitlement ? can(entitlement, 'technique_analysis') : false;
+  const saved = allowed ? await getSavedTechnique(profile.id, exerciseId) : null;
+
   return {
     id: ex.id,
     name: ex.name,
@@ -94,5 +103,6 @@ export async function getExerciseGuide(
     equipment: ex.equipment,
     cues,
     alternatives,
+    technique: { allowed, saved },
   };
 }

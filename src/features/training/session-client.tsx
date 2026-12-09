@@ -26,6 +26,7 @@ import { Countdown, SET_GRID, SetRow, elapsedStr } from './session-parts';
 import { ExercisePicker } from './exercise-picker';
 import { RestTimer, primeRestAudio } from './rest-timer';
 import { endRestActivity } from '@/features/widgets/native';
+import { TechniqueDialogButton } from '@/features/technique/technique-check';
 import { ExerciseThumb } from './exercise-demo';
 import { exerciseMedia } from './exercise-media';
 import { fireConfetti } from '@/lib/confetti';
@@ -597,6 +598,7 @@ function ExerciseBlock({
       {tools ? (
         <div className="flex flex-wrap items-center gap-1 border-t bg-secondary/40 px-2 py-1.5">
           {cardio ? null : <VariantPicker t={t} ex={ex} excludeIds={excludeIds} onSwap={onSwap} />}
+          {cardio ? null : <TechniqueDialogButton exerciseId={ex.exerciseId} exerciseName={names.exercise(ex.name)} />}
           <Button
             variant="ghost"
             size="sm"

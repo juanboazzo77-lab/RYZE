@@ -53,10 +53,10 @@ export async function exerciseScreen(raw: unknown) {
 
 /** Aparte del progreso: la primera vez puede tardar porque se arma con IA. */
 export async function exerciseGuideScreen(raw: unknown) {
-  const { userId, profile } = await requireUser();
+  const { userId, profile, entitlement } = await requireUser();
   const id = askedId(raw);
   if (!id || !(await visibleExercise(userId, id))) return null;
-  return getExerciseGuide(profile, id);
+  return getExerciseGuide(profile, id, entitlement);
 }
 
 export async function createMyPlan(raw: unknown): Promise<{ ok?: boolean; error?: string; data?: { id: string } }> {

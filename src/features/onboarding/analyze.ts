@@ -16,7 +16,7 @@ const inputSchema = z.object({
   birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   heightCm: z.number().min(120).max(230),
   currentWeightKg: z.number().min(30).max(400),
-  locale: z.enum(['ES', 'EN']),
+  locale: z.enum(['ES', 'EN', 'PT', 'FR', 'DE', 'IT']),
   photos: photoPayloadSchema,
 });
 export type AnalyzePhotosInput = z.infer<typeof inputSchema>;

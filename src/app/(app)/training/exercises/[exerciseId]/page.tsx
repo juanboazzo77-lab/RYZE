@@ -15,6 +15,9 @@ import {
   ExerciseGuideSkeleton,
 } from '@/features/training/exercise-guide-card';
 
+// La corrección de técnica con video espera a la IA: hace falta más tiempo que el normal.
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: 'Progreso del ejercicio' };
 
 const RANGE_DAYS: Record<string, number> = { '30': 30, '90': 90, '180': 180, '365': 365, all: 3650 };

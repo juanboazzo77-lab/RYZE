@@ -7,7 +7,8 @@ import { addDaysISO, isoToUtcDate, localTodayISO } from '@/lib/date';
 import { weeklyWeightChangeKg, type DatedWeight } from '@/features/dashboard/compute';
 import { buildSportContextLines, getSports } from '@/features/sports/queries';
 import { nutritionPhase, phaseContextLines, weekLoadContextLines } from './phase';
-import { buildCoachProfileLines } from '@/features/coach-profile/queries';
+import { buildCoachProfileLines, buildChoiceLines } from '@/features/coach-profile/queries';
+import { recommendedSteps } from '@/lib/nutrition/targets';
 import { MAX_MEMORIES } from '@/features/coach-memory/schema';
 import { getMemberGymContext } from '@/server/gyms';
 
@@ -213,6 +214,13 @@ export async function buildUserContextBlock(
   const phase = nutritionPhase({ goalType: goal?.type ?? null, primaryGoal: profile.primaryGoal ?? null, weeklyRateKg: goal?.weeklyRateKg ?? null });
   lines.push(...phaseContextLines(phase));
   const sportList = await getSports(profile);
+  lines.push(...(await buildChoiceLines(profile, sportList.length > 0)));
+  if (profile.primaryGoal) {
+    const sportSessions = sportList.reduce((a, s) => a + (s.sessionsPerWeek || 0), 0);
+    lines.push(
+      `Caminata recomendada: ${recommendedSteps(profile.primaryGoal, sportSessions)} pasos por día (sus calorías ya la cuentan).`,
+    );
+  }
   lines.push(
     ...weekLoadContextLines({
       gymDaysPerWeek: profile.daysAvailable ?? null,

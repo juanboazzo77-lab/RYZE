@@ -4,6 +4,9 @@ import { requireUser } from '@/server/context';
 import { getWorkoutSession } from '@/features/training/queries';
 import { SessionClient } from '@/features/training/session-client';
 
+// La corrección de técnica con video espera a la IA: hace falta más tiempo que el normal.
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: 'Entrenamiento activo' };
 
 export default async function SessionPage({

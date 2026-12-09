@@ -36,7 +36,7 @@ export function PhysiqueAdvice({
         birthdate: data.birthdate,
         heightCm: data.heightCm,
         currentWeightKg: data.currentWeightKg,
-        locale: data.locale === 'EN' ? 'EN' : 'ES',
+        locale: data.locale,
         photos: packPhotos(data.photos),
       }).catch(() => ({ error: 'FAILED' as const, advice: undefined }));
       if (res.advice) patch({ advice: res.advice });

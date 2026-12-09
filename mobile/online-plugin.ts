@@ -24,6 +24,7 @@ const REMOTE: Record<string, string> = {
   'src/features/widgets/actions.ts': here('./src/online/widget-actions.ts'),
   'src/features/progress/actions.ts': here('./src/online/weigh-in-actions.ts'),
   'src/features/account/actions.ts': here('./src/online/account-actions.ts'),
+  'src/features/technique/actions.ts': here('./src/online/technique-actions.ts'),
   'src/features/notifications/actions.ts': here('./src/online/notification-actions.ts'),
   'src/features/notifications/reminder-actions.ts': here('./src/online/notification-actions.ts'),
   'src/features/notifications/device-token-actions.ts': here('./src/online/notification-actions.ts'),

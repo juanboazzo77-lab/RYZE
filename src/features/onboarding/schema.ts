@@ -41,7 +41,8 @@ export const onboardingSchema = z.object({
   unitSystem: z.enum(['METRIC', 'IMPERIAL']),
   /** Código de un amigo (opcional): quedan como amigos y los dos ganan días de acceso completo. */
   referralCode: z.string().trim().max(16).optional(),
-  locale: z.enum(['ES', 'EN']),
+  // Los seis idiomas: la app manda el del teléfono.
+  locale: z.enum(['ES', 'EN', 'PT', 'FR', 'DE', 'IT']),
   /**
    * Fotos para la recomendación de objetivo (sólo si `primaryGoal` es
    * UNDECIDED). Data URLs ya reducidas en el cliente. NO se guardan: se mandan

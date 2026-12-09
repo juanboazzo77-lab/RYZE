@@ -106,6 +106,23 @@ describe('entitlements', () => {
     expect(limitsFor(coach).aiCoachMessagesPerDay).toBeGreaterThan(limitsFor(pro).aiCoachMessagesPerDay);
   });
 
+  it('la corrección de técnica con video es sólo del plan COACH (y de la prueba gratis)', () => {
+    const at = (tier: 'BASIC' | 'PRO' | 'COACH' | 'GYM') => ({ tier, createdAt: daysAgo(30) });
+    expect(can(at('BASIC'), 'technique_analysis')).toBe(false);
+    expect(can(at('GYM'), 'technique_analysis')).toBe(false);
+    expect(can(at('PRO'), 'technique_analysis')).toBe(false);
+    expect(can(withGymAccess({ tier: 'FREE' as const, createdAt: daysAgo(30) }), 'technique_analysis')).toBe(false);
+    expect(can(at('COACH'), 'technique_analysis')).toBe(true);
+    expect(can({ tier: 'FREE' as const, createdAt: daysAgo(1) }, 'technique_analysis')).toBe(true);
+    expect(can({ tier: 'FREE' as const, createdAt: daysAgo(30) }, 'technique_analysis')).toBe(false);
+  });
+
+  it('tiene un tope mensual de seguridad: 60 en COACH y 3 en la prueba gratis', () => {
+    expect(limitsFor({ tier: 'COACH' as const, createdAt: daysAgo(30) }).techniquePerMonth).toBe(60);
+    expect(limitsFor({ tier: 'FREE' as const, createdAt: daysAgo(1) }).techniquePerMonth).toBe(3);
+    expect(limitsFor({ tier: 'PRO' as const, createdAt: daysAgo(30) }).techniquePerMonth).toBe(0);
+  });
+
   it('sólo FREE ve publicidad', () => {
     expect(showAds({ tier: 'FREE' })).toBe(true);
     expect(showAds({ tier: 'BASIC' })).toBe(false);

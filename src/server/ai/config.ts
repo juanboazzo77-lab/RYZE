@@ -7,7 +7,7 @@ import { withProviderFallback } from './providers/fallback';
  * Todo se lee de env con defaults sensatos para Gemini.
  */
 
-export type AiTask = 'coach_chat' | 'generate_plan' | 'meal_plan' | 'weekly_checkin' | 'parse';
+export type AiTask = 'coach_chat' | 'generate_plan' | 'meal_plan' | 'weekly_checkin' | 'parse' | 'technique';
 
 const DEFAULT_PROVIDER = 'gemini';
 // `flash-lite` es rápido, barato y suficiente para coach y planes. Pinneado a
@@ -90,5 +90,7 @@ export function maxOutputTokensFor(task: AiTask): number {
       return 3000;
     case 'parse':
       return 700;
+    case 'technique':
+      return 2000;
   }
 }

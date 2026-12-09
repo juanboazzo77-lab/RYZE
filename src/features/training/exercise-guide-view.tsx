@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { Dictionary } from '@/i18n';
+import { TechniqueCheck } from '@/features/technique/technique-check';
 import type { ExerciseGuide } from './exercise-guide';
 
 /** Músculos, técnica y alternativas de un ejercicio. La usan la web y la app. */
@@ -39,6 +40,8 @@ export function ExerciseGuideView({ t, guide }: { t: Dictionary; guide: Exercise
           </CardContent>
         </Card>
       ) : null}
+
+      <TechniqueCheck exerciseId={guide.id} status={guide.technique} />
 
       {guide.alternatives.length > 0 ? (
         <Card>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ArrowRightLeft, PlayCircle, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { TechniqueDialogButton } from '@/features/technique/technique-check';
 import { ExerciseDemo } from '@/features/training/exercise-demo';
 import { exerciseMedia } from '@/features/training/exercise-media';
 import type { Dictionary } from '@/i18n';
@@ -56,6 +57,8 @@ export function ExerciseTools({
           </DialogContent>
         </Dialog>
       ) : null}
+
+      {ex.type === 'CARDIO' ? null : <TechniqueDialogButton exerciseId={ex.exerciseId} exerciseName={names.exercise(ex.name)} />}
 
       <Dialog open={swapping} onOpenChange={setSwapping}>
         <DialogTrigger asChild>

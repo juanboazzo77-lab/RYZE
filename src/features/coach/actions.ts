@@ -1214,6 +1214,8 @@ export async function acceptGeneratedPlan(raw: AcceptPlanInput): Promise<Result<
     where: { id: gen.id },
     data: { status: 'ACCEPTED', acceptedAt: new Date() },
   });
+  // Los días de la rutina son ahora los que entrena: de ahí salen la meta semanal y lo que ve el coach.
+  await prisma.profile.update({ where: { id: userId }, data: { daysAvailable: dayResolved.length } });
 
   // Objetivos nutricionales (deterministas), sólo si el usuario lo pidió.
   if (parsed.data.overrides?.applyNutrition && payload.nutrition) {
