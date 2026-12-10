@@ -1518,6 +1518,14 @@ export const pt: Dictionary = {
       shortDue: 'Faça hoje',
     },
   },
+  rating: {
+    title: 'Está gostando do Forza AI?',
+    body: 'Se está sendo útil, deixe sua avaliação na App Store. Ajuda muito a continuarmos melhorando.',
+    cta: 'Avaliar o app',
+    later: 'Agora não',
+    rowTitle: 'Avalie o Forza AI',
+    rowDesc: 'Sua avaliação na App Store nos ajuda a melhorar.',
+  },
   levels: {
     level: 'Nível {n}',
     xp: '{xp} XP',
@@ -1693,6 +1701,7 @@ export const pt: Dictionary = {
       changeDays: 'Mudar os dias',
       extraLabel: 'Algo mais que o coach deva saber (opcional)',
       generatingPlan: 'Montando sua rotina de {n} dias…',
+      generatingStay: 'Pode levar até alguns minutos. Não saia do app nem bloqueie o celular até terminar.',
       recommended: 'Recomendado',
       styles: {
         coach: { name: 'Deixar o coach decidir', desc: 'A IA escolhe o tipo de rotina que melhor combina com você.' },

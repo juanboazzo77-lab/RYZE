@@ -1516,6 +1516,14 @@ export const es = {
       shortDue: 'Hacela hoy',
     },
   },
+  rating: {
+    title: '¿Te está gustando Forza AI?',
+    body: 'Si te sirve, dejanos tu valoración en el App Store. Nos ayuda un montón a seguir mejorando.',
+    cta: 'Valorar la app',
+    later: 'Ahora no',
+    rowTitle: 'Valorá Forza AI',
+    rowDesc: 'Tu opinión en el App Store nos ayuda a seguir mejorando.',
+  },
   levels: {
     level: 'Nivel {n}',
     xp: '{xp} XP',
@@ -1691,6 +1699,7 @@ export const es = {
       changeDays: 'Cambiar los días',
       extraLabel: 'Algo más que el coach deba saber (opcional)',
       generatingPlan: 'Armando tu rutina de {n} días…',
+      generatingStay: 'Puede tardar hasta un par de minutos. No salgas de la app ni bloquees el teléfono hasta que termine.',
       recommended: 'Recomendado',
       styles: {
         coach: { name: 'Que decida el coach', desc: 'La IA elige el tipo de rutina que mejor encaja con vos.' },

@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GYM, fill } from '@/features/gym/copy';
 import { AppearanceView } from '@/features/settings/appearance-view';
+import { RateAppCard } from '@/features/rating/rate-app';
 import { SettingsList } from '@/features/settings/settings-list';
 import type { Dictionary } from '@/i18n';
 import type { AppData } from '@/lib/sync/data';
@@ -47,6 +48,7 @@ export function Settings({
       <h1 className="text-2xl font-bold tracking-tight">{t.settings.title}</h1>
       {failed ? <Card className="border-warning text-sm text-warning">{s.saveFailed}</Card> : null}
       <SettingsList t={t} gym={{ title: GYM.memberTitle, desc: GYM.rowDesc }} />
+      <RateAppCard />
       {data ? (
         <AppearanceView
           theme={theme}

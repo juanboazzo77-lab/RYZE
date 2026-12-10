@@ -205,6 +205,7 @@ function PlanWizard({
         <p className="text-sm font-medium">
           {interpolate(tp.generatingPlan, { n: generatingDays ?? days ?? '' })}
         </p>
+        <p className="max-w-xs text-xs text-muted-foreground">{tp.generatingStay}</p>
       </div>
     );
   }
