@@ -430,7 +430,7 @@ export const en: Dictionary = {
     trialExpired: 'Your free trial ended. Pick a plan to keep using the AI.',
     basicPrice: '${price}/mo',
     tiers: {
-      FREE: { name: 'FREE', tagline: 'Everything unlocked and free for the first 3 days.' },
+      FREE: { name: 'FREE', tagline: 'Everything unlocked and free for the first 7 days.' },
       BASIC: { name: 'BASIC', tagline: 'The entry plan to keep going, ad-free.' },
       GYM: { name: 'GYM', tagline: 'Your monthly training and diet plan, built around your gym.' },
       PRO: { name: 'PRO', tagline: 'For serious training, with real tracking.' },

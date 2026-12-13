@@ -428,7 +428,7 @@ export const es = {
     trialExpired: 'Tu prueba gratis terminó. Elegí un plan para seguir usando la IA.',
     basicPrice: '${price}/mes',
     tiers: {
-      FREE: { name: 'FREE', tagline: 'Todo desbloqueado y gratis los primeros 3 días.' },
+      FREE: { name: 'FREE', tagline: 'Todo desbloqueado y gratis los primeros 7 días.' },
       BASIC: { name: 'BASIC', tagline: 'El plan de entrada para seguir sin anuncios.' },
       GYM: { name: 'GYM', tagline: 'Entrenamiento y dieta del mes, pensado para tu gimnasio.' },
       PRO: { name: 'PRO', tagline: 'Para entrenar en serio, con seguimiento real.' },

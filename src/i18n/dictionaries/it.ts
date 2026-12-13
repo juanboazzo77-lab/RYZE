@@ -430,7 +430,7 @@ export const it: Dictionary = {
     trialExpired: 'La tua prova gratuita è finita. Scegli un piano per continuare a usare l’IA.',
     basicPrice: '{price} $/mese',
     tiers: {
-      FREE: { name: 'FREE', tagline: 'Tutto sbloccato e gratis i primi 3 giorni.' },
+      FREE: { name: 'FREE', tagline: 'Tutto sbloccato e gratis i primi 7 giorni.' },
       BASIC: { name: 'BASIC', tagline: 'Il piano d’ingresso per continuare senza pubblicità.' },
       GYM: { name: 'GYM', tagline: 'Allenamento e dieta del mese, pensati per la tua palestra.' },
       PRO: { name: 'PRO', tagline: 'Per allenarti sul serio, con un monitoraggio vero.' },

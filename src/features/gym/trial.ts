@@ -1,12 +1,12 @@
 /**
- * Prueba de 3 días para quien entra a un gimnasio con el código (en vez de escanear el QR y pagar su plan). Lógica pura.
+ * Prueba de 7 días para quien entra a un gimnasio con el código (en vez de escanear el QR y pagar su plan). Lógica pura.
  *
  * - QR del gimnasio: la persona activa su plan en la página del gimnasio y queda conectada (source WEB).
- * - Código del gimnasio: la persona se conecta sola, usa todo 3 días gratis y después tiene que pagar su plan (por la
+ * - Código del gimnasio: la persona se conecta sola, usa todo 7 días gratis y después tiene que pagar su plan (por la
  *   página del gimnasio o uno propio) para seguir (source CODE).
  */
 
-export const GYM_TRIAL_DAYS = 3;
+export const GYM_TRIAL_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type GymTrialState = 'NONE' | 'ACTIVE' | 'ENDED';

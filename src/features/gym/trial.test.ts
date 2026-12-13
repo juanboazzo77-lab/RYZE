@@ -5,9 +5,9 @@ const now = new Date('2026-11-12T12:00:00.000Z');
 const inDays = (d: number) => new Date(now.getTime() + d * 24 * 60 * 60 * 1000);
 
 describe('trialEndsFrom', () => {
-  it('termina a los 3 días', () => {
-    expect(trialEndsFrom(now).toISOString()).toBe('2026-11-15T12:00:00.000Z');
-    expect(GYM_TRIAL_DAYS).toBe(3);
+  it('termina a los 7 días', () => {
+    expect(trialEndsFrom(now).toISOString()).toBe('2026-11-19T12:00:00.000Z');
+    expect(GYM_TRIAL_DAYS).toBe(7);
   });
 });
 
@@ -47,9 +47,9 @@ describe('trialDaysLeft', () => {
 });
 
 describe('trialForJoin', () => {
-  it('la primera vez da 3 días', () => {
-    expect(trialForJoin(null, now).toISOString()).toBe('2026-11-15T12:00:00.000Z');
-    expect(trialForJoin(undefined, now).toISOString()).toBe('2026-11-15T12:00:00.000Z');
+  it('la primera vez da 7 días', () => {
+    expect(trialForJoin(null, now).toISOString()).toBe('2026-11-19T12:00:00.000Z');
+    expect(trialForJoin(undefined, now).toISOString()).toBe('2026-11-19T12:00:00.000Z');
   });
   it('si ya tuvo prueba, no se renueva al volver a entrar', () => {
     const old = inDays(-10);
@@ -63,6 +63,6 @@ describe('shareCodeText', () => {
     expect(t).toContain('Iron Gym');
     expect(t).toContain('App Store');
     expect(t).toContain('ABCD-2345');
-    expect(t).toContain('3 días');
+    expect(t).toContain('7 días');
   });
 });

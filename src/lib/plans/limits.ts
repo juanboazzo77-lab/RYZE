@@ -35,7 +35,7 @@ export interface TierLimits {
 }
 
 /** Días de prueba gratis para una cuenta FREE nueva, antes de tener que pagar. */
-export const TRIAL_DAYS = 3;
+export const TRIAL_DAYS = 7;
 
 /**
  * Plan de un socio de gimnasio: lo paga el gimnasio (por fuera de la tienda). Un plan de entrenamiento y uno de
