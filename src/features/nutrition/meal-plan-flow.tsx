@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Check, Download, Loader2, Sparkles } from 'lucide-react';
@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/i18n/provider';
 import { downloadMealPlanPdf } from '@/lib/pdf/meal-plan-pdf';
-import type { MealPlan } from './meal-plan-schema';
+import { DIET_STYLES, type DietStyle, type MealPlan } from './meal-plan-schema';
 import { addMealPlanToDay, generateMealPlanAction } from './meal-plan-actions';
 
 type Target = { kcal: number; proteinG: number; carbsG: number; fatG: number };
@@ -21,6 +21,23 @@ export function MealPlanFlow({ todayISO, target }: { todayISO: string; target: T
   const tm = t.nutrition.mealPlan;
   const router = useRouter();
   const [brief, setBrief] = useState('');
+  const [style, setStyle] = useState<DietStyle>('NUTRITIONAL');
+  // Se recuerda la última elección en este aparato.
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem('forza:diet-style') === 'BODYBUILDER') setStyle('BODYBUILDER');
+    } catch {
+      /* sin almacenamiento queda la opción de siempre */
+    }
+  }, []);
+  const chooseStyle = (next: DietStyle) => {
+    setStyle(next);
+    try {
+      window.localStorage.setItem('forza:diet-style', next);
+    } catch {
+      /* no se recuerda */
+    }
+  };
   const [plan, setPlan] = useState<MealPlan | null>(null);
   const [date, setDate] = useState(todayISO);
   const [generating, startGen] = useTransition();
@@ -28,7 +45,7 @@ export function MealPlanFlow({ todayISO, target }: { todayISO: string; target: T
 
   function generate() {
     startGen(async () => {
-      const res = await generateMealPlanAction({ brief });
+      const res = await generateMealPlanAction({ brief, style });
       if (res.ok && res.data) setPlan(res.data);
       else toast.error(res.error === 'NO_TARGET' ? tm.noTarget : res.error === 'LIMIT' ? tm.limitReached : tm.genError);
     });
@@ -80,6 +97,26 @@ export function MealPlanFlow({ todayISO, target }: { todayISO: string; target: T
           <p className="text-sm tabular-nums text-muted-foreground">
             {target.kcal} kcal · P {target.proteinG} · C {target.carbsG} · G {target.fatG}
           </p>
+          <div className="space-y-1.5">
+            <Label>{tm.styleLabel}</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {DIET_STYLES.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={style === s}
+                  onClick={() => chooseStyle(s)}
+                  className={
+                    'rounded-lg border p-2.5 text-left transition-colors ' +
+                    (style === s ? 'border-primary bg-accent text-accent-foreground' : 'hover:bg-accent/50')
+                  }
+                >
+                  <span className="block text-sm font-semibold">{tm.styles[s].name}</span>
+                  <span className="block text-xs text-muted-foreground">{tm.styles[s].desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="space-y-1.5">
             <Label>{tm.briefLabel}</Label>
             <Textarea

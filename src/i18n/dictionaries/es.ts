@@ -1005,6 +1005,11 @@ export const es = {
     title: 'Nutrición',
     planWithAi: 'Planificar con IA',
     mealPlan: {
+      styleLabel: 'Tipo de dieta',
+      styles: {
+        NUTRITIONAL: { name: 'Nutricional', desc: 'Variada y completa, con todos los nutrientes' },
+        BODYBUILDER: { name: 'Culturista', desc: 'Simple y repetible, mucha proteína en 5 comidas' },
+      },
       title: 'Planificar comidas con IA',
       upsell: 'Armá un día de comidas que apunta a tus objetivos, con lista de compras.',
       noTarget: 'Definí tus objetivos nutricionales para planificar comidas.',

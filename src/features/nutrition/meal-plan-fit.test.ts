@@ -4,6 +4,7 @@ import {
   kcalDeviation,
   planKcal,
   planProtein,
+  produceGrams,
   removeForbidden,
   scalePlanToKcal,
   withinBand,
@@ -81,5 +82,17 @@ describe('meal-plan-fit', () => {
 
   it('suma la proteína del día', () => {
     expect(planProtein(plan([100, 300]))).toBeCloseTo(40);
+  });
+});
+
+describe('produceGrams', () => {
+  const item = (grams: number, group?: 'VEGETABLE' | 'FRUIT' | 'GRAIN') => ({ name: 'x', grams, kcal: 10, proteinG: 0, carbsG: 0, fatG: 0, group });
+  it('suma sólo frutas y verduras', () => {
+    const p = { meals: [{ type: 'LUNCH' as const, title: 't', items: [item(200, 'VEGETABLE'), item(150, 'FRUIT'), item(80, 'GRAIN')] }], shoppingList: [] };
+    expect(produceGrams(p)).toBe(350);
+  });
+  it('sin clasificación no opina', () => {
+    const p = { meals: [{ type: 'LUNCH' as const, title: 't', items: [item(200)] }], shoppingList: [] };
+    expect(produceGrams(p)).toBeNull();
   });
 });

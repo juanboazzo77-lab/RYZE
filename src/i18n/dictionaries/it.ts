@@ -1007,6 +1007,11 @@ export const it: Dictionary = {
     title: 'Nutrizione',
     planWithAi: 'Pianifica con IA',
     mealPlan: {
+      styleLabel: 'Tipo di dieta',
+      styles: {
+        NUTRITIONAL: { name: 'Nutrizionale', desc: 'Varia e completa, con tutti i nutrienti' },
+        BODYBUILDER: { name: 'Culturista', desc: 'Semplice e ripetibile, tante proteine in 5 pasti' },
+      },
       title: 'Pianifica i pasti con IA',
       upsell: 'Componi una giornata di pasti mirata ai tuoi obiettivi, con lista della spesa.',
       noTarget: 'Definisci i tuoi obiettivi nutrizionali per pianificare i pasti.',

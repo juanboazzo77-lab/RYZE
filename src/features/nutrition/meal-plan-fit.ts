@@ -11,6 +11,18 @@ export function planKcal(plan: MealPlan): number {
   return plan.meals.reduce((sum, m) => sum + m.items.reduce((s, i) => s + i.kcal, 0), 0);
 }
 
+/** Mínimo de frutas y verduras en un día (g). */
+export const PRODUCE_MIN_G = 400;
+/** En la dieta de culturista el piso es un poco más bajo. */
+export const PRODUCE_MIN_BODYBUILDER_G = 300;
+
+/** Gramos de frutas y verduras del día; null si la IA no clasificó los alimentos. */
+export function produceGrams(plan: MealPlan): number | null {
+  const items = plan.meals.flatMap((m) => m.items);
+  if (!items.some((i) => i.group)) return null;
+  return items.filter((i) => i.group === 'VEGETABLE' || i.group === 'FRUIT').reduce((s, i) => s + i.grams, 0);
+}
+
 /** Desvío relativo del plan respecto del objetivo (positivo = se pasa). */
 export function kcalDeviation(plan: MealPlan, targetKcal: number): number {
   if (targetKcal <= 0) return 0;

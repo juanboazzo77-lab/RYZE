@@ -10,6 +10,8 @@ export const mealPlanItemSchema = z.object({
   fatG: z.number().min(0).max(300),
   /** Medida casera equivalente ("1 taza", "2 puños") para quien no pesa la comida. */
   householdMeasure: z.string().trim().max(60).optional(),
+  /** Grupo del alimento: sirve para controlar que el día tenga frutas y verduras. */
+  group: z.enum(['VEGETABLE', 'FRUIT', 'PROTEIN', 'LEGUME', 'DAIRY', 'GRAIN', 'FAT', 'OTHER']).optional(),
 });
 export type MealPlanItem = z.infer<typeof mealPlanItemSchema>;
 
@@ -28,7 +30,15 @@ export const mealPlanSchema = z.object({
 });
 export type MealPlan = z.infer<typeof mealPlanSchema>;
 
-export const generateMealPlanSchema = z.object({ brief: z.string().trim().max(400) });
+/** Cómo quiere comer: variado y completo, o al estilo de un culturista. */
+export const DIET_STYLES = ['NUTRITIONAL', 'BODYBUILDER'] as const;
+export type DietStyle = (typeof DIET_STYLES)[number];
+
+export const generateMealPlanSchema = z.object({
+  brief: z.string().trim().max(400),
+  // Las apps sin actualizar no lo mandan.
+  style: z.enum(DIET_STYLES).default('NUTRITIONAL'),
+});
 export const addMealPlanSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   meals: z.array(mealPlanMealSchema).min(1).max(6),

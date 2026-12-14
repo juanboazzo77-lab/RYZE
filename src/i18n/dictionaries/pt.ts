@@ -1007,6 +1007,11 @@ export const pt: Dictionary = {
     title: 'Nutrição',
     planWithAi: 'Planejar com IA',
     mealPlan: {
+      styleLabel: 'Tipo de dieta',
+      styles: {
+        NUTRITIONAL: { name: 'Nutricional', desc: 'Variada e completa, com todos os nutrientes' },
+        BODYBUILDER: { name: 'Fisiculturista', desc: 'Simples e repetível, muita proteína em 5 refeições' },
+      },
       title: 'Planejar refeições com IA',
       upsell: 'Monte um dia de refeições que mira seus objetivos, com lista de compras.',
       noTarget: 'Defina seus objetivos nutricionais para planejar refeições.',

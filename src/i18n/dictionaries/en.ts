@@ -1007,6 +1007,11 @@ export const en: Dictionary = {
     title: 'Nutrition',
     planWithAi: 'Plan with AI',
     mealPlan: {
+      styleLabel: 'Diet type',
+      styles: {
+        NUTRITIONAL: { name: 'Balanced', desc: 'Varied and complete, covering your nutrients' },
+        BODYBUILDER: { name: 'Bodybuilder', desc: 'Simple and repeatable, high protein in 5 meals' },
+      },
       title: 'Plan meals with AI',
       upsell: 'Build a day of meals that hits your targets, with a shopping list.',
       noTarget: 'Set your nutrition targets to plan meals.',

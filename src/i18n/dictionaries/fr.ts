@@ -1007,6 +1007,11 @@ export const fr: Dictionary = {
     title: 'Nutrition',
     planWithAi: 'Planifier avec IA',
     mealPlan: {
+      styleLabel: 'Type de régime',
+      styles: {
+        NUTRITIONAL: { name: 'Équilibré', desc: 'Varié et complet, avec tous les nutriments' },
+        BODYBUILDER: { name: 'Culturiste', desc: 'Simple et répétable, riche en protéines sur 5 repas' },
+      },
       title: 'Planifier les repas avec IA',
       upsell: 'Composez une journée de repas qui vise vos objectifs, avec liste de courses.',
       noTarget: 'Définissez vos objectifs nutritionnels pour planifier des repas.',

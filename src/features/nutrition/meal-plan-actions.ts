@@ -13,6 +13,7 @@ import {
   addMealPlanSchema,
   generateMealPlanSchema,
   type AddMealPlanInput,
+  type DietStyle,
   type MealPlan,
 } from './meal-plan-schema';
 
@@ -22,7 +23,7 @@ export interface Result<T = void> {
   data?: T;
 }
 
-export async function generateMealPlanAction(raw: { brief: string }): Promise<Result<MealPlan>> {
+export async function generateMealPlanAction(raw: { brief: string; style?: DietStyle }): Promise<Result<MealPlan>> {
   const parsed = generateMealPlanSchema.safeParse(raw);
   if (!parsed.success) return { error: 'INVALID' };
   const { userId, profile, entitlement } = await requireUser();
@@ -37,7 +38,7 @@ export async function generateMealPlanAction(raw: { brief: string }): Promise<Re
 
   try {
     const { generateMealPlan } = await import('@/server/ai/gateway');
-    const { plan } = await generateMealPlan({ profile, entitlement, target, brief: parsed.data.brief });
+    const { plan } = await generateMealPlan({ profile, entitlement, target, brief: parsed.data.brief, style: parsed.data.style });
     if (!plan) return { error: 'INVALID_OUTPUT' };
     return { ok: true, data: plan };
   } catch (e) {

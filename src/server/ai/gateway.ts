@@ -23,7 +23,7 @@ import { zodToJsonSchema } from 'zod-to-json-schema';
 import { planDraftSchema, type PlanDraft } from '@/features/coach/plan-schema';
 import { checkinReviewSchema, type CheckinReview } from '@/features/checkin/schema';
 import { goalAdviceSchema, type GoalAdvice } from '@/features/onboarding/goal-advice-schema';
-import { mealPlanSchema, type MealPlan } from '@/features/nutrition/meal-plan-schema';
+import { mealPlanSchema, type MealPlan, type DietStyle, } from '@/features/nutrition/meal-plan-schema';
 import {
   coachEditsToolSchema,
   coachReplySchema,
@@ -41,6 +41,9 @@ import {
   planProtein,
   removeForbidden,
   scalePlanToKcal,
+  produceGrams,
+  PRODUCE_MIN_G,
+  PRODUCE_MIN_BODYBUILDER_G,
   withinBand,
 } from '@/features/nutrition/meal-plan-fit';
 import {
@@ -536,13 +539,17 @@ export async function generateMealPlan(args: {
   entitlement: Pick<Entitlement, 'tier' | 'createdAt'>;
   target: { kcal: number; proteinG: number; carbsG: number; fatG: number };
   brief: string;
+  style: DietStyle;
 }): Promise<{ plan: MealPlan | null; raw: string }> {
-  const { profile, entitlement, target, brief } = args;
+  const { profile, entitlement, target, brief, style } = args;
   await assertWithinLimits(profile.id, entitlement, 'meal_plan', profile.timezone);
   const contextBlock = await buildUserContextBlock(profile, entitlement);
   const model = modelFor('meal_plan');
 
-  const system = mealPlanSystemPrompt(profile.locale, contextBlock, target, profile.mealsPerDay ?? 4);
+  // La dieta de culturista reparte en más comidas.
+  const meals = style === 'BODYBUILDER' ? Math.max(5, profile.mealsPerDay ?? 5) : (profile.mealsPerDay ?? 4);
+  const system = mealPlanSystemPrompt(profile.locale, contextBlock, target, meals, style);
+  const produceMin = style === 'BODYBUILDER' ? PRODUCE_MIN_BODYBUILDER_G : PRODUCE_MIN_G;
 
   const userMessage =
     'Generá el día de comidas ahora.' +
@@ -583,6 +590,10 @@ export async function generateMealPlan(args: {
     }
     if (Math.abs(kcalDeviation(p, target.kcal)) > 0.08) {
       out.push(`El día suma ${Math.round(planKcal(p))} kcal y el objetivo es ${target.kcal} kcal (${describeTotals(p)}): ajustá porciones de carbohidratos y grasas para quedar entre ${Math.round(target.kcal * 0.96)} y ${target.kcal} kcal.`);
+    }
+    const produce = produceGrams(p);
+    if (produce !== null && produce < produceMin) {
+      out.push(`El día tiene ${Math.round(produce)} g de frutas y verduras y tienen que ser al menos ${produceMin} g (verduras en 2 comidas y fruta): sumalas sin pasarte de calorías, respetando exclusiones y alergias.`);
     }
     return out;
   };

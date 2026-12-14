@@ -1007,6 +1007,11 @@ export const de: Dictionary = {
     title: 'Ernährung',
     planWithAi: 'Mit KI planen',
     mealPlan: {
+      styleLabel: 'Art der Ernährung',
+      styles: {
+        NUTRITIONAL: { name: 'Ausgewogen', desc: 'Abwechslungsreich, mit allen Nährstoffen' },
+        BODYBUILDER: { name: 'Bodybuilder', desc: 'Einfach und wiederholbar, viel Protein in 5 Mahlzeiten' },
+      },
       title: 'Mahlzeiten mit KI planen',
       upsell: 'Stelle einen Tagesplan zusammen, der auf deine Ziele abzielt, mit Einkaufsliste.',
       noTarget: 'Lege deine Ernährungsziele fest, um Mahlzeiten zu planen.',

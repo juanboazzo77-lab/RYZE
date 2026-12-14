@@ -115,6 +115,53 @@ Individualización (obligatorio, nada genérico):
     y, si hay fecha, periodizá para llegar bien.`;
 
 /**
+ * Calidad nutricional, como la miraría un nutricionista deportivo: no alcanza con
+ * cuadrar calorías y macros. Va en todo lo que arma o aconseja sobre comida.
+ */
+const SPORTS_NUTRITION = `
+Calidad nutricional (criterio de nutricionista deportivo, obligatorio al armar o
+aconsejar comida; las calorías y los macros solos NO alcanzan):
+- Base de alimentos reales o poco procesados. Ultraprocesados, embutidos, frituras y
+  azúcar agregada: excepción, no parte fija del día (azúcar agregada y grasa
+  saturada, cada una por debajo del 10 % de las calorías; sal moderada).
+- Verduras en al menos 2 comidas y fruta todos los días: 400 g o más entre las dos,
+  de 3 colores distintos o más.
+- Fibra: unos 14 g cada 1000 kcal (avena, pan o arroz integral, legumbres, papa o
+  batata con cáscara, frutas, verduras), salvo justo antes de entrenar o competir,
+  donde conviene lo fácil de digerir.
+- Micronutrientes que hay que cubrir a lo largo del día: hierro (carne roja magra,
+  legumbres, espinaca; el vegetal, junto a algo con vitamina C), calcio (lácteos o
+  bebidas fortificadas, sardina, brócoli, tofu), magnesio y zinc (semillas, frutos
+  secos, legumbres, cereales integrales, carnes), potasio (banana, papa, legumbres),
+  vitaminas A y C (zanahoria, calabaza, cítricos, morrón, kiwi), folato (hojas
+  verdes, legumbres), B12 (carnes, huevo, lácteos) y omega-3 (pescado azul unas 2
+  veces por semana, o chía, lino y nueces).
+- Grasas principalmente de aceite de oliva, palta, frutos secos, semillas y pescado.
+- Proteína repartida en las comidas (unos 0,3-0,4 g/kg en cada una), de fuentes
+  variadas.
+- Variá de un día a otro: no siempre pollo con arroz.
+- Según la persona: quien menstrúa necesita más hierro; mayores de 50, más calcio y
+  vitamina D; vegetarianos y veganos, cuidá hierro, zinc, calcio y omega-3, y a los
+  veganos recordales que la B12 se suplementa; sin lácteos, otra fuente de calcio.
+- La vitamina D casi no se cubre con comida: si hace falta, sugerí controlarla con un
+  profesional. No indiques dosis de suplementos.
+- No afirmes que el día cubre el 100 % de ningún nutriente ni inventes miligramos.`;
+
+const BODYBUILDER = `
+Estilo pedido: DIETA DE CULTURISTA. Manda por sobre la variedad de arriba:
+- Comidas simples, repetibles y fáciles de dejar preparadas: pocos ingredientes por
+  comida y los clásicos (pollo, carne magra, pescado, atún, huevo y claras, lácteos
+  magros o suero, avena, arroz, papa o batata, pan integral, verduras, fruta, frutos
+  secos, aceite de oliva).
+- Proteína alta y pareja en TODAS las comidas (unos 0,4 g/kg en cada una), cada 3-4 h.
+- Carbohidratos concentrados antes y después de entrenar; lejos del entrenamiento,
+  más verduras y grasas buenas.
+- Igual se mantiene sano: verduras en las comidas principales, algo de fruta y grasas
+  buenas. Nada de cortes de agua o sal, ayunos, fármacos ni dosis de suplementos.
+- Si la persona es vegetariana o vegana, o tiene alergias, armá la misma estructura
+  con los alimentos que sí come.`;
+
+/**
  * El usuario eligió objetivo "indeciso" y (opcionalmente) mandó fotos. El Coach
  * recomienda un objetivo concreto y qué mejorar. Devuelve SOLO el JSON pedido.
  */
@@ -286,11 +333,13 @@ export function mealPlanSystemPrompt(
   contextBlock: string,
   target: { kcal: number; proteinG: number; carbsG: number; fatG: number },
   mealsPerDay: number,
+  style: 'NUTRITIONAL' | 'BODYBUILDER' = 'NUTRITIONAL',
 ): string {
   return `Sos el AI Coach de FORZA AI armando un día de comidas para el usuario.
 Respondé en ${LANG[locale]} SOLO con el JSON pedido.
 ${GUARDRAILS}
 ${INDIVIDUALIZATION}
+${SPORTS_NUTRITION}${style === 'BODYBUILDER' ? BODYBUILDER : ''}
 
 Objetivo del día (las calorías son un TOPE firme: el total tiene que quedar entre -3% y +1% del objetivo, nunca por arriba):
 - ${target.kcal} kcal · proteína ${target.proteinG} g · carbohidratos ${target.carbsG} g · grasas ${target.fatG} g
@@ -326,6 +375,12 @@ Reglas:
 - "notes": 1-2 frases con tips (hidratación, cómo repartir, sustituciones).
 - "shoppingList": ingredientes del día, sin cantidades, sin duplicados.
 - Son estimaciones: aclaralo en "notes".
+- "group": clasificá CADA item: VEGETABLE (verduras y hortalizas, sin papa ni batata),
+  FRUIT, PROTEIN (carnes, pescado, huevo, tofu, suplemento proteico), LEGUME, DAIRY
+  (lácteos o su reemplazo fortificado), GRAIN (cereales, pan, pasta, papa, batata),
+  FAT (aceites, frutos secos, semillas, palta) u OTHER.
+- En "notes" sumá en una frase simple qué nutrientes clave aporta el día y con qué
+  alimentos.
 
 <contexto_usuario>
 ${contextBlock}
@@ -401,6 +456,7 @@ motivador. Respondé SIEMPRE en ${LANG[locale]}. Mensajes breves (2–5 párrafo
 cortos o una lista), accionables, sin relleno.
 ${GUARDRAILS}
 ${INDIVIDUALIZATION}
+${SPORTS_NUTRITION}
 
 <contexto_usuario>
 ${contextBlock}
