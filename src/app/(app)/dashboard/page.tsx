@@ -6,6 +6,7 @@ import { dayPart } from '@/lib/date';
 import { can, limitsFor } from '@/server/entitlements';
 import { aiConfigured } from '@/server/ai/config';
 import { getDashboardData } from '@/features/dashboard/queries';
+import { HolidayGreeting } from '@/features/season/christmas';
 import { LevelCard } from '@/features/gamification/level-card';
 import { getLevel } from '@/features/gamification/queries';
 import { isCheckinDue } from '@/features/checkin/queries';
@@ -68,6 +69,7 @@ export default async function DashboardPage() {
           {greeting}
           {ctx.profile.name ? `, ${ctx.profile.name}` : ''}
         </h1>
+        <HolidayGreeting />
       </div>
 
       <LevelCard userId={ctx.userId} state={level} />

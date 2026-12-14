@@ -1516,6 +1516,10 @@ export const es = {
       shortDue: 'Hacela hoy',
     },
   },
+  season: {
+    message: 'Disfrutá las fiestas sin soltar el entrenamiento.',
+    happyHolidays: '¡Felices fiestas!',
+  },
   rating: {
     title: '¿Te está gustando Forza AI?',
     body: 'Si te sirve, dejanos tu valoración en el App Store. Nos ayuda un montón a seguir mejorando.',

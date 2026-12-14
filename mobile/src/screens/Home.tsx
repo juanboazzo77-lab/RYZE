@@ -4,6 +4,7 @@ import { CheckinReminder } from '@/features/dashboard/checkin-reminder';
 import { ProgressCard, WeightCard } from '@/features/dashboard/cards';
 import { FirstPlanCard } from '@/features/dashboard/first-plan-card';
 import { TodayHero } from '@/features/dashboard/today-hero';
+import { HolidayGreeting } from '@/features/season/christmas';
 import { LevelCard } from '@/features/gamification/level-card';
 import { CoachProfileNudgeView } from '@/features/coach-profile/nudge-view';
 import { brandTheme } from '@/features/gym/brand';
@@ -74,6 +75,7 @@ export function Home({
           {greeting}
           {name ? `, ${name}` : ''}
         </h1>
+        <HolidayGreeting />
       </div>
 
       {level ? <LevelCard userId={userId} state={level} /> : null}

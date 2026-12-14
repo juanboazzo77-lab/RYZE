@@ -1518,6 +1518,10 @@ export const fr: Dictionary = {
       shortDue: 'À faire aujourd’hui',
     },
   },
+  season: {
+    message: 'Profitez des fêtes sans lâcher l’entraînement.',
+    happyHolidays: 'Joyeuses fêtes !',
+  },
   rating: {
     title: 'Forza AI vous plaît ?',
     body: 'Si l’app vous est utile, laissez un avis sur l’App Store. Cela nous aide beaucoup à nous améliorer.',

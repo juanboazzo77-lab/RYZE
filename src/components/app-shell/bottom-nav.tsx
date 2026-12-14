@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { SnowDrift } from '@/features/season/christmas';
 import { usePathname } from 'next/navigation';
 import { NAV_ITEMS } from './nav-items';
 import { useT } from '@/i18n/provider';
@@ -12,6 +13,7 @@ export function BottomNav() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur md:hidden">
+      <SnowDrift />
       <ul
         className="mx-auto grid max-w-lg grid-cols-5"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}

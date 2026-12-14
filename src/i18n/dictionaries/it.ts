@@ -1518,6 +1518,10 @@ export const it: Dictionary = {
       shortDue: 'Falla oggi',
     },
   },
+  season: {
+    message: 'Goditi le feste senza mollare l’allenamento.',
+    happyHolidays: 'Buone feste!',
+  },
   rating: {
     title: 'Ti piace Forza AI?',
     body: 'Se ti è utile, lascia una valutazione sull’App Store. Ci aiuta molto a migliorare.',

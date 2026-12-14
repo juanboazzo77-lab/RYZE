@@ -1,3 +1,4 @@
+import { SantaHat, SnowFall, XmasLights } from '@/features/season/christmas';
 import Link from 'next/link';
 import Image from 'next/image';
 import { CalendarDays, LogOut, Settings } from 'lucide-react';
@@ -24,9 +25,10 @@ export function AppShell({
     <div className="flex min-h-screen">
       <SideNav />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center pt-[env(safe-area-inset-top)] justify-between gap-3 border-b bg-card/95 px-4 backdrop-blur">
+        <header className="xmas-header sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center pt-[env(safe-area-inset-top)] justify-between gap-3 border-b bg-card/95 px-4 backdrop-blur">
           <Link href="/dashboard" className="flex items-center gap-2 md:hidden">
-            <span className="grid size-8 place-items-center rounded-lg border bg-white p-1 shadow-sm">
+            <span className="relative grid size-8 place-items-center rounded-lg border bg-white p-1 shadow-sm">
+              <SantaHat />
               <Image src="/brand/logo.png" alt="" width={24} height={24} priority />
             </span>
             <span className="text-sm font-bold tracking-tight">FORZA AI</span>
@@ -52,7 +54,9 @@ export function AppShell({
               </Button>
             </form>
           </div>
+          <XmasLights />
         </header>
+        <SnowFall />
 
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-5 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-8">
           {showAds ? <AdSlot label={adCopy.placeholder} removeAdsLabel={adCopy.removeAds} /> : null}
