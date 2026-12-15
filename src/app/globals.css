@@ -224,47 +224,6 @@
 :root[data-xmas] .xmas-header .text-muted-foreground {
   color: rgb(255 255 255 / 0.85);
 }
-.xmas-snow {
-  position: fixed;
-  inset: 0;
-  z-index: 45;
-  overflow: hidden;
-  pointer-events: none;
-}
-.xmas-snow span {
-  position: absolute;
-  top: -24px;
-  border-radius: 9999px;
-  background: hsl(208 75% 72%);
-  opacity: 0.75;
-  animation: xmas-fall linear infinite;
-}
-.dark .xmas-snow span {
-  background: hsl(0 0% 100%);
-  opacity: 0.65;
-}
-.xmas-snow span.xmas-star,
-.dark .xmas-snow span.xmas-star {
-  background: none;
-  line-height: 1;
-}
-.xmas-snow span.xmas-star {
-  color: hsl(208 75% 66%);
-}
-.dark .xmas-snow span.xmas-star {
-  color: #fff;
-}
-@keyframes xmas-fall {
-  from {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(22px, 52vh, 0) rotate(160deg);
-  }
-  to {
-    transform: translate3d(-8px, 108vh, 0) rotate(320deg);
-  }
-}
 .xmas-deco {
   position: absolute;
   inset-inline: 0;
@@ -363,9 +322,6 @@
   opacity: 0.9;
 }
 @media (prefers-reduced-motion: reduce) {
-  .xmas-snow {
-    display: none;
-  }
   .xmas-deco span {
     animation: none;
   }

@@ -1,4 +1,4 @@
-import { SantaHat, SnowFall, XmasLights } from '@/features/season/christmas';
+import { SantaHat, XmasLights } from '@/features/season/christmas';
 import Link from 'next/link';
 import Image from 'next/image';
 import { CalendarDays, LogOut, Settings } from 'lucide-react';
@@ -56,7 +56,6 @@ export function AppShell({
           </div>
           <XmasLights />
         </header>
-        <SnowFall />
 
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-5 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-8">
           {showAds ? <AdSlot label={adCopy.placeholder} removeAdsLabel={adCopy.removeAds} /> : null}

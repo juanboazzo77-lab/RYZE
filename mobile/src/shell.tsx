@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { CalendarDays, Monitor, Moon, Settings, Sun } from 'lucide-react';
-import { SantaHat, SnowDrift, SnowFall, XmasLights } from '@/features/season/christmas';
+import { SantaHat, SnowDrift, XmasLights } from '@/features/season/christmas';
 import { NAV_ITEMS } from '@/components/app-shell/nav-items';
 import { Button } from '@/components/ui/button';
 import type { Dictionary } from '@/i18n';
@@ -55,7 +55,6 @@ export function Shell({
         </div>
         <XmasLights />
       </header>
-      <SnowFall />
 
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5">
         {banner}

@@ -11,46 +11,6 @@ function useChristmas(): boolean {
   return on;
 }
 
-// Posiciones fijas (no al azar): se ven repartidas y no cambian entre dibujos.
-const FLAKES = Array.from({ length: 46 }, (_, i) => ({
-  left: (i * 37 + 11) % 100,
-  size: 3 + (i % 5),
-  star: i % 5 === 0,
-  duration: 9 + ((i * 7) % 9),
-  delay: -((i * 13) % 17),
-}));
-
-/** Nieve por encima de la pantalla; no tapa los toques y se apaga con "reducir movimiento". */
-export function SnowFall() {
-  const on = useChristmas();
-  useEffect(() => {
-    if (!on) return;
-    document.documentElement.dataset.xmas = 'on';
-    return () => {
-      delete document.documentElement.dataset.xmas;
-    };
-  }, [on]);
-  if (!on) return null;
-  return (
-    <div className="xmas-snow" aria-hidden>
-      {FLAKES.map((f, i) => (
-        <span
-          key={i}
-          className={f.star ? 'xmas-star' : undefined}
-          style={{
-            left: f.left + '%',
-            ...(f.star ? { fontSize: f.size * 2 + 6 } : { width: f.size, height: f.size }),
-            animationDuration: f.duration + 's',
-            animationDelay: f.delay + 's',
-          }}
-        >
-          {f.star ? '❄' : null}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 const BULBS = ['#ff4d4f', '#ffc53d', '#3ddc84', '#4aa8ff'];
 const SWAGS = 'M0 2 Q12.5 22 25 2 Q37.5 22 50 2 Q62.5 22 75 2 Q87.5 22 100 2';
 /** Altura (px) del cable en esa posición (0 a 1), para que las luces cuelguen de él. */
@@ -59,6 +19,14 @@ const sag = (x: number) => 2 + 40 * ((x * 4) % 1) * (1 - ((x * 4) % 1));
 /** Luces colgando de un cable bajo el encabezado. */
 export function XmasLights() {
   const on = useChristmas();
+  // La marca en <html> pinta de rojo el encabezado (globals.css).
+  useEffect(() => {
+    if (!on) return;
+    document.documentElement.dataset.xmas = 'on';
+    return () => {
+      delete document.documentElement.dataset.xmas;
+    };
+  }, [on]);
   if (!on) return null;
   return (
     <div className="xmas-deco" aria-hidden>
