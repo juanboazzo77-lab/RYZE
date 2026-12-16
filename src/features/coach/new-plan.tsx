@@ -24,6 +24,7 @@ import {
   acceptGeneratedPlan,
   discardGeneratedPlan,
   generatePlan,
+  latestPlanDraftAction,
   resolveExerciseMuscles,
 } from './actions';
 
@@ -68,14 +69,30 @@ export function NewPlanFlow({
     setGenDays(opts?.days ?? null);
     setGenFailed(null);
     chosen.current = opts ?? {};
+    const knownDraftId = draft?.generationId ?? null;
     start(async () => {
-      const res = await generatePlan({
-        brief: (opts?.brief ?? brief).trim(),
-        days: opts?.days,
-        style: opts?.style,
-        sportDays: opts?.sportDays,
-      });
-      if (res.ok && res.data) {
+      let res: Awaited<ReturnType<typeof generatePlan>> | null = null;
+      try {
+        res = await generatePlan({
+          brief: (opts?.brief ?? brief).trim(),
+          days: opts?.days,
+          style: opts?.style,
+          sportDays: opts?.sportDays,
+        });
+      } catch {
+        // Se cortó la conexión (por ejemplo, salió de la app mientras esperaba): el servidor sigue armándola.
+        res = null;
+      }
+      if (res === null || res.connection) {
+        const recovered = await waitForDraft(knownDraftId);
+        if (recovered) {
+          setDraft(recovered);
+          setUsed((n) => n + 1);
+        } else {
+          setGenFailed(tp.lostConnection);
+          toast.error(tp.lostConnection);
+        }
+      } else if (res.ok && res.data) {
         setDraft(res.data);
         setUsed((n) => n + 1);
       } else {
@@ -84,6 +101,21 @@ export function NewPlanFlow({
         toast.error(res.error || t.coach.error);
       }
     });
+  }
+
+  /** Espera a que aparezca el borrador nuevo (hasta ~2 minutos) y lo devuelve; null si no llegó. */
+  async function waitForDraft(knownId: string | null): Promise<Draft | null> {
+    for (let i = 0; i < 30; i++) {
+      await new Promise((r) => setTimeout(r, 4000));
+      try {
+        const res = await latestPlanDraftAction();
+        const found = res.ok ? res.data : null;
+        if (found && found.generationId !== knownId) return found;
+      } catch {
+        /* sin señal todavía: se vuelve a probar */
+      }
+    }
+    return null;
   }
 
   useEffect(() => {

@@ -92,6 +92,22 @@ self.addEventListener('push', (event) => {
     data = { body: event.data ? event.data.text() : '' };
   }
   const title = data.title || 'FitAI';
+  // Avisos "quiet": si la app está a la vista, no se muestra (la persona ya está mirando eso).
+  if (data.quiet) {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+        if (clients.some((c) => c.visibilityState === 'visible')) return undefined;
+        return self.registration.showNotification(title, {
+          body: data.body || '',
+          icon: '/icon.svg',
+          badge: '/icon.svg',
+          tag: data.tag || undefined,
+          data: { url: data.url || '/dashboard' },
+        });
+      }),
+    );
+    return;
+  }
   const options = {
     body: data.body || '',
     icon: '/icon.svg',

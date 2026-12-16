@@ -28,6 +28,8 @@ export interface PushPayload {
   body?: string;
   url?: string;
   tag?: string;
+  /** El navegador no lo muestra si la pantalla de la app está a la vista (ya se está viendo lo que avisa). */
+  quiet?: boolean;
 }
 
 /** Envía `payload` a todas las suscripciones del usuario. Devuelve cuántas llegaron. */

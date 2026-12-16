@@ -54,6 +54,8 @@ export interface Result<T = void> {
   ok?: boolean;
   error?: string;
   data?: T;
+  /** Sólo en la app: el pedido no llegó al servidor (se cortó la conexión), no es un error de la acción. */
+  connection?: boolean;
 }
 
 function aiErrorMessage(e: unknown): string {
@@ -1064,6 +1066,15 @@ NO puede hacer estos ejercicios (no tiene la máquina o no puede): ${excluded.jo
   });
 
   revalidatePath('/coach/new-plan');
+  // Si la persona salió de la app mientras esperaba, le llega el aviso de que ya está.
+  try {
+    after(async () => {
+      const { notifyPlanReady } = await import('@/server/notify-plan-ready');
+      await notifyPlanReady(userId, profile.locale);
+    });
+  } catch {
+    /* sin contexto de pedido no se avisa */
+  }
   return { ok: true, data: { generationId: gen.id, plan: draft, nutrition } };
 }
 
@@ -1274,6 +1285,13 @@ export async function resolveExerciseMuscles(raw: {
     if (hit) out[name] = hit;
   }
   return { ok: true, data: out };
+}
+
+/** El borrador más nuevo sin aceptar, o null. Sirve para recuperar la rutina si se cortó la conexión mientras se armaba. */
+export async function latestPlanDraftAction(): Promise<Result<GeneratedPlanView | null>> {
+  const { userId } = await requireUser();
+  const { getNewPlanDraft } = await import('./queries');
+  return { ok: true, data: await getNewPlanDraft(userId) };
 }
 
 export async function discardGeneratedPlan(raw: { generationId: string }): Promise<Result> {

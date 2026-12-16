@@ -1523,6 +1523,20 @@ export const fr: Dictionary = {
       shortDue: 'À faire aujourd’hui',
     },
   },
+  firstWeek: {
+    title: 'Votre première semaine',
+    reward: 'Terminez-la et gagnez {xp} XP : vous passez au niveau 2.',
+    progress: '{done} sur {total}',
+    completeTitle: 'Vous avez terminé votre première semaine !',
+    completeBody: 'Vous avez gagné {xp} XP. Continuez : vous êtes sur la bonne voie.',
+    steps: {
+      plan: 'Créez votre routine avec l’IA',
+      train: 'Faites votre premier entraînement',
+      food: 'Notez vos repas sur 3 jours différents ({n}/{goal})',
+      weigh: 'Pesez-vous de nouveau un autre jour ({n}/{goal})',
+      return: 'Utilisez l’app sur 3 jours différents ({n}/{goal})',
+    },
+  },
   season: {
     message: 'Profitez des fêtes sans lâcher l’entraînement.',
     happyHolidays: 'Joyeuses fêtes !',
@@ -1711,6 +1725,7 @@ export const fr: Dictionary = {
       extraLabel: 'Autre chose que le coach doit savoir (facultatif)',
       generatingPlan: 'Création de votre routine de {n} jours…',
       generatingStay: 'Cela peut prendre quelques minutes. Ne quittez pas l’app et ne verrouillez pas votre téléphone avant la fin.',
+      lostConnection: 'La connexion a été coupée avant la fin. Si votre routine a été créée, vous recevrez une notification ; sinon, générez-la à nouveau.',
       recommended: 'Recommandé',
       styles: {
         coach: { name: 'Laisser le coach décider', desc: 'L’IA choisit le type de routine qui vous convient le mieux.' },

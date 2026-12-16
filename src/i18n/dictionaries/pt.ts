@@ -1523,6 +1523,20 @@ export const pt: Dictionary = {
       shortDue: 'Faça hoje',
     },
   },
+  firstWeek: {
+    title: 'Sua primeira semana',
+    reward: 'Complete e ganhe {xp} XP: você chega ao nível 2.',
+    progress: '{done} de {total}',
+    completeTitle: 'Você completou sua primeira semana!',
+    completeBody: 'Você ganhou {xp} XP. Continue assim: você está no caminho.',
+    steps: {
+      plan: 'Monte sua rotina com a IA',
+      train: 'Faça seu primeiro treino',
+      food: 'Registre suas refeições em 3 dias diferentes ({n}/{goal})',
+      weigh: 'Pese-se de novo em outro dia ({n}/{goal})',
+      return: 'Use o app em 3 dias diferentes ({n}/{goal})',
+    },
+  },
   season: {
     message: 'Curta as festas sem largar o treino.',
     happyHolidays: 'Boas festas!',
@@ -1711,6 +1725,7 @@ export const pt: Dictionary = {
       extraLabel: 'Algo mais que o coach deva saber (opcional)',
       generatingPlan: 'Montando sua rotina de {n} dias…',
       generatingStay: 'Pode levar até alguns minutos. Não saia do app nem bloqueie o celular até terminar.',
+      lostConnection: 'A conexão caiu antes de terminar. Se sua rotina chegou a ser montada, você receberá um aviso; se não, gere de novo.',
       recommended: 'Recomendado',
       styles: {
         coach: { name: 'Deixar o coach decidir', desc: 'A IA escolhe o tipo de rotina que melhor combina com você.' },

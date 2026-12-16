@@ -111,6 +111,8 @@ export interface NativePush {
   url?: string;
   /** Avisos con el mismo tag se reemplazan entre sí. */
   tag?: string;
+  /** Sólo lo usa la web. */
+  quiet?: boolean;
 }
 
 /** Manda el aviso a todos los iPhones del usuario. Borra los tokens que Apple dice que ya no sirven. */

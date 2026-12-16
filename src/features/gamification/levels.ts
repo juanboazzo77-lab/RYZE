@@ -4,7 +4,7 @@
  * Cuenta el uso de la app y también el progreso en el gimnasio (superar la marca propia).
  */
 
-export const XP = { workoutDay: 100, foodDay: 20, weighDay: 10, achievement: 50, record: 30 } as const;
+export const XP = { workoutDay: 100, foodDay: 20, weighDay: 10, achievement: 50, record: 30, firstWeek: 150 } as const;
 
 /** Marcas superadas que suman como máximo en un mismo día. */
 export const RECORDS_PER_DAY = 3;
@@ -60,6 +60,8 @@ export interface LevelDays {
   achievements: number;
   /** Marcas superadas que suman (ver `countImprovements`). */
   records: number;
+  /** Completó la "Primera semana" (ver `features/first-week`). */
+  firstWeek?: boolean;
 }
 
 export interface RecordRow {
@@ -104,6 +106,7 @@ export function levelFromDays(days: LevelDays, todayISO: string): LevelState {
       countUntil(days.food, todayISO) * XP.foodDay +
       countUntil(days.weigh, todayISO) * XP.weighDay +
       days.achievements * XP.achievement +
-      days.records * XP.record,
+      days.records * XP.record +
+      (days.firstWeek ? XP.firstWeek : 0),
   );
 }

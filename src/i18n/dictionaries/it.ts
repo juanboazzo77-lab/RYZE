@@ -1523,6 +1523,20 @@ export const it: Dictionary = {
       shortDue: 'Falla oggi',
     },
   },
+  firstWeek: {
+    title: 'La tua prima settimana',
+    reward: 'Completala e guadagna {xp} XP: arrivi al livello 2.',
+    progress: '{done} di {total}',
+    completeTitle: 'Hai completato la tua prima settimana!',
+    completeBody: 'Hai guadagnato {xp} XP. Continua così: sei sulla strada giusta.',
+    steps: {
+      plan: 'Crea la tua scheda con l’IA',
+      train: 'Fai il tuo primo allenamento',
+      food: 'Registra i tuoi pasti in 3 giorni diversi ({n}/{goal})',
+      weigh: 'Pesati di nuovo un altro giorno ({n}/{goal})',
+      return: 'Usa l’app in 3 giorni diversi ({n}/{goal})',
+    },
+  },
   season: {
     message: 'Goditi le feste senza mollare l’allenamento.',
     happyHolidays: 'Buone feste!',
@@ -1711,6 +1725,7 @@ export const it: Dictionary = {
       extraLabel: 'Altro che il coach deve sapere (facoltativo)',
       generatingPlan: 'Sto creando la tua scheda da {n} giorni…',
       generatingStay: 'Può richiedere qualche minuto. Non uscire dall’app e non bloccare il telefono finché non finisce.',
+      lostConnection: 'La connessione si è interrotta prima della fine. Se la tua scheda è stata creata riceverai una notifica; altrimenti generala di nuovo.',
       recommended: 'Consigliato',
       styles: {
         coach: { name: 'Lascia decidere al coach', desc: 'L’IA sceglie il tipo di scheda più adatto a te.' },

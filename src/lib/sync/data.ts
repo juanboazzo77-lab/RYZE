@@ -120,6 +120,8 @@ export const appDataSchema = z.object({
     /** Para el resumen del inicio. */
     sessionMinutes: z.number().int().nullable().optional(),
     daysAvailable: z.number().int().nullable().optional(),
+    /** Fecha de alta (ISO). Falta en lo guardado por versiones anteriores. */
+    createdAt: z.string().optional(),
   }),
   /** Del más nuevo al más viejo. */
   weights: z.array(weightSchema),

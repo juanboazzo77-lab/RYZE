@@ -67,3 +67,13 @@ describe('nivel en el teléfono', () => {
     expect(levelFromLocal({ ...data, levelHistory: undefined }, '2026-01-02')).toBeNull();
   });
 });
+
+describe('Primera semana', () => {
+  it('completarla suma 150 XP: justo el nivel 2', () => {
+    const none = levelFromDays({ trained: [], food: [], weigh: [], achievements: 0, records: 0 }, '2026-12-20');
+    const done = levelFromDays({ trained: [], food: [], weigh: [], achievements: 0, records: 0, firstWeek: true }, '2026-12-20');
+    expect(none.level).toBe(1);
+    expect(done.xp).toBe(150);
+    expect(done.level).toBe(2);
+  });
+});

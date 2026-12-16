@@ -23,4 +23,5 @@ export const reopenCoachConversation = remote('reopenCoachConversation');
 export const generatePlan = remote('generatePlan');
 export const acceptGeneratedPlan = remote('acceptGeneratedPlan', true);
 export const discardGeneratedPlan = remote('discardGeneratedPlan');
+export const latestPlanDraftAction = remote('latestPlanDraftAction');
 export const resolveExerciseMuscles = remote('resolveExerciseMuscles');

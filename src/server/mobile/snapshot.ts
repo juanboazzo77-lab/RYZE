@@ -97,7 +97,7 @@ export async function buildSnapshot(
   const [profile, weights, plan, recent] = await Promise.all([
     db.profile.findUnique({
       where: { id: userId },
-      select: { name: true, email: true, timezone: true, unitSystem: true, weekStart: true, locale: true, onboardingCompletedAt: true, sessionMinutes: true, daysAvailable: true },
+      select: { name: true, email: true, timezone: true, unitSystem: true, weekStart: true, locale: true, onboardingCompletedAt: true, sessionMinutes: true, daysAvailable: true, createdAt: true },
     }),
     db.weightEntry.findMany({
       orderBy: { date: 'desc' },
@@ -166,9 +166,9 @@ export async function buildSnapshot(
     ]),
   ]);
 
-  const { onboardingCompletedAt, ...shownProfile } = profile;
+  const { onboardingCompletedAt, createdAt, ...shownProfile } = profile;
   const data: AppData = {
-    profile: { ...shownProfile, needsOnboarding: onboardingCompletedAt === null },
+    profile: { ...shownProfile, createdAt: createdAt.toISOString(), needsOnboarding: onboardingCompletedAt === null },
     weights: weights.map((w) => ({ date: w.date.toISOString().slice(0, 10), weightKg: w.weightKg, note: w.note })),
     training: {
       plan: plan

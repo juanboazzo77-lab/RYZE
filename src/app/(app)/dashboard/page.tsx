@@ -8,7 +8,8 @@ import { aiConfigured } from '@/server/ai/config';
 import { getDashboardData } from '@/features/dashboard/queries';
 import { HolidayGreeting } from '@/features/season/christmas';
 import { LevelCard } from '@/features/gamification/level-card';
-import { getLevel } from '@/features/gamification/queries';
+import { getLevelAndWeek } from '@/features/gamification/queries';
+import { FirstWeekCard } from '@/features/first-week/first-week-card';
 import { isCheckinDue } from '@/features/checkin/queries';
 import { ProgressCard, WeightCard } from '@/features/dashboard/cards';
 import { TodayHero } from '@/features/dashboard/today-hero';
@@ -34,7 +35,7 @@ export default async function DashboardPage() {
   // Secuencial a propósito: DATABASE_URL usa connection_limit=1, dos $transaction
   // en paralelo se pisan en el pool (P2024).
   const data = await getDashboardData(ctx.profile);
-  const level = await getLevel(ctx.profile);
+  const { level, week } = await getLevelAndWeek(ctx.profile);
   const checkinDue = can(ctx.entitlement, 'weekly_checkin')
     ? await isCheckinDue(ctx.profile, limitsFor(ctx.entitlement).checkinEveryWeeks)
     : false;
@@ -73,6 +74,8 @@ export default async function DashboardPage() {
       </div>
 
       <LevelCard userId={ctx.userId} state={level} />
+
+      {week ? <FirstWeekCard state={week} /> : null}
 
       {ctx.gym ? <GymBrandCard gym={ctx.gym} routineCount={await countMemberRoutines(ctx.gym.gymId)} /> : null}
 

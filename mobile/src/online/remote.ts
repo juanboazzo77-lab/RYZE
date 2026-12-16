@@ -23,7 +23,7 @@ export function remoteAction<F>(
       if (changes && !result?.error) serverChanged();
       return result ?? {};
     } catch (e) {
-      return { error: failureText(e) };
+      return { error: failureText(e), ...(e instanceof RpcError && e.kind === 'offline' ? { connection: true } : {}) };
     }
   }) as unknown as F;
 }

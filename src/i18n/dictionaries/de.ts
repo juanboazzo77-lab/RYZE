@@ -1523,6 +1523,20 @@ export const de: Dictionary = {
       shortDue: 'Heute machen',
     },
   },
+  firstWeek: {
+    title: 'Deine erste Woche',
+    reward: 'Schließe sie ab und erhalte {xp} XP: Du erreichst Level 2.',
+    progress: '{done} von {total}',
+    completeTitle: 'Du hast deine erste Woche geschafft!',
+    completeBody: 'Du hast {xp} XP verdient. Weiter so: Du bist auf dem richtigen Weg.',
+    steps: {
+      plan: 'Erstelle deinen Plan mit der KI',
+      train: 'Mach dein erstes Training',
+      food: 'Trage deine Mahlzeiten an 3 verschiedenen Tagen ein ({n}/{goal})',
+      weigh: 'Wiege dich an einem anderen Tag erneut ({n}/{goal})',
+      return: 'Nutze die App an 3 verschiedenen Tagen ({n}/{goal})',
+    },
+  },
   season: {
     message: 'Genieß die Feiertage und bleib am Training.',
     happyHolidays: 'Frohe Feiertage!',
@@ -1711,6 +1725,7 @@ export const de: Dictionary = {
       extraLabel: 'Noch etwas, das der Coach wissen sollte (optional)',
       generatingPlan: 'Dein {n}-Tage-Plan wird erstellt…',
       generatingStay: 'Das kann ein paar Minuten dauern. Verlasse die App nicht und sperre dein Handy nicht, bis es fertig ist.',
+      lostConnection: 'Die Verbindung wurde unterbrochen. Wurde dein Plan erstellt, bekommst du eine Benachrichtigung; wenn nicht, erstelle ihn erneut.',
       recommended: 'Empfohlen',
       styles: {
         coach: { name: 'Coach entscheiden lassen', desc: 'Die KI wählt den Plantyp, der am besten zu dir passt.' },

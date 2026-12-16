@@ -1521,6 +1521,20 @@ export const es = {
       shortDue: 'Hacela hoy',
     },
   },
+  firstWeek: {
+    title: 'Tu primera semana',
+    reward: 'Completala y ganás {xp} XP: pasás al nivel 2.',
+    progress: '{done} de {total}',
+    completeTitle: '¡Completaste tu primera semana!',
+    completeBody: 'Ganaste {xp} XP. Seguí así: ya vas en camino.',
+    steps: {
+      plan: 'Armá tu rutina con la IA',
+      train: 'Hacé tu primer entrenamiento',
+      food: 'Anotá tus comidas en 3 días distintos ({n}/{goal})',
+      weigh: 'Volvé a pesarte otro día ({n}/{goal})',
+      return: 'Usá la app en 3 días distintos ({n}/{goal})',
+    },
+  },
   season: {
     message: 'Disfrutá las fiestas sin soltar el entrenamiento.',
     happyHolidays: '¡Felices fiestas!',
@@ -1709,6 +1723,7 @@ export const es = {
       extraLabel: 'Algo más que el coach deba saber (opcional)',
       generatingPlan: 'Armando tu rutina de {n} días…',
       generatingStay: 'Puede tardar hasta un par de minutos. No salgas de la app ni bloquees el teléfono hasta que termine.',
+      lostConnection: 'Se cortó la conexión antes de terminar. Si tu rutina se alcanzó a armar, vas a recibir un aviso; si no, generala de nuevo.',
       recommended: 'Recomendado',
       styles: {
         coach: { name: 'Que decida el coach', desc: 'La IA elige el tipo de rutina que mejor encaja con vos.' },

@@ -57,6 +57,7 @@ export const RPC_TABLE: RpcTable = {
   'coach.generatePlan': from(coach, 'generatePlan'),
   'coach.acceptGeneratedPlan': from(coach, 'acceptGeneratedPlan'),
   'coach.discardGeneratedPlan': from(coach, 'discardGeneratedPlan'),
+  'coach.latestPlanDraftAction': from(coach, 'latestPlanDraftAction'),
   'coach.resolveExerciseMuscles': from(coach, 'resolveExerciseMuscles'),
   'newPlan.screen': from(coachPages, 'newPlanScreen'),
   'memory.screen': from(coachPages, 'memoryScreen'),

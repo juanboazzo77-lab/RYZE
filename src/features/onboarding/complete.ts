@@ -1,5 +1,7 @@
 import 'server-only';
 import { requireUser } from '@/server/context';
+import { aiConfigured } from '@/server/ai/config';
+import { limitsFor } from '@/server/entitlements';
 import { forUser } from '@/server/user-db';
 import { prisma } from '@/server/db';
 import { computeTargets, ageFromBirthdate } from '@/lib/nutrition/targets';
@@ -17,7 +19,7 @@ export async function completeOnboarding(raw: OnboardingPayload): Promise<Comple
   if (!parsed.success) return { error: 'INVALID' };
   const data = parsed.data;
 
-  const { userId, profile } = await requireUser();
+  const { userId, profile, entitlement } = await requireUser();
   const db = forUser(userId);
 
   const birthdate = new Date(`${data.birthdate}T00:00:00Z`);
@@ -181,5 +183,7 @@ export async function completeOnboarding(raw: OnboardingPayload): Promise<Comple
     return { next: '/settings/goals' };
   }
 
+  // La primera rutina se arma sola: es lo que más hace volver. Si la IA no está disponible para esta cuenta, va al inicio.
+  if (aiConfigured() && limitsFor(entitlement).aiPlansPerMonth > 0) return { next: '/coach/new-plan?auto=1' };
   return { next: '/dashboard' };
 }

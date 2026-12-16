@@ -1523,6 +1523,20 @@ export const en: Dictionary = {
       shortDue: 'Do it today',
     },
   },
+  firstWeek: {
+    title: 'Your first week',
+    reward: 'Finish it and earn {xp} XP: you reach level 2.',
+    progress: '{done} of {total}',
+    completeTitle: 'You finished your first week!',
+    completeBody: 'You earned {xp} XP. Keep it up: you are on your way.',
+    steps: {
+      plan: 'Build your routine with AI',
+      train: 'Do your first workout',
+      food: 'Log your meals on 3 different days ({n}/{goal})',
+      weigh: 'Weigh in again on another day ({n}/{goal})',
+      return: 'Use the app on 3 different days ({n}/{goal})',
+    },
+  },
   season: {
     message: 'Enjoy the holidays and keep training.',
     happyHolidays: 'Happy holidays!',
@@ -1710,6 +1724,7 @@ export const en: Dictionary = {
       extraLabel: 'Anything else the coach should know (optional)',
       generatingPlan: 'Building your {n}-day routine…',
       generatingStay: 'It can take up to a couple of minutes. Please don’t leave the app or lock your phone until it finishes.',
+      lostConnection: 'The connection dropped before it finished. If your routine got built you will get a notification; if not, generate it again.',
       recommended: 'Recommended',
       styles: {
         coach: { name: 'Let the coach decide', desc: 'The AI picks the routine type that fits you best.' },
