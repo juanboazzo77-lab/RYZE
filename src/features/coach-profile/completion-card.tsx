@@ -1,4 +1,5 @@
 import { getT } from '@/i18n/server';
+import { COACH_NUDGE_MIN_AGE_DAYS } from '@/lib/account-age';
 import { CoachProfileNudgeView } from './nudge-view';
 
 /**
@@ -11,12 +12,15 @@ export async function CoachProfileNudge({
   pct,
   onboarded,
   hasAccess,
+  ageDays,
 }: {
   pct: number;
   onboarded: boolean;
   hasAccess: boolean;
+  /** Días desde el alta: el primer día no se le dice que respondió el 0 %. */
+  ageDays: number;
 }) {
-  if (!onboarded) return null;
+  if (!onboarded || ageDays < COACH_NUDGE_MIN_AGE_DAYS) return null;
   if (hasAccess && pct >= 80) return null;
 
   const { t } = await getT();

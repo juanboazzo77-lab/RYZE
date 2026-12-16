@@ -9,6 +9,7 @@ import { DescribeTab, PhotoTab, ScanTab, type EstimateItem } from '@/features/nu
 import { FoodResultList, QuantityView } from '@/features/nutrition/food-pick';
 import { FoodTabsList, FULL_SCREEN_CLOSE, FULL_SCREEN_DIALOG, isFullScreenTab } from '@/features/nutrition/food-tabs-list';
 import { ManualTab } from '@/features/nutrition/manual-tab';
+import { initialFoodTab, rememberFoodTab } from '@/features/nutrition/food-tab-memory';
 import type { CreateFoodInput } from '@/features/nutrition/schema';
 import type { Dictionary } from '@/i18n';
 import { useContentNames } from '@/lib/content-i18n/use-content-names';
@@ -63,7 +64,11 @@ export function AddFoodSheet({
   const [picked, setPicked] = useState<Picked | null>(null);
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<string>(initialTab);
+  const [tab, setTabState] = useState<string>(initialTab === 'search' ? initialFoodTab() : initialTab);
+  const setTab = (next: string) => {
+    setTabState(next);
+    rememberFoodTab(next);
+  };
   const [prefill, setPrefill] = useState<{ name?: string; barcode?: string }>({});
   const online = useOnline();
   const full = !picked && isFullScreenTab(tab);
@@ -171,7 +176,12 @@ export function AddFoodSheet({
                 </div>
                 {query.trim().length >= 2 ? (
                   results.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-muted-foreground">{td.noResults}</p>
+                    nutrition.foods.length === 0 ? (
+                      // La biblioteca todavía se está bajando: no es que no exista.
+                      <p className="py-6 text-center text-sm text-muted-foreground">{s.onlineLoading}</p>
+                    ) : (
+                      <p className="py-6 text-center text-sm text-muted-foreground">{td.noResults}</p>
+                    )
                   ) : (
                     <FoodResultList foods={results} per100={td.per100} onPick={(food) => setPicked({ food })} />
                   )

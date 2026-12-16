@@ -19,6 +19,8 @@ import { cn } from '@/lib/utils';
 import { guessPrimary, inferSecondary, summarizeVolume } from '@/lib/training/volume';
 import { WeeklyVolume } from '@/features/training/weekly-volume';
 import { widenReps, type PlanDraft, type NutritionDraft } from './plan-schema';
+import { GeneratingView } from './generating-view';
+import { trackFunnel } from '@/features/ads/meta';
 import { DAY_OPTIONS, stylesForDays, type PlanStyle } from './plan-styles';
 import {
   acceptGeneratedPlan,
@@ -70,6 +72,8 @@ export function NewPlanFlow({
     setGenFailed(null);
     chosen.current = opts ?? {};
     const knownDraftId = draft?.generationId ?? null;
+    const startedAt = Date.now();
+    trackFunnel('plan_generacion_iniciada');
     start(async () => {
       let res: Awaited<ReturnType<typeof generatePlan>> | null = null;
       try {
@@ -93,6 +97,8 @@ export function NewPlanFlow({
           toast.error(tp.lostConnection);
         }
       } else if (res.ok && res.data) {
+        trackFunnel('plan_generacion_terminada', { segundos_que_tardo: Math.round((Date.now() - startedAt) / 1000) });
+        trackFunnel('plan_mostrado');
         setDraft(res.data);
         setUsed((n) => n + 1);
       } else {
@@ -230,17 +236,7 @@ function PlanWizard({
   const [extra, setExtra] = useState('');
   const [sportDays, setSportDays] = useState<string | null>(null);
 
-  if (pending) {
-    return (
-      <div className="flex flex-col items-center gap-3 py-16 text-center">
-        <Loader2 className="size-8 animate-spin text-primary" />
-        <p className="text-sm font-medium">
-          {interpolate(tp.generatingPlan, { n: generatingDays ?? days ?? '' })}
-        </p>
-        <p className="max-w-xs text-xs text-muted-foreground">{tp.generatingStay}</p>
-      </div>
-    );
-  }
+  if (pending) return <GeneratingView days={generatingDays ?? days ?? defaultDays} />;
 
   const usageLine = (
     <p className="text-xs text-muted-foreground tabular-nums">

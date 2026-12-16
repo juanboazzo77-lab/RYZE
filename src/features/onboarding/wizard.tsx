@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
+import { trackFunnel } from '@/features/ads/meta';
 import { toast } from 'sonner';
 import { Dumbbell, Salad, Sparkles, Target, User, UtensilsCrossed } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -111,6 +112,7 @@ export function OnboardingWizard({
   const [intro, setIntro] = useState(true);
   const [referralCode, setReferralCode] = useState('');
   const [step, setStep] = useState(0);
+  useEffect(() => trackFunnel('onboarding_iniciado'), []);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
 
@@ -204,6 +206,7 @@ export function OnboardingWizard({
   function next() {
     if (!validateStep()) return;
     setErrors({});
+    trackFunnel('onboarding_paso_completado', { numero_de_paso: step + 1 });
     setStep((s) => Math.min(s + 1, STEP_KEYS.length - 1));
   }
   function back() {

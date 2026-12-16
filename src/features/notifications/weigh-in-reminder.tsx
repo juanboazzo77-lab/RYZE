@@ -52,10 +52,8 @@ export function WeighInReminder() {
         const { LocalNotifications } = await import('@capacitor/local-notifications');
         const status = await getWeighInStatus();
 
-        let perm = await LocalNotifications.checkPermissions();
-        if (status.enabled && (perm.display === 'prompt' || perm.display === 'prompt-with-rationale')) {
-          perm = await LocalNotifications.requestPermissions();
-        }
+        // El permiso se pide en la tarjeta del inicio (con su explicación), no al abrir la app.
+        const perm = await LocalNotifications.checkPermissions();
         if (perm.display !== 'granted') return;
 
         // Se empieza de cero: cancela lo pendiente y saca de la pantalla lo que ya se mostró.

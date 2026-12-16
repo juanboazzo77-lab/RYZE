@@ -59,6 +59,39 @@ async function log(event: string, opts: { value?: number; currency?: string; par
   }
 }
 
+/**
+ * Eventos del embudo (registro, rutina, avisos, primer uso). Sin datos de la persona: sólo el nombre del evento y, a lo
+ * sumo, un número de paso o de segundos. Los nombres están en español a propósito (así se ven en Meta).
+ */
+export type FunnelEvent =
+  | 'onboarding_iniciado'
+  | 'onboarding_paso_completado'
+  | 'plan_generacion_iniciada'
+  | 'plan_generacion_terminada'
+  | 'plan_mostrado'
+  | 'push_permiso_pedido'
+  | 'push_permiso_aceptado'
+  | 'primer_entreno_completado'
+  | 'primera_comida_registrada';
+
+export function trackFunnel(event: FunnelEvent, params?: Record<string, string | number>): void {
+  if (!available()) return;
+  void log(event, params ? { params: Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) } : {});
+}
+
+/** Una vez por cuenta y por teléfono (para los "primer…"). */
+export function trackFunnelOnce(userId: string, event: FunnelEvent): void {
+  if (!available()) return;
+  try {
+    const key = `forza_meta_${event}_${userId}`;
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+  } catch {
+    return;
+  }
+  trackFunnel(event);
+}
+
 const REGISTRATION_FLAG = (userId: string) => `forza_meta_registered_${userId}`;
 /** Una cuenta se cuenta como registro nuevo sólo si se creó hace poco: reinstalar la app no suma registros. */
 const NEW_ACCOUNT_DAYS = 3;

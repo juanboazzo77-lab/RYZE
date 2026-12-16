@@ -10,6 +10,7 @@ import { nextBookingFor } from '@/server/gym-classes';
 import { listActiveMessages } from '@/server/gym-messages';
 import { countMemberRoutines } from '@/server/gym-routines';
 import { isCheckinDue } from '@/features/checkin/queries';
+import { accountAgeDays, COACH_NUDGE_MIN_AGE_DAYS } from '@/lib/account-age';
 import { getCoachProfileCompletion } from '@/features/coach-profile/queries';
 import { trialDaysLeft, trialState } from '@/features/gym/trial';
 import { getUpcomingCompetitions } from '@/features/sports/queries';
@@ -56,7 +57,10 @@ export async function homeExtras() {
           priority: competition.priority,
         }
       : null,
-    coachNudge: profile.onboardingCompletedAt && !(hasCoachProfile && pct >= 80) ? { pct, hasAccess: hasCoachProfile } : null,
+    coachNudge:
+      profile.onboardingCompletedAt && accountAgeDays(profile.createdAt) >= COACH_NUDGE_MIN_AGE_DAYS && !(hasCoachProfile && pct >= 80)
+        ? { pct, hasAccess: hasCoachProfile }
+        : null,
     aiReady: aiConfigured(),
   };
 }

@@ -29,6 +29,7 @@ import { DescribeTab, PhotoTab, ScanTab, type EstimateItem } from './ai-tabs';
 import { FoodResultList, QuantityView } from './food-pick';
 import { FoodTabsList, FULL_SCREEN_CLOSE, FULL_SCREEN_DIALOG, isFullScreenTab } from './food-tabs-list';
 import { ManualTab } from './manual-tab';
+import { initialFoodTab, rememberFoodTab } from './food-tab-memory';
 
 export function AddFoodDialog({
   date,
@@ -40,14 +41,18 @@ export function AddFoodDialog({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState('search');
+  const [tab, setTabState] = useState('search');
+  const setTab = (next: string) => {
+    setTabState(next);
+    rememberFoodTab(next);
+  };
   const full = isFullScreenTab(tab);
   return (
     <Dialog
       open={open}
       onOpenChange={(o) => {
         setOpen(o);
-        if (o) setTab('search');
+        if (o) setTabState(initialFoodTab());
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -158,6 +163,8 @@ function SearchTab({
   const [q, setQ] = useState('');
   const [results, setResults] = useState<FoodSearchResult[]>([]);
   const [searching, startSearch] = useTransition();
+  // Para qué término ya llegó la respuesta: mientras no coincida con lo escrito, se está buscando (no "sin resultados").
+  const [answeredFor, setAnsweredFor] = useState<string | null>(null);
   const [picked, setPicked] = useState<FoodSearchResult | null>(null);
 
   useEffect(() => {
@@ -173,6 +180,7 @@ function SearchTab({
         } catch {
           setResults([]);
         }
+        setAnsweredFor(term);
       });
     }, 300);
     return () => clearTimeout(h);
@@ -201,7 +209,7 @@ function SearchTab({
           className="h-12 rounded-xl pl-10 text-base"
         />
       </div>
-      {searching ? (
+      {searching || (q.trim().length >= 2 && answeredFor !== q.trim()) ? (
         <div className="flex justify-center py-6 text-muted-foreground">
           <Loader2 className="size-5 animate-spin" />
         </div>

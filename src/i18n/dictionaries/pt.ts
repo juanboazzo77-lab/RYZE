@@ -1266,6 +1266,7 @@ export const pt: Dictionary = {
     genericError: 'Não foi possível completar a ação',
   },
   notifications: {
+    ask: { title: 'Ative os avisos', body: 'Avisamos no dia de cada treino e quando chegar a revisão semanal. Sem spam.', cta: 'Ativar avisos', later: 'Agora não' },
     title: 'Notificações',
     subtitle: 'Ative as notificações push e escolha quais lembretes você quer receber.',
     reminderDay: 'Dia do lembrete',
@@ -1724,7 +1725,9 @@ export const pt: Dictionary = {
       changeDays: 'Mudar os dias',
       extraLabel: 'Algo mais que o coach deva saber (opcional)',
       generatingPlan: 'Montando sua rotina de {n} dias…',
-      generatingStay: 'Pode levar até alguns minutos. Não saia do app nem bloqueie o celular até terminar.',
+      generatingPlanNoDays: 'Montando sua rotina…',
+      generatingSteps: ['Lendo seu perfil e seu objetivo', 'Escolhendo os exercícios de cada dia', 'Distribuindo as séries da semana', 'Ajustando calorias e macros', 'Últimos detalhes da sua rotina'],
+      generatingStay: 'Você pode sair do app: a rotina fica salva e aparece aqui quando voltar (avisamos se os avisos estiverem ativados).',
       lostConnection: 'A conexão caiu antes de terminar. Se sua rotina chegou a ser montada, você receberá um aviso; se não, gere de novo.',
       recommended: 'Recomendado',
       styles: {

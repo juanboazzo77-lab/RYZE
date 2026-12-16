@@ -8,6 +8,7 @@ import { aiConfigured } from '@/server/ai/config';
 import { getDashboardData } from '@/features/dashboard/queries';
 import { HolidayGreeting } from '@/features/season/christmas';
 import { LevelCard } from '@/features/gamification/level-card';
+import { accountAgeDays } from '@/lib/account-age';
 import { getLevelAndWeek } from '@/features/gamification/queries';
 import { FirstWeekCard } from '@/features/first-week/first-week-card';
 import { isCheckinDue } from '@/features/checkin/queries';
@@ -93,6 +94,7 @@ export default async function DashboardPage() {
         pct={data.coachProfilePct}
         onboarded={Boolean(ctx.profile.onboardingCompletedAt)}
         hasAccess={can(ctx.entitlement, 'coach_profile')}
+        ageDays={accountAgeDays(ctx.profile.createdAt)}
       />
 
       {!data.hasPlan ? <FirstPlanCard t={t} aiReady={aiConfigured()} /> : null}

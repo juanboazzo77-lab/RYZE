@@ -66,11 +66,9 @@ export function DeviceReminders() {
       const wants = (k: keyof typeof plan.enabled) => plan.enabled[k] !== false;
       const anyEnabled = (['WORKOUT_TODAY', 'STREAK', 'PROTEIN_GOAL', 'LOG_MEALS', 'WEEKLY_CHECKIN'] as const).some(wants);
 
-      let perm = await LocalNotifications.checkPermissions();
-      if (anyEnabled && (perm.display === 'prompt' || perm.display === 'prompt-with-rationale')) {
-        perm = await LocalNotifications.requestPermissions();
-      }
-      if (perm.display !== 'granted') return;
+      // El permiso se pide en la tarjeta del inicio (con su explicación), no al abrir la app.
+      const perm = await LocalNotifications.checkPermissions();
+      if (!anyEnabled || perm.display !== 'granted') return;
 
       // Se empieza de cero: cancela lo pendiente y saca de la pantalla lo que ya se mostró.
       await LocalNotifications.cancel({ notifications: ALL_IDS.map((id) => ({ id })) });

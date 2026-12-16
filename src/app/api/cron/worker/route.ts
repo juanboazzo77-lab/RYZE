@@ -9,6 +9,7 @@ import { limitsFor, withGymAccess } from '@/server/entitlements';
 import { memberHasGymAccess } from '@/features/gym/trial';
 import { deliverDueNotifications } from '@/server/notify-due';
 import { computeNudges } from '@/server/nudges';
+import { accountAgeDays, CHECKIN_MIN_AGE_DAYS } from '@/lib/account-age';
 
 /**
  * Worker de notificaciones. Pensado para Vercel Cron (corre 1 vez por día —
@@ -100,7 +101,8 @@ export async function GET(req: NextRequest) {
 
     const gymAccess = (u.gymMembership?.status === 'ACTIVE' && memberHasGymAccess(u.gymMembership)) || u.webSubscription?.status === 'AUTHORIZED';
     const ent = u.entitlement && gymAccess ? withGymAccess(u.entitlement) : u.entitlement;
-    if (ent && limitsFor(ent).features.weekly_checkin) {
+    // Nada de revisión semanal en la primera semana de la cuenta.
+    if (ent && limitsFor(ent).features.weekly_checkin && accountAgeDays(u.entitlement?.createdAt) >= CHECKIN_MIN_AGE_DAYS) {
       const cp = prefByKind.get('WEEKLY_CHECKIN');
       if ((cp?.enabled ?? true) && (await maybeCheckinReminder(u, cp?.dayOfWeek ?? 1))) {
         created++;

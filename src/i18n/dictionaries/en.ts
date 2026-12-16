@@ -1266,6 +1266,7 @@ export const en: Dictionary = {
     genericError: 'Could not complete the action',
   },
   notifications: {
+    ask: { title: 'Turn on reminders', body: 'We remind you on each workout day and when your weekly review is due. No spam.', cta: 'Turn on', later: 'Not now' },
     title: 'Notifications',
     subtitle: 'Turn on push notifications and pick which reminders you want.',
     reminderDay: 'Reminder day',
@@ -1723,7 +1724,9 @@ export const en: Dictionary = {
       changeDays: 'Change days',
       extraLabel: 'Anything else the coach should know (optional)',
       generatingPlan: 'Building your {n}-day routine…',
-      generatingStay: 'It can take up to a couple of minutes. Please don’t leave the app or lock your phone until it finishes.',
+      generatingPlanNoDays: 'Building your routine…',
+      generatingSteps: ['Reading your profile and goal', 'Choosing the exercises for each day', 'Spreading the sets across the week', 'Adjusting calories and macros', 'Final touches on your routine'],
+      generatingStay: 'You can leave the app: your routine is saved and you will see it here when you come back (we will notify you if notifications are on).',
       lostConnection: 'The connection dropped before it finished. If your routine got built you will get a notification; if not, generate it again.',
       recommended: 'Recommended',
       styles: {

@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Capacitor } from '@capacitor/core';
 import { saveDeviceToken } from './device-token-actions';
+import { NOTIFICATIONS_GRANTED_EVENT } from './reminder-events';
 
 /**
  * Avisos remotos (APNs) en la app de iPhone: pide permiso, registra el teléfono en el servidor y abre
@@ -12,6 +13,13 @@ import { saveDeviceToken } from './device-token-actions';
  */
 export function NativePush() {
   const router = useRouter();
+  // Sube cuando la persona acepta los avisos desde la tarjeta del inicio.
+  const [granted, setGranted] = useState(0);
+  useEffect(() => {
+    const on = () => setGranted((n) => n + 1);
+    window.addEventListener(NOTIFICATIONS_GRANTED_EVENT, on);
+    return () => window.removeEventListener(NOTIFICATIONS_GRANTED_EVENT, on);
+  }, []);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'ios') return;
@@ -23,8 +31,8 @@ export function NativePush() {
     void (async () => {
       try {
         const { PushNotifications } = await import('@capacitor/push-notifications');
-        let perm = await PushNotifications.checkPermissions();
-        if (perm.receive === 'prompt') perm = await PushNotifications.requestPermissions();
+        // El permiso se pide en la tarjeta del inicio (con su explicación), no al abrir la app.
+        const perm = await PushNotifications.checkPermissions();
         if (perm.receive !== 'granted' || cancelled) return;
 
         handles.push(
@@ -49,7 +57,7 @@ export function NativePush() {
       cancelled = true;
       for (const h of handles) void h.remove();
     };
-  }, [router]);
+  }, [router, granted]);
 
   return null;
 }

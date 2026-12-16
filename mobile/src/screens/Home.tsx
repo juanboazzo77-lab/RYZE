@@ -21,7 +21,9 @@ import type { AppData } from '@/lib/sync/data';
 import { dashboardFromLocal } from '@/lib/sync/dashboard';
 import { levelAndWeekFromLocal } from '@/lib/sync/level';
 import { FirstWeekCard } from '@/features/first-week/first-week-card';
+import { NotificationsAsk } from '@/features/notifications/notifications-ask';
 import type { Draft } from '@/lib/sync/workout';
+import { trackFunnelOnce } from '@/features/ads/meta';
 import { useHomeExtras } from '../use-home-extras';
 import { useNow } from '../use-now';
 
@@ -51,6 +53,12 @@ export function Home({
   const greeting =
     part === 'morning' ? t.dashboard.greetingMorning : part === 'afternoon' ? t.dashboard.greetingAfternoon : t.dashboard.greetingEvening;
   const gym = extras?.gym ?? null;
+  const hasTrained = (data.trainedDays?.length ?? 0) > 0;
+  const hasFood = (data.levelHistory?.food.length ?? 0) + (data.nutrition?.entries.length ?? 0) > 0;
+  useEffect(() => {
+    if (hasTrained) trackFunnelOnce(userId, 'primer_entreno_completado');
+    if (hasFood) trackFunnelOnce(userId, 'primera_comida_registrada');
+  }, [hasTrained, hasFood, userId]);
   const levelAndWeek = levelAndWeekFromLocal(data, summary.todayISO);
   const level = levelAndWeek?.level ?? null;
   const week = levelAndWeek?.week ?? null;
@@ -84,6 +92,8 @@ export function Home({
       {level ? <LevelCard userId={userId} state={level} /> : null}
 
       {week ? <FirstWeekCard state={week} /> : null}
+
+      <NotificationsAsk hasPlan={summary.hasPlan} />
 
       {gym ? <GymBrandCard gym={gym} routineCount={gym.routineCount} /> : null}
       {gym?.trial ? <GymTrialCard gymName={gym.name} gymCode={null} state={gym.trial.state} daysLeft={gym.trial.daysLeft} storeApp /> : null}

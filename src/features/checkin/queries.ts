@@ -1,4 +1,5 @@
 import 'server-only';
+import { accountAgeDays, CHECKIN_MIN_AGE_DAYS } from '@/lib/account-age';
 import { DateTime } from 'luxon';
 import type { Profile, WeeklyCheckin } from '@prisma/client';
 import { forUser } from '@/server/user-db';
@@ -361,6 +362,8 @@ export async function getCheckinStatus(profile: Profile, everyWeeks = 1): Promis
  * todavía no hizo el check-in de la semana en curso.
  */
 export async function isCheckinDue(profile: Profile, everyWeeks = 1): Promise<boolean> {
+  // El primer día no hay una semana para revisar.
+  if (accountAgeDays(profile.createdAt) < CHECKIN_MIN_AGE_DAYS) return false;
   const st = await getCheckinStatus(profile, everyWeeks);
   return !st.done && st.enabled && st.dayReached;
 }

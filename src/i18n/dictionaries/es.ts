@@ -1264,6 +1264,7 @@ export const es = {
     genericError: 'No se pudo completar la acción',
   },
   notifications: {
+    ask: { title: 'Activá los avisos', body: 'Te avisamos el día de cada entrenamiento y cuando toque la revisión semanal. Sin spam.', cta: 'Activar avisos', later: 'Ahora no' },
     title: 'Notificaciones',
     subtitle: 'Activá las notificaciones push y elegí qué recordatorios querés recibir.',
     reminderDay: 'Día del recordatorio',
@@ -1722,7 +1723,9 @@ export const es = {
       changeDays: 'Cambiar los días',
       extraLabel: 'Algo más que el coach deba saber (opcional)',
       generatingPlan: 'Armando tu rutina de {n} días…',
-      generatingStay: 'Puede tardar hasta un par de minutos. No salgas de la app ni bloquees el teléfono hasta que termine.',
+      generatingPlanNoDays: 'Armando tu rutina…',
+      generatingSteps: ['Leyendo tu perfil y tu objetivo', 'Eligiendo los ejercicios de cada día', 'Distribuyendo las series de la semana', 'Ajustando las calorías y los macros', 'Últimos detalles de tu rutina'],
+      generatingStay: 'Podés salir de la app: la rutina queda guardada y la ves acá cuando vuelvas (te avisamos si tenés los avisos activados).',
       lostConnection: 'Se cortó la conexión antes de terminar. Si tu rutina se alcanzó a armar, vas a recibir un aviso; si no, generala de nuevo.',
       recommended: 'Recomendado',
       styles: {

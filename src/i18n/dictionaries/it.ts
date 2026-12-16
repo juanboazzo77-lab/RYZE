@@ -1266,6 +1266,7 @@ export const it: Dictionary = {
     genericError: 'Impossibile completare l’azione',
   },
   notifications: {
+    ask: { title: 'Attiva gli avvisi', body: 'Ti avvisiamo nel giorno di ogni allenamento e quando è il momento della revisione settimanale. Niente spam.', cta: 'Attiva gli avvisi', later: 'Non ora' },
     title: 'Notifiche',
     subtitle: 'Attiva le notifiche push e scegli quali promemoria vuoi ricevere.',
     reminderDay: 'Giorno del promemoria',
@@ -1724,7 +1725,9 @@ export const it: Dictionary = {
       changeDays: 'Cambia i giorni',
       extraLabel: 'Altro che il coach deve sapere (facoltativo)',
       generatingPlan: 'Sto creando la tua scheda da {n} giorni…',
-      generatingStay: 'Può richiedere qualche minuto. Non uscire dall’app e non bloccare il telefono finché non finisce.',
+      generatingPlanNoDays: 'Sto creando la tua scheda…',
+      generatingSteps: ['Lettura del tuo profilo e del tuo obiettivo', 'Scelta degli esercizi di ogni giorno', 'Distribuzione delle serie nella settimana', 'Regolazione di calorie e macro', 'Ultimi dettagli della tua scheda'],
+      generatingStay: 'Puoi uscire dall’app: la scheda resta salvata e la trovi qui quando torni (ti avvisiamo se le notifiche sono attive).',
       lostConnection: 'La connessione si è interrotta prima della fine. Se la tua scheda è stata creata riceverai una notifica; altrimenti generala di nuovo.',
       recommended: 'Consigliato',
       styles: {

@@ -1266,6 +1266,7 @@ export const de: Dictionary = {
     genericError: 'Aktion konnte nicht abgeschlossen werden',
   },
   notifications: {
+    ask: { title: 'Erinnerungen aktivieren', body: 'Wir erinnern dich am Tag jedes Trainings und wenn die Wochenübersicht fällig ist. Kein Spam.', cta: 'Aktivieren', later: 'Jetzt nicht' },
     title: 'Benachrichtigungen',
     subtitle: 'Aktiviere Push-Benachrichtigungen und wähle, welche Erinnerungen du erhalten möchtest.',
     reminderDay: 'Tag der Erinnerung',
@@ -1724,7 +1725,9 @@ export const de: Dictionary = {
       changeDays: 'Tage ändern',
       extraLabel: 'Noch etwas, das der Coach wissen sollte (optional)',
       generatingPlan: 'Dein {n}-Tage-Plan wird erstellt…',
-      generatingStay: 'Das kann ein paar Minuten dauern. Verlasse die App nicht und sperre dein Handy nicht, bis es fertig ist.',
+      generatingPlanNoDays: 'Dein Plan wird erstellt…',
+      generatingSteps: ['Dein Profil und dein Ziel lesen', 'Übungen für jeden Tag auswählen', 'Sätze über die Woche verteilen', 'Kalorien und Makros anpassen', 'Letzte Details deines Plans'],
+      generatingStay: 'Du kannst die App verlassen: Der Plan wird gespeichert und ist hier, wenn du zurückkommst (wir benachrichtigen dich, wenn Mitteilungen aktiv sind).',
       lostConnection: 'Die Verbindung wurde unterbrochen. Wurde dein Plan erstellt, bekommst du eine Benachrichtigung; wenn nicht, erstelle ihn erneut.',
       recommended: 'Empfohlen',
       styles: {

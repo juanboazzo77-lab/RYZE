@@ -1266,6 +1266,7 @@ export const fr: Dictionary = {
     genericError: 'Impossible de terminer l’action',
   },
   notifications: {
+    ask: { title: 'Activez les rappels', body: 'Nous vous prévenons le jour de chaque entraînement et quand le bilan hebdomadaire arrive. Sans spam.', cta: 'Activer', later: 'Pas maintenant' },
     title: 'Notifications',
     subtitle: 'Activez les notifications push et choisissez les rappels que vous voulez recevoir.',
     reminderDay: 'Jour du rappel',
@@ -1724,7 +1725,9 @@ export const fr: Dictionary = {
       changeDays: 'Changer les jours',
       extraLabel: 'Autre chose que le coach doit savoir (facultatif)',
       generatingPlan: 'Création de votre routine de {n} jours…',
-      generatingStay: 'Cela peut prendre quelques minutes. Ne quittez pas l’app et ne verrouillez pas votre téléphone avant la fin.',
+      generatingPlanNoDays: 'Création de votre routine…',
+      generatingSteps: ['Lecture de votre profil et de votre objectif', 'Choix des exercices de chaque jour', 'Répartition des séries sur la semaine', 'Ajustement des calories et des macros', 'Derniers détails de votre routine'],
+      generatingStay: 'Vous pouvez quitter l’app : la routine est enregistrée et vous la retrouverez ici à votre retour (nous vous prévenons si les notifications sont activées).',
       lostConnection: 'La connexion a été coupée avant la fin. Si votre routine a été créée, vous recevrez une notification ; sinon, générez-la à nouveau.',
       recommended: 'Recommandé',
       styles: {
