@@ -10,8 +10,9 @@ import { AppTrackingTransparency } from '@capgo/capacitor-app-tracking-transpare
  * misma web la cargan versiones viejas de la app que no lo tienen, y ahí no hace nada (nunca rompe).
  *
  * Privacidad: no se manda nada que identifique a la persona ni de su salud (ni mail, ni nombre, ni datos del plan).
- * Sólo el nombre del evento y, en las suscripciones, el importe. Y no arranca nada hasta que la persona respondió el
- * aviso de seguimiento de Apple (ATT); si lo rechaza, Meta sólo recibe datos agregados, sin identificador publicitario.
+ * Sólo el nombre del evento y, en las suscripciones, el importe. Se pide el aviso de seguimiento de Apple (ATT) antes de
+ * arrancar; el identificador publicitario sólo se manda si la persona lo permite. Si lo rechaza, o todavía no respondió,
+ * el SDK arranca igual pero sin seguimiento: Meta recibe los eventos como datos agregados, sin identificador publicitario.
  */
 
 function available(): boolean {
@@ -22,24 +23,116 @@ function available(): boolean {
   );
 }
 
+type Att = 'authorized' | 'denied' | 'restricted' | 'notDetermined' | 'unavailable';
+
+/**
+ * Cuánto se espera la respuesta al aviso de Apple antes de arrancar el SDK sin seguimiento. Apple sólo muestra el aviso
+ * con la app activa en pantalla: si no se puede mostrar, la respuesta no llega nunca, y antes el SDK quedaba mudo para
+ * siempre (era la causa más probable de que Meta no recibiera ningún evento).
+ */
+const ATT_WAIT_MS = 8000;
+/** Si el aviso no llegó a mostrarse (estado sin definir), se vuelve a pedir cuando la app vuelve a estar a la vista. */
+const ATT_MAX_RETRIES = 3;
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+async function attStatus(): Promise<Att> {
+  if (!Capacitor.isPluginAvailable('AppTrackingTransparency')) return 'unavailable';
+  try {
+    return (await AppTrackingTransparency.getStatus()).status as Att;
+  } catch {
+    return 'unavailable';
+  }
+}
+
+/** Aplica la respuesta de Apple: con "permitir", el SDK manda el identificador publicitario; sin él, sólo datos agregados. */
+async function applyTracking(status: Att) {
+  try {
+    if (status === 'authorized') await FacebookAnalytics.enableAdvertiserTracking();
+    else await FacebookAnalytics.disableAdvertiserTracking();
+  } catch (e) {
+    console.warn('[meta] no se pudo aplicar el seguimiento', e);
+  }
+}
+
+/** Manda un evento directo al plugin (sin pasar por startMeta, que lo está usando para arrancar). */
+async function rawLog(event: string, params?: Record<string, string>) {
+  try {
+    await FacebookAnalytics.logEvent({ event, ...(params ? { params } : {}) });
+  } catch {
+    // Sin el evento no se pierde nada importante.
+  }
+}
+
+function whenVisible(): Promise<void> {
+  if (typeof document === 'undefined' || document.visibilityState === 'visible') return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', done);
+      resolve();
+    };
+    document.addEventListener('visibilitychange', done);
+  });
+}
+
 let started: Promise<boolean> | null = null;
 
-/** Pide el permiso de seguimiento de Apple y arranca el SDK de Meta (activa la app: así se cuenta la instalación). */
+/**
+ * Arranca el SDK de Meta (activa la app: así se cuenta la instalación) después de pedir el permiso de seguimiento de
+ * Apple. El SDK arranca SIEMPRE: si la persona no respondió (el aviso no se mostró o sigue abierto), arranca sin
+ * seguimiento publicitario y, cuando responda, se actualiza. Un fallo del aviso ya no deja al SDK mudo.
+ */
 export function startMeta(): Promise<boolean> {
   if (!available()) return Promise.resolve(false);
   started ??= (async () => {
     try {
-      let allowed = false;
-      if (Capacitor.isPluginAvailable('AppTrackingTransparency')) {
-        const { status } = await AppTrackingTransparency.requestPermission();
-        allowed = status === 'authorized';
+      const before = await attStatus();
+      let status: Att = before;
+      let pending: Promise<Att> | null = null;
+      if (before === 'notDetermined') {
+        pending = AppTrackingTransparency.requestPermission().then(
+          (r) => r.status as Att,
+          () => 'notDetermined' as Att,
+        );
+        const first = await Promise.race([pending, sleep(ATT_WAIT_MS).then(() => 'timeout' as const)]);
+        if (first === 'timeout') {
+          status = 'notDetermined';
+        } else {
+          status = first;
+          pending = null;
+        }
       }
-      if (allowed) await FacebookAnalytics.enableAdvertiserTracking();
-      else await FacebookAnalytics.disableAdvertiserTracking();
+      await applyTracking(status);
       await FacebookAnalytics.initAppEvents();
+
+      // Diagnóstico en Meta: cómo estaba el permiso al abrir, y si la persona lo aceptó después de verlo.
+      void rawLog('att_estado', { estado: before });
+      if (before === 'notDetermined') void rawLog('att_permiso_pedido');
+      if (before === 'notDetermined' && status === 'authorized') void rawLog('att_permiso_aceptado');
+
+      // El aviso sigue abierto (o no llegó a mostrarse): se actualiza apenas haya respuesta.
+      if (status === 'notDetermined') {
+        void (async () => {
+          let answer: Att = pending ? await pending : 'notDetermined';
+          for (let i = 0; i < ATT_MAX_RETRIES && answer === 'notDetermined'; i++) {
+            await whenVisible();
+            await sleep(1500);
+            answer = await AppTrackingTransparency.requestPermission().then(
+              (r) => r.status as Att,
+              () => 'notDetermined' as Att,
+            );
+          }
+          if (answer !== 'notDetermined') {
+            await applyTracking(answer);
+            if (answer === 'authorized') void rawLog('att_permiso_aceptado');
+          }
+        })();
+      }
       return true;
     } catch (e) {
       console.warn('[meta] no se pudo iniciar', e);
+      started = null; // se vuelve a intentar con el próximo evento
       return false;
     }
   })();

@@ -99,6 +99,9 @@
 	<false/>
 	<key>FacebookAutoLogAppEventsEnabled</key>
 	<false/>
+	<!-- El identificador publicitario sólo se manda si la persona lo permite en el aviso de seguimiento (ATT). -->
+	<key>FacebookAdvertiserIDCollectionEnabled</key>
+	<true/>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
