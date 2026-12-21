@@ -165,7 +165,9 @@ export type FunnelEvent =
   | 'push_permiso_pedido'
   | 'push_permiso_aceptado'
   | 'primer_entreno_completado'
-  | 'primera_comida_registrada';
+  | 'primera_comida_registrada'
+  | 'oferta_mostrada'
+  | 'oferta_ver_planes';
 
 export function trackFunnel(event: FunnelEvent, params?: Record<string, string | number>): void {
   if (!available()) return;

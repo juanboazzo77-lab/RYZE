@@ -22,6 +22,7 @@ import { dashboardFromLocal } from '@/lib/sync/dashboard';
 import { levelAndWeekFromLocal } from '@/lib/sync/level';
 import { FirstWeekCard } from '@/features/first-week/first-week-card';
 import { NotificationsAsk } from '@/features/notifications/notifications-ask';
+import { PlanOfferPopup } from '@/features/plan-offer/plan-offer';
 import type { Draft } from '@/lib/sync/workout';
 import { trackFunnelOnce } from '@/features/ads/meta';
 import { useHomeExtras } from '../use-home-extras';
@@ -94,6 +95,8 @@ export function Home({
       {week ? <FirstWeekCard state={week} /> : null}
 
       <NotificationsAsk hasPlan={summary.hasPlan} />
+
+      <PlanOfferPopup userId={userId} offer={extras?.planOffer} />
 
       {gym ? <GymBrandCard gym={gym} routineCount={gym.routineCount} /> : null}
       {gym?.trial ? <GymTrialCard gymName={gym.name} gymCode={null} state={gym.trial.state} daysLeft={gym.trial.daysLeft} storeApp /> : null}

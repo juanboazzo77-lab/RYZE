@@ -1540,6 +1540,18 @@ export const es = {
     message: 'Disfrutá las fiestas sin soltar el entrenamiento.',
     happyHolidays: '¡Felices fiestas!',
   },
+  planOffer: {
+    title: "Sacale todo el provecho a Forza AI",
+    trialBody: "Estás en la prueba gratis. Días que te quedan: {n}. Elegí tu plan para no perder nada.",
+    endedBody: "Tu prueba gratis terminó. Elegí un plan para seguir con tu entrenador con IA.",
+    benefits: ["Rutinas y planes de comidas hechos a tu medida", "Un coach que conoce tus datos y te responde", "Ajustes según cómo vas avanzando"],
+    cta: "Ver planes",
+    later: "Ahora no",
+    notify: "Avisarme de planes y ofertas con una notificación",
+    notifyDenied: "Activá las notificaciones de Forza AI en los Ajustes del teléfono.",
+    notifTitle: "Tu entrenador te está esperando",
+    notifBody: "Mirá los planes y seguí avanzando hacia tu objetivo.",
+  },
   rating: {
     title: '¿Te está gustando Forza AI?',
     body: 'Si te sirve, dejanos tu valoración en el App Store. Nos ayuda un montón a seguir mejorando.',

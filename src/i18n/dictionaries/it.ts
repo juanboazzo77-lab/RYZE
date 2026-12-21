@@ -1542,6 +1542,18 @@ export const it: Dictionary = {
     message: 'Goditi le feste senza mollare l’allenamento.',
     happyHolidays: 'Buone feste!',
   },
+  planOffer: {
+    title: "Sfrutta al massimo Forza AI",
+    trialBody: "Sei nella prova gratuita. Giorni rimasti: {n}. Scegli un piano per non perdere nulla.",
+    endedBody: "La prova gratuita è finita. Scegli un piano per tenere il tuo coach IA.",
+    benefits: ["Schede e piani alimentari su misura", "Un coach che conosce i tuoi dati e ti risponde", "Aggiustamenti in base ai tuoi progressi"],
+    cta: "Vedi i piani",
+    later: "Non ora",
+    notify: "Avvisami di piani e offerte con una notifica",
+    notifyDenied: "Attiva le notifiche di Forza AI nelle impostazioni del telefono.",
+    notifTitle: "Il tuo coach ti aspetta",
+    notifBody: "Guarda i piani e continua verso il tuo obiettivo.",
+  },
   rating: {
     title: 'Ti piace Forza AI?',
     body: 'Se ti è utile, lascia una valutazione sull’App Store. Ci aiuta molto a migliorare.',

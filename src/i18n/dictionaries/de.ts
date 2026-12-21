@@ -1542,6 +1542,18 @@ export const de: Dictionary = {
     message: 'Genieß die Feiertage und bleib am Training.',
     happyHolidays: 'Frohe Feiertage!',
   },
+  planOffer: {
+    title: "Hol alles aus Forza AI heraus",
+    trialBody: "Du bist in der Testphase. Verbleibende Tage: {n}. Wähle einen Tarif, um nichts zu verlieren.",
+    endedBody: "Deine Testphase ist vorbei. Wähle einen Tarif, um deinen KI-Coach zu behalten.",
+    benefits: ["Trainings- und Ernährungspläne nach Maß", "Ein Coach, der deine Daten kennt und antwortet", "Anpassungen nach deinem Fortschritt"],
+    cta: "Tarife ansehen",
+    later: "Nicht jetzt",
+    notify: "Über Tarife und Angebote benachrichtigen",
+    notifyDenied: "Aktiviere die Mitteilungen von Forza AI in den Telefoneinstellungen.",
+    notifTitle: "Dein Coach wartet auf dich",
+    notifBody: "Sieh dir die Tarife an und bleib an deinem Ziel dran.",
+  },
   rating: {
     title: 'Gefällt dir Forza AI?',
     body: 'Wenn dir die App hilft, hinterlasse eine Bewertung im App Store. Das hilft uns sehr, besser zu werden.',

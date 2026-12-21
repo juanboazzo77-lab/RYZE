@@ -1542,6 +1542,18 @@ export const pt: Dictionary = {
     message: 'Curta as festas sem largar o treino.',
     happyHolidays: 'Boas festas!',
   },
+  planOffer: {
+    title: "Aproveite tudo do Forza AI",
+    trialBody: "Você está no teste grátis. Dias restantes: {n}. Escolha um plano para não perder nada.",
+    endedBody: "Seu teste grátis terminou. Escolha um plano para continuar com seu treinador com IA.",
+    benefits: ["Treinos e planos de refeições feitos para você", "Um coach que conhece seus dados e responde", "Ajustes conforme seu progresso"],
+    cta: "Ver planos",
+    later: "Agora não",
+    notify: "Avisar-me sobre planos e ofertas com uma notificação",
+    notifyDenied: "Ative as notificações do Forza AI nos ajustes do telefone.",
+    notifTitle: "Seu treinador está esperando",
+    notifBody: "Veja os planos e continue rumo ao seu objetivo.",
+  },
   rating: {
     title: 'Está gostando do Forza AI?',
     body: 'Se está sendo útil, deixe sua avaliação na App Store. Ajuda muito a continuarmos melhorando.',

@@ -3,7 +3,9 @@ import { DateTime } from 'luxon';
 import { requireUser } from '@/server/context';
 import { getT } from '@/i18n/server';
 import { dayPart } from '@/lib/date';
-import { can, limitsFor } from '@/server/entitlements';
+import { can, isInTrial, limitsFor, trialDaysLeft as planTrialDaysLeft } from '@/server/entitlements';
+import { PlanOfferPopup } from '@/features/plan-offer/plan-offer';
+import { planOfferFor } from '@/features/plan-offer/offer';
 import { aiConfigured } from '@/server/ai/config';
 import { getDashboardData } from '@/features/dashboard/queries';
 import { HolidayGreeting } from '@/features/season/christmas';
@@ -75,6 +77,17 @@ export default async function DashboardPage() {
       </div>
 
       <LevelCard userId={ctx.userId} state={level} />
+
+      <PlanOfferPopup
+        userId={ctx.userId}
+        offer={planOfferFor({
+          tier: ctx.entitlement.tier,
+          inTrial: isInTrial(ctx.entitlement),
+          daysLeft: planTrialDaysLeft(ctx.entitlement),
+          hasGym: !!ctx.gym,
+          ageDays: accountAgeDays(ctx.profile.createdAt),
+        })}
+      />
 
       {week ? <FirstWeekCard state={week} /> : null}
 

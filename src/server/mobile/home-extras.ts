@@ -3,7 +3,8 @@ import { getDictionary } from '@/i18n';
 import { normalizeLocale } from '@/i18n/config';
 import { buildWidgetSnapshot } from '@/features/widgets/snapshot';
 import { requireUser } from '@/server/context';
-import { can, limitsFor } from '@/server/entitlements';
+import { can, isInTrial, limitsFor, trialDaysLeft as planTrialDaysLeft } from '@/server/entitlements';
+import { planOfferFor } from '@/features/plan-offer/offer';
 import { aiConfigured } from '@/server/ai/config';
 import { nextChallengeBanner } from '@/server/gym-challenges';
 import { nextBookingFor } from '@/server/gym-classes';
@@ -62,6 +63,13 @@ export async function homeExtras() {
         ? { pct, hasAccess: hasCoachProfile }
         : null,
     aiReady: aiConfigured(),
+    planOffer: planOfferFor({
+      tier: entitlement.tier,
+      inTrial: isInTrial(entitlement),
+      daysLeft: planTrialDaysLeft(entitlement),
+      hasGym: !!gym,
+      ageDays: accountAgeDays(profile.createdAt),
+    }),
   };
 }
 

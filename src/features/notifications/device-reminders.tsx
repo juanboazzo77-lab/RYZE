@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Capacitor } from '@capacitor/core';
 import { useT } from '@/i18n/provider';
+import { forgetOfferNotifications } from '@/features/plan-offer/offer-notifications';
 import { getReminderPlan } from './reminder-actions';
 import { REMINDERS_CHANGED_EVENT } from './reminder-events';
 
@@ -23,6 +24,7 @@ const EVENING_TIME: Record<EveningKind, [number, number]> = {
 
 /** Saca todos los avisos programados y los que quedaron a la vista (al cerrar sesión). */
 export async function cancelDeviceReminders(): Promise<void> {
+  await forgetOfferNotifications();
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('LocalNotifications')) return;
   const { LocalNotifications } = await import('@capacitor/local-notifications');
   await LocalNotifications.cancel({ notifications: ALL_IDS.map((id) => ({ id })) });
