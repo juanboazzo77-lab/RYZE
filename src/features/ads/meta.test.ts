@@ -35,6 +35,12 @@ async function load() {
   return import('./meta');
 }
 
+/** Deja pasar las esperas del arranque (el aviso de Apple y los segundos previos al primer evento). */
+async function terminar<T>(p: Promise<T>): Promise<T> {
+  await vi.advanceTimersByTimeAsync(15_000);
+  return p;
+}
+
 describe('startMeta', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -51,7 +57,7 @@ describe('startMeta', () => {
     att.getStatus.mockResolvedValue({ status: 'notDetermined' });
     att.requestPermission.mockResolvedValue({ status: 'authorized' });
     const { startMeta } = await load();
-    expect(await startMeta()).toBe(true);
+    expect(await terminar(startMeta())).toBe(true);
     expect(fb.enableAdvertiserTracking).toHaveBeenCalled();
     expect(fb.initAppEvents).toHaveBeenCalledTimes(1);
   });
@@ -60,7 +66,7 @@ describe('startMeta', () => {
     att.getStatus.mockResolvedValue({ status: 'notDetermined' });
     att.requestPermission.mockResolvedValue({ status: 'denied' });
     const { startMeta } = await load();
-    expect(await startMeta()).toBe(true);
+    expect(await terminar(startMeta())).toBe(true);
     expect(fb.disableAdvertiserTracking).toHaveBeenCalled();
     expect(fb.enableAdvertiserTracking).not.toHaveBeenCalled();
     expect(fb.initAppEvents).toHaveBeenCalledTimes(1);
@@ -70,9 +76,7 @@ describe('startMeta', () => {
     att.getStatus.mockResolvedValue({ status: 'notDetermined' });
     att.requestPermission.mockReturnValue(new Promise(() => {}));
     const { startMeta } = await load();
-    const p = startMeta();
-    await vi.advanceTimersByTimeAsync(8500);
-    expect(await p).toBe(true);
+    expect(await terminar(startMeta())).toBe(true);
     expect(fb.disableAdvertiserTracking).toHaveBeenCalled();
     expect(fb.initAppEvents).toHaveBeenCalledTimes(1);
   });
@@ -81,14 +85,14 @@ describe('startMeta', () => {
     att.getStatus.mockResolvedValue({ status: 'notDetermined' });
     att.requestPermission.mockRejectedValue(new Error('boom'));
     const { startMeta } = await load();
-    expect(await startMeta()).toBe(true);
+    expect(await terminar(startMeta())).toBe(true);
     expect(fb.initAppEvents).toHaveBeenCalledTimes(1);
   });
 
   it('si ya estaba respondido no vuelve a pedir y activa el seguimiento si estaba permitido', async () => {
     att.getStatus.mockResolvedValue({ status: 'authorized' });
     const { startMeta } = await load();
-    expect(await startMeta()).toBe(true);
+    expect(await terminar(startMeta())).toBe(true);
     expect(att.requestPermission).not.toHaveBeenCalled();
     expect(fb.enableAdvertiserTracking).toHaveBeenCalled();
   });
@@ -97,8 +101,35 @@ describe('startMeta', () => {
     att.getStatus.mockResolvedValue({ status: 'denied' });
     fb.initAppEvents.mockRejectedValueOnce(new Error('sdk'));
     const { startMeta } = await load();
-    expect(await startMeta()).toBe(false);
-    expect(await startMeta()).toBe(true);
+    expect(await terminar(startMeta())).toBe(false);
+    expect(await terminar(startMeta())).toBe(true);
     expect(fb.initAppEvents).toHaveBeenCalledTimes(2);
+  });
+
+  it('la activación se manda unos segundos después de arrancar, no en el mismo instante', async () => {
+    att.getStatus.mockResolvedValue({ status: 'authorized' });
+    const { startMeta } = await load();
+    const p = startMeta();
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(fb.initAppEvents).toHaveBeenCalledTimes(1);
+    expect(fb.logEvent).not.toHaveBeenCalled();
+    await terminar(p);
+    expect(fb.logEvent).toHaveBeenCalledWith({ event: 'fb_mobile_activate_app' });
+  });
+
+  it('el registro no queda marcado como avisado si el SDK no arrancó', async () => {
+    const guardado = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => guardado.get(k) ?? null,
+      setItem: (k: string, v: string) => void guardado.set(k, v),
+    });
+    att.getStatus.mockResolvedValue({ status: 'authorized' });
+    fb.initAppEvents.mockRejectedValueOnce(new Error('sdk'));
+    const { trackRegistration } = await load();
+    await terminar(trackRegistration('u1', new Date().toISOString()));
+    expect(guardado.size).toBe(0);
+    await terminar(trackRegistration('u1', new Date().toISOString()));
+    expect(guardado.size).toBe(1);
+    expect(fb.logEvent).toHaveBeenCalledWith(expect.objectContaining({ event: 'StartTrial' }));
   });
 });

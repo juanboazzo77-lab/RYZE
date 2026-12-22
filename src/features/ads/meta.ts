@@ -33,6 +33,14 @@ type Att = 'authorized' | 'denied' | 'restricted' | 'notDetermined' | 'unavailab
 const ATT_WAIT_MS = 8000;
 /** Si el aviso no llegó a mostrarse (estado sin definir), se vuelve a pedir cuando la app vuelve a estar a la vista. */
 const ATT_MAX_RETRIES = 3;
+/**
+ * Lo que se espera, ya arrancado el SDK, antes de mandar el primer evento. Lo que se mandaba en el mismo instante del
+ * arranque (la activación y el diagnóstico del permiso) no llegaba a Meta; lo que se mandaba más tarde, sí. No se pudo
+ * confirmar la causa en un teléfono.
+ */
+const SETTLE_MS = 5000;
+/** "Activación de la app". El SDK la registra solo al arrancar, pero en ese instante que se perdía: se manda a mano. */
+const ACTIVATE_APP = 'fb_mobile_activate_app';
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -105,6 +113,9 @@ export function startMeta(): Promise<boolean> {
       }
       await applyTracking(status);
       await FacebookAnalytics.initAppEvents();
+      // Los eventos que lleguen mientras tanto esperan a que startMeta termine.
+      await sleep(SETTLE_MS);
+      void rawLog(ACTIVATE_APP);
 
       // Diagnóstico en Meta: cómo estaba el permiso al abrir, y si la persona lo aceptó después de verlo.
       void rawLog('att_estado', { estado: before });
@@ -199,6 +210,8 @@ export async function trackRegistration(userId: string, accountCreatedAt: string
   if (!available()) return;
   const ageDays = (Date.now() - new Date(accountCreatedAt).getTime()) / 86_400_000;
   if (!(ageDays >= 0 && ageDays <= NEW_ACCOUNT_DAYS)) return;
+  // Se marca como avisado recién con el SDK en marcha: si no arrancó o se cerró la app antes, se avisa la próxima vez.
+  if (!(await startMeta())) return;
   try {
     if (localStorage.getItem(REGISTRATION_FLAG(userId))) return;
     localStorage.setItem(REGISTRATION_FLAG(userId), '1');
