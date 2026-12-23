@@ -30,7 +30,7 @@ import { setRpcSession, setUploadPending } from '../online/rpc';
 import { findPage, SECTIONS } from '../pages';
 import { CoachPage } from '../pages/coach';
 import { Shell, type Tab } from '../shell';
-import { APP_TEXT, currentAppLocale, deviceLocale, setAppLocale, type AppText } from '../strings';
+import { APP_TEXT, currentAppLocale, deviceLocale, setAppLocale, takePickedLocale, type AppText } from '../strings';
 import { useDraft } from '../use-draft';
 import { useShortcuts, type Shortcut } from '../use-shortcuts';
 import { useSync, type SyncStatus } from '../use-sync';
@@ -121,14 +121,28 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   setWeighedToday(Boolean(data && data.weights[0]?.date === localTodayISO(data.profile.timezone)));
   // El buscador de ejercicios (compartido con la web) busca en lo guardado.
   setExerciseLibrary(data?.training?.library ?? []);
-  // El idioma de la cuenta; antes de saberlo, el del teléfono.
-  const locale = data ? normalizeLocale(data.profile.locale.toLowerCase()) : deviceLocale();
+  // El idioma de la cuenta; antes de saberlo (o sin haber terminado el alta, que es donde se guarda), el del teléfono.
+  const onboarded = Boolean(data && !data.profile.needsOnboarding);
+  const accountLocale = data?.profile.locale;
+  const locale = data && onboarded ? normalizeLocale(data.profile.locale.toLowerCase()) : deviceLocale();
   const s = APP_TEXT[locale];
   const t = getDictionary(locale);
   useEffect(() => {
     if (data) setAppLocale(locale);
     document.documentElement.lang = locale;
   }, [data, locale]);
+
+  // Lo elegido en la pantalla de entrar pasa a la cuenta. En una cuenta nueva lo guarda el propio alta.
+  useEffect(() => {
+    if (!onboarded || renewing) return;
+    const picked = takePickedLocale()?.toUpperCase();
+    if (picked && picked !== accountLocale) {
+      void engine
+        .enqueue(PREFS_OP, { locale: picked })
+        .then(() => syncNow())
+        .catch(() => undefined);
+    }
+  }, [onboarded, renewing, accountLocale, engine, syncNow]);
 
   /** Va a una sección de abajo (o a los ajustes), cerrando lo que hubiera encima. */
   const goTo = useCallback((next: Tab | 'settings') => {

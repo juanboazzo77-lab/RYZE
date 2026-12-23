@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { LanguagePicker } from '@/components/language-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,7 +8,7 @@ import { cn } from '@/lib/utils';
 import logo from '../../../public/brand/logo.png';
 import { signIn, signUp, type Account } from '../account';
 import { useOnline } from '../platform/use-online';
-import { deviceLocale, useText } from '../strings';
+import { pickLocale, useAppLocale, useText } from '../strings';
 
 const WEB = 'https://www.forzaai.app';
 /** Lo mínimo que pide la web. */
@@ -23,7 +24,8 @@ export function Login({ onSignedIn, notice, email: fixedEmail, onCancel }: {
 }) {
   const online = useOnline();
   const s = useText();
-  const t = getDictionary(deviceLocale());
+  const locale = useAppLocale();
+  const t = getDictionary(locale);
   const [registering, setRegistering] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState(fixedEmail ?? '');
@@ -74,7 +76,18 @@ export function Login({ onSignedIn, notice, email: fixedEmail, onCancel }: {
   const shownMessage = message ?? notice;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-[calc(2.5rem+env(safe-area-inset-top))]">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-[calc(4rem+env(safe-area-inset-top))]">
+      <LanguagePicker
+        value={locale}
+        label={t.settings.language}
+        onChange={(next) => {
+          // Los avisos en pantalla estaban en el idioma anterior.
+          setError(null);
+          setMessage(null);
+          pickLocale(next);
+        }}
+        className="absolute right-4 top-[calc(0.75rem+env(safe-area-inset-top))]"
+      />
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="inline-flex items-center gap-2 text-2xl font-bold tracking-tight">

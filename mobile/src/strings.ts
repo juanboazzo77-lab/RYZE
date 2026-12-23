@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { normalizeLocale, type Locale } from '@/i18n/config';
+import { isLocale, normalizeLocale, type Locale } from '@/i18n/config';
 
 /**
  * Los textos que sólo tiene la app (avisos de conexión, de lo que falta subir, inicio de sesión…). Todo lo demás sale de
@@ -501,17 +501,56 @@ const it: AppText = {
 
 export const APP_TEXT: Record<Locale, AppText> = { es, en, pt, fr, de, it };
 
-/** El idioma del teléfono, para antes de saber el de la cuenta. */
-export const deviceLocale = (): Locale => normalizeLocale(navigator.language?.slice(0, 2).toLowerCase());
+/** El último idioma usado o elegido en este teléfono. Es una preferencia del aparato, como el tema: queda al cerrar sesión. */
+const LOCALE_KEY = 'forza.locale';
+/** Lo elegido en la pantalla de entrar, hasta que pasa a la cuenta. */
+const PICK_KEY = 'forza.locale-pick';
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Sin almacenamiento, el idioma vale mientras la app está abierta.
+  }
+}
+
+/** Para antes de saber el idioma de la cuenta: el último de este teléfono y, si no hay, el del sistema. */
+export const deviceLocale = (): Locale => {
+  const saved = read(LOCALE_KEY);
+  return isLocale(saved) ? saved : normalizeLocale(navigator.language?.slice(0, 2).toLowerCase());
+};
 
 let current: Locale = deviceLocale();
 const listeners = new Set<() => void>();
 
 /** Al saber el idioma de la cuenta (o al cambiarlo en ajustes). */
 export function setAppLocale(locale: Locale) {
+  write(LOCALE_KEY, locale);
   if (locale === current) return;
   current = locale;
   listeners.forEach((l) => l());
+}
+
+/** La persona eligió idioma en la pantalla de entrar. */
+export function pickLocale(locale: Locale) {
+  write(PICK_KEY, locale);
+  setAppLocale(locale);
+}
+
+/** Lo elegido al entrar, una sola vez: quien lo pide lo guarda en la cuenta. */
+export function takePickedLocale(): Locale | null {
+  const picked = read(PICK_KEY);
+  write(PICK_KEY, null);
+  return isLocale(picked) ? picked : null;
 }
 
 const subscribe = (listener: () => void) => {

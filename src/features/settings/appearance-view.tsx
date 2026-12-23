@@ -5,16 +5,7 @@ import { Field } from '@/components/form/field';
 import { Segmented } from '@/components/form/segmented';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useI18n } from '@/i18n/provider';
-import { LOCALES, type Locale } from '@/i18n/config';
-
-const LANGUAGE_LABELS: Record<Locale, string> = {
-  es: 'Español',
-  en: 'English',
-  pt: 'Português',
-  fr: 'Français',
-  de: 'Deutsch',
-  it: 'Italiano',
-};
+import { LOCALE_NAMES, LOCALES, type Locale } from '@/i18n/config';
 
 export type ThemeChoice = 'light' | 'dark' | 'system';
 
@@ -56,7 +47,7 @@ export function AppearanceView({
           <NativeSelect value={locale} aria-label={t.settings.language} onChange={(e) => onLocale(e.target.value as Locale)}>
             {LOCALES.map((l) => (
               <option key={l} value={l}>
-                {LANGUAGE_LABELS[l]}
+                {LOCALE_NAMES[l]}
               </option>
             ))}
           </NativeSelect>

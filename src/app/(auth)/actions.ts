@@ -1,10 +1,13 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import type { Locale as PrismaLocale } from '@prisma/client';
 import { z } from 'zod';
 import { createSupabaseServerClient } from '@/server/supabase/server';
 import { prisma } from '@/server/db';
 import { getDictionary } from '@/i18n';
+import { isLocale, LOCALE_PICK_COOKIE } from '@/i18n/config';
 import { getLocale } from '@/i18n/server';
 import { safeNext } from '@/lib/safe-next';
 
@@ -18,6 +21,23 @@ const passwordSchema = z.string().min(8);
 
 function appUrl() {
   return process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+}
+
+/** Si eligió idioma en la pantalla de entrar, queda en la cuenta: también los textos de la IA salen en ese idioma. */
+async function savePickedLocale(userId: string) {
+  const store = await cookies();
+  const picked = store.get(LOCALE_PICK_COOKIE)?.value;
+  if (!isLocale(picked)) return;
+  try {
+    await prisma.profile.updateMany({
+      where: { id: userId },
+      data: { locale: picked.toUpperCase() as PrismaLocale, prefsEditedAt: new Date() },
+    });
+    store.delete(LOCALE_PICK_COOKIE);
+  } catch (e) {
+    // El idioma no puede impedir entrar.
+    console.error('[auth] no se pudo guardar el idioma', e);
+  }
 }
 
 export async function signInAction(
@@ -34,8 +54,9 @@ export async function signInAction(
   }
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: t.auth.invalidCredentials };
+  if (data.user) await savePickedLocale(data.user.id);
 
   redirect(safeNext(next, '/dashboard'));
 }
