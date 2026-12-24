@@ -1793,6 +1793,16 @@ export const pt: Dictionary = {
       body: 'Conte ao Coach como foi sua semana para ajustar o que for preciso.',
       cta: 'Fazer a revisão',
     },
+    planBuilding: {
+      title: 'Estamos montando seu treino',
+      body: 'Leva cerca de um minuto. Enquanto isso, explore o app.',
+      readyTitle: 'Seu treino está pronto',
+      readyBody: 'Revise e aceite para começar.',
+      readyCta: 'Ver meu treino',
+      failedTitle: 'Não conseguimos montar seu treino',
+      failedBody: 'Pode ter sido a conexão. Tente de novo.',
+      failedCta: 'Montar agora',
+    },
     firstPlan: {
       title: 'Comece com uma rotina',
       body: 'Você ainda não tem nenhuma. O Coach pode montar uma com seus dados em um minuto.',

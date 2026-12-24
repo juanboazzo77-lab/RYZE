@@ -1793,6 +1793,16 @@ export const de: Dictionary = {
       body: 'Erzähl dem Coach, wie deine Woche war, damit er anpassen kann, was nötig ist.',
       cta: 'Check-in machen',
     },
+    planBuilding: {
+      title: 'Wir erstellen deinen Plan',
+      body: 'Das dauert etwa eine Minute. Schau dich solange in der App um.',
+      readyTitle: 'Dein Plan ist fertig',
+      readyBody: 'Prüfe ihn und übernimm ihn, um zu starten.',
+      readyCta: 'Meinen Plan ansehen',
+      failedTitle: 'Dein Plan konnte nicht erstellt werden',
+      failedBody: 'Vielleicht lag es an der Verbindung. Versuch es noch einmal.',
+      failedCta: 'Jetzt erstellen',
+    },
     firstPlan: {
       title: 'Starte mit einem Trainingsplan',
       body: 'Du hast noch keinen. Der Coach kann dir mit deinen Daten in einer Minute einen erstellen.',

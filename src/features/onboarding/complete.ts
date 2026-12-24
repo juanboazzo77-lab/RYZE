@@ -1,5 +1,6 @@
 import 'server-only';
-import { requireUser } from '@/server/context';
+import { after } from 'next/server';
+import { requireUser, type UserContext } from '@/server/context';
 import { aiConfigured } from '@/server/ai/config';
 import { limitsFor } from '@/server/entitlements';
 import { forUser } from '@/server/user-db';
@@ -184,6 +185,25 @@ export async function completeOnboarding(raw: OnboardingPayload): Promise<Comple
   }
 
   // La primera rutina se arma sola: es lo que más hace volver. Si la IA no está disponible para esta cuenta, va al inicio.
-  if (aiConfigured() && limitsFor(entitlement).aiPlansPerMonth > 0) return { next: '/coach/new-plan?auto=1' };
+  if (aiConfigured() && limitsFor(entitlement).aiPlansPerMonth > 0) {
+    // Las versiones que saben esperar desde el inicio entran ya; las anteriores siguen en la pantalla de generar.
+    if (!data.planInBackground) return { next: '/coach/new-plan?auto=1' };
+    after(() => buildFirstPlan(userId, entitlement));
+    return { next: '/dashboard?plan=building' };
+  }
   return { next: '/dashboard' };
+}
+
+/** La primera rutina, ya contestada la respuesta del alta. Si falla, el inicio ofrece armarla de nuevo. */
+async function buildFirstPlan(userId: string, entitlement: UserContext['entitlement']) {
+  try {
+    // Se vuelve a leer el perfil: el alta lo acaba de completar.
+    const profile = await prisma.profile.findUniqueOrThrow({ where: { id: userId } });
+    const { buildPlanDraft } = await import('@/features/coach/build-plan');
+    await buildPlanDraft({ userId, profile, entitlement }, { brief: '' });
+    const { notifyPlanReady } = await import('@/server/notify-plan-ready');
+    await notifyPlanReady(userId, profile.locale);
+  } catch (e) {
+    console.error('[onboarding] no se pudo armar la primera rutina', e instanceof Error ? e.message : e);
+  }
 }

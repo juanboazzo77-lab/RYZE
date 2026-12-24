@@ -59,7 +59,7 @@ export async function homeExtras() {
         }
       : null,
     coachNudge:
-      profile.onboardingCompletedAt && accountAgeDays(profile.createdAt) >= COACH_NUDGE_MIN_AGE_DAYS && !(hasCoachProfile && pct >= 80)
+      profile.onboardingCompletedAt && accountAgeDays(profile.onboardingCompletedAt) >= COACH_NUDGE_MIN_AGE_DAYS && !(hasCoachProfile && pct >= 80)
         ? { pct, hasAccess: hasCoachProfile }
         : null,
     aiReady: aiConfigured(),

@@ -35,12 +35,10 @@ const ATT_WAIT_MS = 8000;
 const ATT_MAX_RETRIES = 3;
 /**
  * Lo que se espera, ya arrancado el SDK, antes de mandar el primer evento. Lo que se mandaba en el mismo instante del
- * arranque (la activación y el diagnóstico del permiso) no llegaba a Meta; lo que se mandaba más tarde, sí. No se pudo
+ * arranque (el diagnóstico del permiso) no llegaba a Meta; lo que se mandaba más tarde, sí. No se pudo
  * confirmar la causa en un teléfono.
  */
 const SETTLE_MS = 5000;
-/** "Activación de la app". El SDK la registra solo al arrancar, pero en ese instante que se perdía: se manda a mano. */
-const ACTIVATE_APP = 'fb_mobile_activate_app';
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -87,7 +85,8 @@ function whenVisible(): Promise<void> {
 let started: Promise<boolean> | null = null;
 
 /**
- * Arranca el SDK de Meta (activa la app: así se cuenta la instalación) después de pedir el permiso de seguimiento de
+ * Arranca el SDK de Meta (activa la app: así se cuenta la instalación; la activación la registra el propio SDK porque
+ * Info.plist tiene prendido el registro automático, así que acá no se manda) después de pedir el permiso de seguimiento de
  * Apple. El SDK arranca SIEMPRE: si la persona no respondió (el aviso no se mostró o sigue abierto), arranca sin
  * seguimiento publicitario y, cuando responda, se actualiza. Un fallo del aviso ya no deja al SDK mudo.
  */
@@ -115,8 +114,6 @@ export function startMeta(): Promise<boolean> {
       await FacebookAnalytics.initAppEvents();
       // Los eventos que lleguen mientras tanto esperan a que startMeta termine.
       await sleep(SETTLE_MS);
-      void rawLog(ACTIVATE_APP);
-
       // Diagnóstico en Meta: cómo estaba el permiso al abrir, y si la persona lo aceptó después de verlo.
       void rawLog('att_estado', { estado: before });
       if (before === 'notDetermined') void rawLog('att_permiso_pedido');

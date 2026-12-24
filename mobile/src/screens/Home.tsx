@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { CheckinReminder } from '@/features/dashboard/checkin-reminder';
 import { ProgressCard, WeightCard } from '@/features/dashboard/cards';
 import { FirstPlanCard } from '@/features/dashboard/first-plan-card';
+import { PlanBuildingCard } from '@/features/dashboard/plan-building-card';
 import { TodayHero } from '@/features/dashboard/today-hero';
 import { HolidayGreeting } from '@/features/season/christmas';
 import { LevelCard } from '@/features/gamification/level-card';
@@ -96,7 +97,7 @@ export function Home({
 
       <NotificationsAsk hasPlan={summary.hasPlan} />
 
-      <PlanOfferPopup userId={userId} offer={extras?.planOffer} />
+      <PlanOfferPopup userId={userId} offer={extras?.planOffer} hasPlan={summary.hasPlan} />
 
       {gym ? <GymBrandCard gym={gym} routineCount={gym.routineCount} /> : null}
       {gym?.trial ? <GymTrialCard gymName={gym.name} gymCode={null} state={gym.trial.state} daysLeft={gym.trial.daysLeft} storeApp /> : null}
@@ -108,7 +109,11 @@ export function Home({
       {extras?.competition ? <CompetitionBannerView t={t} locale={locale} next={extras.competition} /> : null}
       {extras?.coachNudge ? <CoachProfileNudgeView t={t} pct={extras.coachNudge.pct} hasAccess={extras.coachNudge.hasAccess} /> : null}
 
-      {data.training && !summary.hasPlan ? <FirstPlanCard t={t} aiReady={extras?.aiReady ?? true} /> : null}
+      {data.training && !summary.hasPlan ? (
+        <PlanBuildingCard>
+          <FirstPlanCard t={t} aiReady={extras?.aiReady ?? true} />
+        </PlanBuildingCard>
+      ) : null}
 
       <TodayHero t={t} data={summary} />
 

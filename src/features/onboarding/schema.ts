@@ -41,6 +41,8 @@ export const onboardingSchema = z.object({
   unitSystem: z.enum(['METRIC', 'IMPERIAL']),
   /** Código de un amigo (opcional): quedan como amigos y los dos ganan días de acceso completo. */
   referralCode: z.string().trim().max(16).optional(),
+  /** La app o la web saben esperar la primera rutina desde el inicio: se arma en segundo plano. */
+  planInBackground: z.boolean().optional(),
   // Los seis idiomas: la app manda el del teléfono.
   locale: z.enum(['ES', 'EN', 'PT', 'FR', 'DE', 'IT']),
   /**

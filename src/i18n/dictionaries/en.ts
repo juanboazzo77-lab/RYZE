@@ -1774,6 +1774,16 @@ export const en: Dictionary = {
       body: 'Tell the Coach how your week went so it can adjust anything that needs it.',
       cta: 'Do the check-in',
     },
+    planBuilding: {
+      title: 'We’re building your routine',
+      body: 'It takes about a minute. Feel free to explore the app meanwhile.',
+      readyTitle: 'Your routine is ready',
+      readyBody: 'Review it and accept it to get started.',
+      readyCta: 'See my routine',
+      failedTitle: 'We couldn’t build your routine',
+      failedBody: 'It may have been the connection. Try again.',
+      failedCta: 'Build it now',
+    },
     firstPlan: {
       title: 'Start with a routine',
       body: "You don't have one yet. The Coach can build one from your data in a minute.",

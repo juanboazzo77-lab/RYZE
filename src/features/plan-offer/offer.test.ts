@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { offerDue, offerNotificationDates, planOfferFor } from './offer';
+import { firstPlanOfferFor, offerDue, offerNotificationDates, planOfferFor } from './offer';
 
 const free = { tier: 'FREE', inTrial: true, daysLeft: 4, hasGym: false, ageDays: 3 };
 
@@ -15,6 +15,18 @@ describe('a quién se le ofrece un plan', () => {
     expect(planOfferFor({ ...free, tier: 'BASIC' })).toBeNull();
     expect(planOfferFor({ ...free, hasGym: true })).toBeNull();
     expect(planOfferFor({ ...free, ageDays: 0 })).toBeNull();
+  });
+});
+
+describe('al terminar la primera rutina', () => {
+  const nuevo = { tier: 'FREE', inTrial: true, daysLeft: 7, hasGym: false, hadPlan: false };
+  it('se ofrece el mismo día del alta', () => {
+    expect(firstPlanOfferFor(nuevo)).toEqual({ inTrial: true, daysLeft: 7 });
+  });
+  it('no a quien ya tenía una rutina, paga o es de un gimnasio', () => {
+    expect(firstPlanOfferFor({ ...nuevo, hadPlan: true })).toBeNull();
+    expect(firstPlanOfferFor({ ...nuevo, tier: 'COACH' })).toBeNull();
+    expect(firstPlanOfferFor({ ...nuevo, hasGym: true })).toBeNull();
   });
 });
 

@@ -21,6 +21,9 @@ import { WeeklyVolume } from '@/features/training/weekly-volume';
 import { widenReps, type PlanDraft, type NutritionDraft } from './plan-schema';
 import { GeneratingView } from './generating-view';
 import { trackFunnel } from '@/features/ads/meta';
+import { FirstPlanOffer } from '@/features/plan-offer/plan-offer';
+import type { PlanOffer } from '@/features/plan-offer/offer';
+import { clearPlanBuilding, PLAN_BUILD_SLOW_MS, planBuildingSince } from './plan-building';
 import { DAY_OPTIONS, stylesForDays, type PlanStyle } from './plan-styles';
 import {
   acceptGeneratedPlan,
@@ -42,6 +45,7 @@ export function NewPlanFlow({
   autoGenerate = false,
   defaultDays = null,
   sportName = null,
+  paywall = null,
 }: {
   initialDraft: Draft | null;
   usage: { used: number; limit: number };
@@ -52,6 +56,8 @@ export function NewPlanFlow({
   defaultDays?: number | null;
   /** Su deporte, si cargó uno: se pregunta si quiere algún día específico para él. */
   sportName?: string | null;
+  /** Sólo si todavía no tiene ninguna rutina y no paga: el cartel de planes al aceptar la primera. */
+  paywall?: { userId: string; offer: PlanOffer } | null;
 }) {
   const t = useT();
   const tp = t.coach.plan;
@@ -64,6 +70,7 @@ export function NewPlanFlow({
   const [genDays, setGenDays] = useState<number | null>(null);
   const [genFailed, setGenFailed] = useState<string | null>(null);
   const atLimit = used >= usage.limit;
+  const [offering, setOffering] = useState<{ userId: string; offer: PlanOffer } | null>(null);
   const chosen = useRef<{ brief?: string; days?: number; style?: PlanStyle; sportDays?: number }>({});
 
   function generate(opts?: { brief?: string; days?: number; style?: PlanStyle; sportDays?: number }) {
@@ -125,6 +132,29 @@ export function NewPlanFlow({
   }
 
   useEffect(() => {
+    // La primera rutina se está armando desde el alta: se espera esa en vez de pedir otra.
+    const since = planBuildingSince();
+    if (since) {
+      if (initialDraft) {
+        trackFunnel('plan_mostrado');
+        return;
+      }
+      if (Date.now() - since < PLAN_BUILD_SLOW_MS) {
+        start(async () => {
+          const found = await waitForDraft(null);
+          if (found) {
+            trackFunnel('plan_generacion_terminada', { segundos_que_tardo: Math.round((Date.now() - since) / 1000) });
+            setDraft(found);
+            setUsed((n) => n + 1);
+            trackFunnel('plan_mostrado');
+          } else {
+            setGenFailed(tp.lostConnection);
+          }
+        });
+        return;
+      }
+      clearPlanBuilding();
+    }
     if (autoGenerate && !initialDraft && !atLimit) generate();
     // Sólo al montar: es un disparo único desde ?auto=1, no un efecto reactivo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -157,6 +187,18 @@ export function NewPlanFlow({
     });
   }
 
+  const offerDialog = offering ? (
+    <FirstPlanOffer
+      userId={offering.userId}
+      offer={offering.offer}
+      onDismiss={() => {
+        setOffering(null);
+        router.push('/training');
+      }}
+      onPlans={() => setOffering(null)}
+    />
+  ) : null;
+
   if (!draft) {
     return (
       <PlanWizard
@@ -175,12 +217,15 @@ export function NewPlanFlow({
   }
 
   return (
+    <>
+    {offerDialog}
     <DraftReview
       draft={draft}
       pending={pending}
       onDiscard={() =>
         start(async () => {
           await discardGeneratedPlan({ generationId: draft.generationId });
+          clearPlanBuilding();
           toast.message(tp.discarded);
           setDraft(null);
           setBrief('');
@@ -197,13 +242,16 @@ export function NewPlanFlow({
           });
           if (res.ok) {
             toast.success(tp.accepted);
-            router.push('/training');
+            clearPlanBuilding();
+            if (paywall) setOffering(paywall);
+            else router.push('/training');
           } else {
             toast.error(res.error || t.coach.error);
           }
         })
       }
     />
+    </>
   );
 }
 

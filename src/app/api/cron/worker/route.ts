@@ -85,6 +85,7 @@ export async function GET(req: NextRequest) {
       id: true,
       timezone: true,
       weekStart: true,
+      onboardingCompletedAt: true,
       entitlement: { select: { tier: true, createdAt: true } },
       // Socios de un gimnasio y quienes pagan el plan por la web también tienen la revisión cada dos semanas.
       gymMembership: { select: { status: true, source: true, trialEndsAt: true } },
@@ -102,7 +103,7 @@ export async function GET(req: NextRequest) {
     const gymAccess = (u.gymMembership?.status === 'ACTIVE' && memberHasGymAccess(u.gymMembership)) || u.webSubscription?.status === 'AUTHORIZED';
     const ent = u.entitlement && gymAccess ? withGymAccess(u.entitlement) : u.entitlement;
     // Nada de revisión semanal en la primera semana de la cuenta.
-    if (ent && limitsFor(ent).features.weekly_checkin && accountAgeDays(u.entitlement?.createdAt) >= CHECKIN_MIN_AGE_DAYS) {
+    if (ent && limitsFor(ent).features.weekly_checkin && accountAgeDays(u.onboardingCompletedAt) >= CHECKIN_MIN_AGE_DAYS) {
       const cp = prefByKind.get('WEEKLY_CHECKIN');
       if ((cp?.enabled ?? true) && (await maybeCheckinReminder(u, cp?.dayOfWeek ?? 1))) {
         created++;

@@ -53,51 +53,39 @@ export function PlanOfferSetting() {
   );
 }
 
-/**
- * El cartel "pasate a un plan", en el inicio. `offer` es `undefined` cuando todavía no se sabe (sin señal) y `null`
- * cuando no corresponde (ya paga, gimnasio o primer día).
- */
-export function PlanOfferPopup({ userId, offer }: { userId: string; offer: PlanOffer | null | undefined }) {
+/** Guarda que ya se vio; false si no toca todavía o no hay dónde anotarlo (saldría cada vez). */
+function claimOffer(userId: string, force = false): boolean {
+  try {
+    if (!force && !offerDue(window.localStorage.getItem(nextKey(userId)), Date.now())) return false;
+    window.localStorage.setItem(nextKey(userId), String(Date.now() + OFFER_EVERY_HOURS * 3_600_000));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** El contenido del cartel "pasate a un plan". */
+function OfferDialog({
+  offer,
+  open,
+  onDismiss,
+  onPlans,
+}: {
+  offer: PlanOffer;
+  open: boolean;
+  onDismiss: () => void;
+  onPlans: () => void;
+}) {
   const t = useT();
   const tl = t.planOffer;
   const canNotify = useCanNotify();
-  const [open, setOpen] = useState(false);
-  const inTrial = offer?.inTrial;
-  const daysLeft = offer?.daysLeft;
-  const known = offer === undefined ? 'unknown' : offer === null ? 'no' : 'yes';
-
-  // Las notificaciones se reprograman en cada apertura: así llegan sólo a quien dejó de entrar, y se sacan al pagar.
-  useEffect(() => {
-    void syncOfferNotifications({ title: tl.notifTitle, body: tl.notifBody }, offer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [known, tl.notifTitle, tl.notifBody]);
-
-  useEffect(() => {
-    if (known !== 'yes') return;
-    const timer = window.setTimeout(() => {
-      // Ni con la app en segundo plano ni arriba de otro cartel.
-      if (document.visibilityState !== 'visible' || document.querySelector('[role="dialog"]')) return;
-      try {
-        if (!offerDue(window.localStorage.getItem(nextKey(userId)), Date.now())) return;
-        window.localStorage.setItem(nextKey(userId), String(Date.now() + OFFER_EVERY_HOURS * 3_600_000));
-      } catch {
-        return; // sin almacenamiento no se muestra: saldría cada vez
-      }
-      setOpen(true);
-      trackFunnel('oferta_mostrada');
-    }, OFFER_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [known, userId]);
-
-  if (!offer) return null;
-
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(next) => (next ? undefined : onDismiss())}>
       <DialogContent className="items-center text-center">
         <Sparkles className="size-10 text-primary" aria-hidden />
         <DialogTitle className="text-xl font-bold">{tl.title}</DialogTitle>
         <DialogDescription>
-          {inTrial ? tl.trialBody.replace('{n}', String(daysLeft)) : tl.endedBody}
+          {offer.inTrial ? tl.trialBody.replace('{n}', String(offer.daysLeft)) : tl.endedBody}
         </DialogDescription>
         <ul className="w-full space-y-2 text-left text-sm">
           {tl.benefits.map((b) => (
@@ -112,17 +100,71 @@ export function PlanOfferPopup({ userId, offer }: { userId: string; offer: PlanO
             href="/settings/plans"
             onClick={() => {
               trackFunnel('oferta_ver_planes');
-              setOpen(false);
+              onPlans();
             }}
           >
             {tl.cta}
           </Link>
         </Button>
-        <Button variant="ghost" className="w-full" onClick={() => setOpen(false)}>
+        <Button variant="ghost" className="w-full" onClick={onDismiss}>
           {tl.later}
         </Button>
         {canNotify ? <NotifySwitch offer={offer} /> : null}
       </DialogContent>
     </Dialog>
   );
+}
+
+/** El cartel justo después de aceptar la primera rutina. Se cierra y se sigue: la prueba gratis no cambia. */
+export function FirstPlanOffer({
+  userId,
+  offer,
+  onDismiss,
+  onPlans,
+}: {
+  userId: string;
+  offer: PlanOffer;
+  onDismiss: () => void;
+  onPlans: () => void;
+}) {
+  useEffect(() => {
+    // Así el del inicio no vuelve a salir hasta mañana.
+    claimOffer(userId, true);
+    trackFunnel('oferta_mostrada', { origen: 'primer_plan' });
+  }, [userId]);
+  return <OfferDialog offer={offer} open onDismiss={onDismiss} onPlans={onPlans} />;
+}
+
+/**
+ * El cartel "pasate a un plan", en el inicio. `offer` es `undefined` cuando todavía no se sabe (sin señal) y `null`
+ * cuando no corresponde (ya paga, gimnasio o primer día). Durante la prueba espera a que tenga su primera rutina.
+ */
+export function PlanOfferPopup({ userId, offer, hasPlan }: { userId: string; offer: PlanOffer | null | undefined; hasPlan: boolean }) {
+  const t = useT();
+  const tl = t.planOffer;
+  const [open, setOpen] = useState(false);
+  const known = offer === undefined ? 'unknown' : offer === null ? 'no' : 'yes';
+  const tooSoon = Boolean(offer?.inTrial) && !hasPlan;
+
+  // Las notificaciones se reprograman en cada apertura: así llegan sólo a quien dejó de entrar, y se sacan al pagar.
+  useEffect(() => {
+    void syncOfferNotifications({ title: tl.notifTitle, body: tl.notifBody }, offer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [known, tl.notifTitle, tl.notifBody]);
+
+  useEffect(() => {
+    if (known !== 'yes' || tooSoon) return;
+    const timer = window.setTimeout(() => {
+      // Ni con la app en segundo plano ni arriba de otro cartel.
+      if (document.visibilityState !== 'visible' || document.querySelector('[role="dialog"]')) return;
+      if (!claimOffer(userId)) return;
+      setOpen(true);
+      trackFunnel('oferta_mostrada', { origen: 'inicio' });
+    }, OFFER_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [known, tooSoon, userId]);
+
+  if (!offer) return null;
+
+  return <OfferDialog offer={offer} open={open} onDismiss={() => setOpen(false)} onPlans={() => setOpen(false)} />;
 }

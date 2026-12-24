@@ -1791,6 +1791,16 @@ export const es = {
       body: 'Contale al Coach cómo fue tu semana para ajustar lo que haga falta.',
       cta: 'Hacer la revisión',
     },
+    planBuilding: {
+      title: 'Estamos armando tu rutina',
+      body: 'Tarda cerca de un minuto. Mientras tanto podés recorrer la app.',
+      readyTitle: 'Tu rutina está lista',
+      readyBody: 'Revisala y aceptala para empezar.',
+      readyCta: 'Ver mi rutina',
+      failedTitle: 'No pudimos armar tu rutina',
+      failedBody: 'Puede haber sido la conexión. Probá de nuevo.',
+      failedCta: 'Armarla ahora',
+    },
     firstPlan: {
       title: 'Empezá con una rutina',
       body: 'Todavía no tenés ninguna. El Coach puede armarte una con tus datos en un minuto.',

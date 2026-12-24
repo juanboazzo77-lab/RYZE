@@ -98,7 +98,7 @@
 	<key>FacebookAutoInitEnabled</key>
 	<false/>
 	<key>FacebookAutoLogAppEventsEnabled</key>
-	<false/>
+	<true/>
 	<!-- El identificador publicitario sólo se manda si la persona lo permite en el aviso de seguimiento (ATT). -->
 	<key>FacebookAdvertiserIDCollectionEnabled</key>
 	<true/>

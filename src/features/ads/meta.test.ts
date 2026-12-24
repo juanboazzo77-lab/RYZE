@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -106,15 +107,14 @@ describe('startMeta', () => {
     expect(fb.initAppEvents).toHaveBeenCalledTimes(2);
   });
 
-  it('la activación se manda unos segundos después de arrancar, no en el mismo instante', async () => {
+  it('la activación la registra el SDK: no se manda a mano (saldría dos veces)', async () => {
     att.getStatus.mockResolvedValue({ status: 'authorized' });
     const { startMeta } = await load();
-    const p = startMeta();
-    await vi.advanceTimersByTimeAsync(4000);
-    expect(fb.initAppEvents).toHaveBeenCalledTimes(1);
-    expect(fb.logEvent).not.toHaveBeenCalled();
-    await terminar(p);
-    expect(fb.logEvent).toHaveBeenCalledWith({ event: 'fb_mobile_activate_app' });
+    await terminar(startMeta());
+    expect(fb.logEvent).not.toHaveBeenCalledWith({ event: 'fb_mobile_activate_app' });
+    // Sin el registro automático no habría quién la mande.
+    const plist = readFileSync('ios/App/App/Info.plist', 'utf8');
+    expect(plist).toMatch(/<key>FacebookAutoLogAppEventsEnabled<\/key>\s*<true\/>/);
   });
 
   it('el registro no queda marcado como avisado si el SDK no arrancó', async () => {

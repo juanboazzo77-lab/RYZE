@@ -29,6 +29,12 @@ export function planOfferFor(who: {
   return { inTrial: who.inTrial, daysLeft: who.inTrial ? who.daysLeft : 0 };
 }
 
+/** El día que termina su primera rutina: sí el primer día, pero nunca a quien ya tenía una, paga o es de un gimnasio. */
+export function firstPlanOfferFor(who: { tier: string; inTrial: boolean; daysLeft: number; hasGym: boolean; hadPlan: boolean }): PlanOffer | null {
+  if (who.hasGym || who.tier !== 'FREE' || who.hadPlan) return null;
+  return { inTrial: who.inTrial, daysLeft: who.inTrial ? who.daysLeft : 0 };
+}
+
 /** `saved` es el momento (ms) a partir del cual se puede volver a mostrar. */
 export function offerDue(saved: string | null, now: number): boolean {
   const next = Number(saved ?? 0);

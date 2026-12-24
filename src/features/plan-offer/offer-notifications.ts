@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { notifyNotificationsGranted } from '@/features/notifications/reminder-events';
+import { PLAN_BUILD_KEY } from '@/features/coach/plan-building';
 import { OFFER_NEXT_PREFIX, OFFER_NOTIFICATION_IDS, OFFER_NOTIFY_KEY, offerNotificationDates, type PlanOffer } from './offer';
 
 /**
@@ -78,7 +79,7 @@ export async function syncOfferNotifications(
 export async function forgetOfferNotifications(): Promise<void> {
   try {
     for (const key of Object.keys(window.localStorage)) {
-      if (key === OFFER_NOTIFY_KEY || key.startsWith(OFFER_NEXT_PREFIX)) window.localStorage.removeItem(key);
+      if (key === OFFER_NOTIFY_KEY || key === PLAN_BUILD_KEY || key.startsWith(OFFER_NEXT_PREFIX)) window.localStorage.removeItem(key);
     }
   } catch {
     /* sin almacenamiento no hay nada que borrar */

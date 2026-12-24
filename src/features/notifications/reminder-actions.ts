@@ -8,6 +8,7 @@ type NotificationKind = Exclude<PrismaNotificationKind, 'GYM_MESSAGE'>;
 import { requireUser } from '@/server/context';
 import { forUser } from '@/server/user-db';
 import { can, limitsFor } from '@/server/entitlements';
+import { accountAgeDays, CHECKIN_MIN_AGE_DAYS } from '@/lib/account-age';
 import { addDaysISO, isoToUtcDate, localTodayISO, weekStartISO } from '@/lib/date';
 import { getCheckinStatus } from '@/features/checkin/queries';
 import { activeWeekShift, doneWeekdays, weekdayThisWeek } from '@/features/training/weekday';
@@ -93,7 +94,9 @@ export async function getReminderPlan(): Promise<ReminderPlan> {
         const iso = addDaysISO(todayISO, k);
         if (DateTime.fromISO(iso, { zone: 'utc' }).weekday !== st.dayOfWeek) continue;
         const sameWeek = weekStartISO(iso, profile.weekStart) === st.weekStartISO;
-        checkinISO = sameWeek && st.done ? null : iso;
+        // La primera semana desde el alta no hay qué revisar (igual que en el inicio).
+        const age = accountAgeDays(profile.onboardingCompletedAt ?? profile.createdAt, new Date(`${iso}T12:00:00Z`));
+        checkinISO = (sameWeek && st.done) || age < CHECKIN_MIN_AGE_DAYS ? null : iso;
         break;
       }
     }

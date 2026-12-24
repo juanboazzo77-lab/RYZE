@@ -1793,6 +1793,16 @@ export const it: Dictionary = {
       body: 'Racconta al Coach com’è andata la settimana per aggiustare quello che serve.',
       cta: 'Fai il check-in',
     },
+    planBuilding: {
+      title: 'Stiamo preparando la tua scheda',
+      body: 'Ci vuole circa un minuto. Intanto puoi esplorare l’app.',
+      readyTitle: 'La tua scheda è pronta',
+      readyBody: 'Controllala e accettala per iniziare.',
+      readyCta: 'Vedi la mia scheda',
+      failedTitle: 'Non siamo riusciti a preparare la scheda',
+      failedBody: 'Forse è stata la connessione. Riprova.',
+      failedCta: 'Preparala ora',
+    },
     firstPlan: {
       title: 'Inizia con una scheda',
       body: 'Non ne hai ancora una. Il Coach può crearne una con i tuoi dati in un minuto.',

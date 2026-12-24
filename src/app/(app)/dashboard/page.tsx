@@ -18,6 +18,7 @@ import { ProgressCard, WeightCard } from '@/features/dashboard/cards';
 import { TodayHero } from '@/features/dashboard/today-hero';
 import { CheckinReminder } from '@/features/dashboard/checkin-reminder';
 import { FirstPlanCard } from '@/features/dashboard/first-plan-card';
+import { PlanBuildingCard } from '@/features/dashboard/plan-building-card';
 import { CompetitionBanner } from '@/features/sports/competition-banner';
 import { CoachProfileNudge } from '@/features/coach-profile/completion-card';
 import { GymBrandCard } from '@/features/gym/gym-brand-card';
@@ -33,8 +34,8 @@ import { ChallengeBanner } from '@/features/gym/challenge-banner';
 
 export const metadata: Metadata = { title: 'Inicio' };
 
-export default async function DashboardPage() {
-  const [{ t, locale }, ctx] = await Promise.all([getT(), requireUser()]);
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+  const [{ t, locale }, ctx, sp] = await Promise.all([getT(), requireUser(), searchParams]);
   // Secuencial a propósito: DATABASE_URL usa connection_limit=1, dos $transaction
   // en paralelo se pisan en el pool (P2024).
   const data = await getDashboardData(ctx.profile);
@@ -80,6 +81,7 @@ export default async function DashboardPage() {
 
       <PlanOfferPopup
         userId={ctx.userId}
+        hasPlan={data.hasPlan}
         offer={planOfferFor({
           tier: ctx.entitlement.tier,
           inTrial: isInTrial(ctx.entitlement),
@@ -107,10 +109,14 @@ export default async function DashboardPage() {
         pct={data.coachProfilePct}
         onboarded={Boolean(ctx.profile.onboardingCompletedAt)}
         hasAccess={can(ctx.entitlement, 'coach_profile')}
-        ageDays={accountAgeDays(ctx.profile.createdAt)}
+        ageDays={accountAgeDays(ctx.profile.onboardingCompletedAt ?? ctx.profile.createdAt)}
       />
 
-      {!data.hasPlan ? <FirstPlanCard t={t} aiReady={aiConfigured()} /> : null}
+      {!data.hasPlan ? (
+        <PlanBuildingCard start={sp.plan === 'building'}>
+          <FirstPlanCard t={t} aiReady={aiConfigured()} />
+        </PlanBuildingCard>
+      ) : null}
 
       <TodayHero t={t} data={data} />
 

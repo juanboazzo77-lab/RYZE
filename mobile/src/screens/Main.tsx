@@ -7,6 +7,8 @@ import { normalizeLocale } from '@/i18n/config';
 import { interpolate } from '@/i18n/interpolate';
 import { I18nProvider } from '@/i18n/provider';
 import { OnboardingWizard } from '@/features/onboarding/wizard';
+import { markPlanBuilding } from '@/features/coach/plan-building';
+import { trackFunnel } from '@/features/ads/meta';
 import { bridgeAvailable, WidgetBridge } from '@/features/widgets/native';
 import { WidgetSync } from '@/features/widgets/widget-sync';
 import { parseLink, type AppLink } from '@/lib/app-routes';
@@ -256,6 +258,8 @@ export function Main({ account, onSignedOut }: { account: Account; onSignedOut: 
   useEffect(() => {
     const onDone = (e: Event) => {
       const next = (e as CustomEvent<string>).detail;
+      // La primera rutina se está armando en el servidor: el inicio la espera.
+      if (next.includes('plan=building') && markPlanBuilding()) trackFunnel('plan_generacion_iniciada');
       void syncNow().then(() => openLink(next, true));
     };
     window.addEventListener('forza:onboarding-done', onDone);

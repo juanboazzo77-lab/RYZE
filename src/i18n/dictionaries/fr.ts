@@ -1793,6 +1793,16 @@ export const fr: Dictionary = {
       body: 'Dites au Coach comment s’est passée votre semaine pour ajuster ce qu’il faut.',
       cta: 'Faire le bilan',
     },
+    planBuilding: {
+      title: 'Nous préparons votre programme',
+      body: 'Cela prend environ une minute. En attendant, explorez l’application.',
+      readyTitle: 'Votre programme est prêt',
+      readyBody: 'Vérifiez-le et acceptez-le pour commencer.',
+      readyCta: 'Voir mon programme',
+      failedTitle: 'Impossible de préparer votre programme',
+      failedBody: 'C’est peut-être la connexion. Réessayez.',
+      failedCta: 'Le préparer maintenant',
+    },
     firstPlan: {
       title: 'Commencez avec un programme',
       body: 'Vous n’en avez pas encore. Le Coach peut vous en créer un avec vos données en une minute.',

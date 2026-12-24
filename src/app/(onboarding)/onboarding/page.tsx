@@ -21,5 +21,5 @@ export default async function OnboardingPage() {
   );
 }
 
-/** Las acciones de esta pantalla llaman a la IA con fotos: necesitan más que los 10 s por defecto. */
-export const maxDuration = 60;
+/** Las acciones de esta pantalla llaman a la IA con fotos, y al terminar el alta la primera rutina se sigue armando. */
+export const maxDuration = 300;

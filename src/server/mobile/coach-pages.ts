@@ -5,6 +5,7 @@ import { usageSnapshot } from '@/server/ai/usage';
 import { getNewPlanDraft } from '@/features/coach/queries';
 import { listCoachMemories } from '@/features/coach-memory/queries';
 import { primarySportName } from '@/features/sports/queries';
+import { firstPlanPaywall } from '@/features/plan-offer/first-plan';
 
 /** Lo que arma la página "memoria del coach" de la web. */
 export async function memoryScreen() {
@@ -27,5 +28,6 @@ export async function newPlanScreen() {
     usage: { used: usage.plansUsed, limit: usage.plansLimit },
     defaultDays: ctx.profile.daysAvailable,
     sportName,
+    paywall: await firstPlanPaywall(ctx),
   };
 }

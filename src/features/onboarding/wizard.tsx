@@ -241,6 +241,7 @@ export function OnboardingWizard({
     const payload = onboardingSchema.safeParse({
       ...data,
       referralCode: referralCode.trim() || undefined,
+      planInBackground: true,
       sportFocus: sport ? data.sportFocus : [],
       injuries: data.injuries ?? '',
       trainingExperienceNote: data.trainingExperienceNote ?? '',

@@ -6,6 +6,8 @@ import { readCall } from '@/server/mobile/rpc-call';
 import { RPC_TABLE } from '@/server/mobile/rpc-table';
 
 export const dynamic = 'force-dynamic';
+/** Armar una rutina pasa del minuto (también la del alta, que sigue después de contestar). */
+export const maxDuration = 300;
 
 /** Deja lugar para una foto de comida (viaja como texto). */
 const MAX_BODY_CHARS = 4 * 1024 * 1024;

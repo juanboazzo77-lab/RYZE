@@ -362,8 +362,8 @@ export async function getCheckinStatus(profile: Profile, everyWeeks = 1): Promis
  * todavía no hizo el check-in de la semana en curso.
  */
 export async function isCheckinDue(profile: Profile, everyWeeks = 1): Promise<boolean> {
-  // El primer día no hay una semana para revisar.
-  if (accountAgeDays(profile.createdAt) < CHECKIN_MIN_AGE_DAYS) return false;
+  // La primera semana (desde que terminó el alta, que puede ser días después de crear la cuenta) no hay qué revisar.
+  if (accountAgeDays(profile.onboardingCompletedAt ?? profile.createdAt) < CHECKIN_MIN_AGE_DAYS) return false;
   const st = await getCheckinStatus(profile, everyWeeks);
   return !st.done && st.enabled && st.dayReached;
 }
