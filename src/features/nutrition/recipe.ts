@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { mealTypeSchema } from '@/lib/sync/nutrition';
+import { excludedIn } from './food-exclusions';
 import { kcalDeviation, planProtein, scalePlanToKcal } from './meal-plan-fit';
 import type { MealPlan } from './meal-plan-schema';
 
@@ -82,40 +83,8 @@ const asPlan = (items: MealPlan['meals'][number]['items']): MealPlan => ({
   shoppingList: [],
 });
 
-/** Las palabras de un texto, sin tildes ni signos. */
-const words = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-
-/** Una palabra y sus posibles singulares ("nueces" → "nuez", "ajos" → "ajo"). Las muy cortas quedan como están. */
-const forms = (word: string) =>
-  word.length <= 3
-    ? [word]
-    : [word, ...(word.endsWith('s') ? [word.slice(0, -1)] : []), ...(word.endsWith('es') ? [word.slice(0, -2)] : []), ...(word.endsWith('ces') ? [`${word.slice(0, -3)}z`] : [])];
-
-const sameWord = (a: string, b: string) => forms(a).some((x) => forms(b).includes(x));
-
-/**
- * Si el texto nombra el alimento. Se compara por palabras enteras ("ajo" no está en "bajo"); los de una sola palabra
- * larga valen también como comienzo de otra, para las compuestas ("Erdnuss" en "Erdnussbutter").
- */
-function names(text: string, term: string): boolean {
-  const have = words(text);
-  const want = words(term);
-  if (want.join('').length < 3) return false;
-  if (have.some((_, i) => want.every((w, j) => have[i + j] !== undefined && sameWord(have[i + j]!, w)))) return true;
-  return want.length === 1 && forms(want[0]!).some((stem) => stem.length >= 5 && have.some((w) => w.startsWith(stem)));
-}
-
-/** Los alimentos prohibidos que aparecen nombrados en alguno de los textos. */
-const mentions = (texts: string[], forbidden: string[]) => forbidden.filter((term) => texts.some((text) => names(text, term)));
-
 const forbiddenIn = (recipe: Recipe, forbidden: string[]) =>
-  mentions([recipe.title, ...recipe.steps, ...recipe.ingredients.map((i) => i.name)], forbidden);
+  excludedIn([recipe.title, ...recipe.steps, ...recipe.ingredients.map((i) => i.name)], forbidden);
 
 /**
  * Pide la receta y la controla: nunca sale con algo que la persona no puede comer, y el plato nuevo queda dentro de
@@ -130,7 +99,7 @@ export async function buildRecipe(
   const target = request.items.reduce((s, i) => s + i.kcal, 0);
   const clean = (r: Recipe): Recipe => (other ? r : { ...r, ingredients: [] });
   // Cocinando lo que ya anotó, lo que la persona misma puso no cuenta como prohibido.
-  const banned = other ? forbidden : forbidden.filter((term) => mentions(request.items.map((i) => i.name), [term]).length === 0);
+  const banned = other ? forbidden : forbidden.filter((term) => excludedIn(request.items.map((i) => i.name), [term]).length === 0);
   const off = (r: Recipe) => other && target > 0 && Math.abs(kcalDeviation(asPlan(r.ingredients), target)) > RECIPE_KCAL_BAND;
   const protein = request.items.reduce((s, i) => s + i.proteinG, 0);
   const short = (r: Recipe, ratio: number) => other && protein >= PROTEIN_FROM_G && planProtein(asPlan(r.ingredients)) < protein * ratio;

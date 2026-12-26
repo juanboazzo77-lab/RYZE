@@ -1,3 +1,4 @@
+import { excludedIn } from './food-exclusions';
 import type { MealPlan } from './meal-plan-schema';
 
 /** Cuánto puede pasarse del objetivo (casi nada) y cuánto puede quedar por debajo. */
@@ -73,37 +74,20 @@ export function describeTotals(plan: MealPlan): string {
     .join(' · ');
 }
 
-/** Sin tildes, en minúsculas y sin signos: para comparar nombres de alimentos. */
-function norm(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9ñ ]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-/** Items del plan cuyo nombre contiene un alimento prohibido (excluido o alergia). */
+/** Items del plan que son un alimento prohibido (excluido o alergia), o de su grupo. */
 export function findForbidden(plan: MealPlan, forbidden: string[]): string[] {
-  const terms = forbidden.map(norm).filter((t) => t.length >= 3);
-  if (terms.length === 0) return [];
-  const hits = new Set<string>();
-  for (const m of plan.meals) {
-    for (const i of m.items) {
-      const n = norm(i.name);
-      if (terms.some((t) => n.includes(t) || (n.length >= 4 && t.includes(n)))) hits.add(i.name);
-    }
-  }
-  return [...hits];
+  const names = plan.meals.flatMap((m) => m.items.map((i) => i.name));
+  return [...new Set(names.filter((name) => excludedIn([name], forbidden).length > 0))];
 }
 
-/** Saca del plan los items prohibidos y las comidas que quedan vacías. */
+/** Saca del plan y de la lista de compras lo prohibido, y las comidas que quedan vacías. */
 export function removeForbidden(plan: MealPlan, forbidden: string[]): MealPlan {
   const bad = new Set(findForbidden(plan, forbidden));
-  if (bad.size === 0) return plan;
+  const shoppingList = plan.shoppingList.filter((line) => excludedIn([line], forbidden).length === 0);
+  if (bad.size === 0 && shoppingList.length === plan.shoppingList.length) return plan;
   return {
     ...plan,
+    shoppingList,
     meals: plan.meals
       .map((m) => ({ ...m, items: m.items.filter((i) => !bad.has(i.name)) }))
       .filter((m) => m.items.length > 0),

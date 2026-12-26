@@ -80,6 +80,16 @@ describe('meal-plan-fit', () => {
     expect(out.meals[0]!.items.map((i) => i.name)).toEqual(['Item 1']);
   });
 
+  it('frena los grupos de alérgenos, también en la lista de compras', () => {
+    const p = plan([300, 200]);
+    p.meals[0]!.items[0]!.name = 'Yogur natural';
+    p.meals[0]!.items[1]!.name = 'Leche sin lactosa';
+    p.shoppingList = ['Yogur natural x6', 'Leche sin lactosa 1 L', 'Queso cremoso 300 g'];
+    const out = removeForbidden(p, ['lactosa']);
+    expect(out.meals[0]!.items.map((i) => i.name)).toEqual(['Leche sin lactosa']);
+    expect(out.shoppingList).toEqual(['Leche sin lactosa 1 L']);
+  });
+
   it('suma la proteína del día', () => {
     expect(planProtein(plan([100, 300]))).toBeCloseTo(40);
   });
