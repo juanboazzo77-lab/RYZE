@@ -1,27 +1,32 @@
 import { useEffect, useState } from 'react';
 import { DateTime } from 'luxon';
-import { Bookmark, CalendarClock, CopyPlus, ListPlus, Plus, Sparkles } from 'lucide-react';
+import { Bookmark, CalendarClock, ChefHat, CopyPlus, ListPlus, Plus, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CopyDietButton } from '@/features/nutrition/copy-diet-button';
 import { CopyMealsDialog, type CopyContext } from '@/features/nutrition/copy-meals-dialog';
 import { DayNavBar } from '@/features/nutrition/day-nav-bar';
 import { DayTotalsCard } from '@/features/nutrition/day-totals-card';
 import { EntryItem } from '@/features/nutrition/entry-item';
 import { MealCard } from '@/features/nutrition/meal-card';
+import type { Recipe } from '@/features/nutrition/recipe';
+import { RecipeDialog } from '@/features/nutrition/recipe-dialog';
 import type { Dictionary } from '@/i18n';
 import { interpolate } from '@/i18n/interpolate';
 import { localTodayISO } from '@/lib/date';
 import { entriesToCopy, lastFoodDay, type CopyRequest, type CopyResult } from '@/lib/nutrition/copy-meals';
 import type { AppData } from '@/lib/sync/data';
+import { hasDiets } from '@/lib/sync/progress';
 import { uuid, type QueuedOperation } from '@/lib/sync/engine';
 import {
-  dayData, foodAddSchema, foodUpdateSchema, itemFromEntry, mealFromEntries, MEAL_SAVE_OP, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MAX_ITEMS, MEALS,
+  dayData, dietItems, foodAddSchema, foodUpdateSchema, itemFromEntry, itemFromEstimate, missingDietMeals, mealFromEntries, MEAL_SAVE_OP, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MAX_ITEMS, MEALS,
   type AddItem, type EntryView, type Meal, type Nutrition as NutritionData,
 } from '@/lib/sync/nutrition';
 import Link from '../online/next-link';
+import { askRecipe } from '../online/nutrition';
 import { useText } from '../strings';
 import { useNow } from '../use-now';
 import { Card } from '../ui';
@@ -95,6 +100,7 @@ export function Nutrition({
   const date = chosen && chosen <= lastFoodDay(todayISO) && chosen >= nutrition.since ? chosen : todayISO;
   const day = dayData(nutrition, date);
   const pending = pendingEntries(outbox);
+  const diet = nutrition.diet;
 
   async function save(type: string, payload: unknown): Promise<boolean> {
     try {
@@ -144,6 +150,19 @@ export function Nutrition({
     return (await add(items, request.toDate)) ? { count: items.length } : 'error';
   }
   const copyContext: CopyContext = { date, todayISO, minISO: nutrition.since, onCopy: copy };
+
+  /** "Copiar mi dieta": con lo guardado en el teléfono, anda sin señal. */
+  async function copyDiet(): Promise<void> {
+    if (diet && (await add(dietItems(diet, nutrition!.entries, date, uuid)))) toast.success(t.nutrition.diet.copied);
+  }
+
+  /** "Usar este": primero anota lo nuevo y recién después saca lo anterior, así nunca queda la comida vacía. */
+  async function swapMeal(meal: Meal, old: string[], recipe: Recipe): Promise<boolean> {
+    if (!(await add(recipe.ingredients.map((i) => itemFromEstimate(i, meal, uuid()))))) return false;
+    for (const entryId of old) if (!(await save(FOOD_DELETE_OP, { entryId }))) return false;
+    toast.success(t.nutrition.recipe.used);
+    return true;
+  }
 
   const row = (entry: EntryView) => (
     <EntryItem
@@ -197,6 +216,10 @@ export function Nutrition({
         </Card>
       )}
 
+      {diet && missingDietMeals(diet, nutrition.entries, date).length > 0 ? (
+        <CopyDietButton locked={!hasDiets(data.access, now)} onCopy={copyDiet} />
+      ) : null}
+
       {MEALS.map((m) => (
         <MealCard
           key={m}
@@ -227,6 +250,19 @@ export function Nutrition({
                   {t.nutrition.copyPaste.open}
                 </Button>
               </CopyMealsDialog>
+              {day.meals[m].length > 0 ? (
+                <RecipeDialog
+                  mealType={m}
+                  items={day.meals[m].slice(0, 30).map(({ name, quantity, unit, kcal, proteinG, carbsG, fatG }) => ({ name, quantity, unit, kcal, proteinG, carbsG, fatG }))}
+                  onAsk={askRecipe}
+                  onUse={(recipe) => swapMeal(m, day.meals[m].map((e) => e.id), recipe)}
+                >
+                  <Button variant="outline" size="sm">
+                    <ChefHat className="size-4" />
+                    {t.nutrition.recipe.open}
+                  </Button>
+                </RecipeDialog>
+              ) : null}
             </>
           }
         >

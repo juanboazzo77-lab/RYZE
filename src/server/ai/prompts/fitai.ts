@@ -387,6 +387,35 @@ ${contextBlock}
 </contexto_usuario>`;
 }
 
+/** La receta de una comida ya armada. Devuelve SOLO el JSON pedido. */
+export function recipeSystemPrompt(
+  locale: Locale,
+  mode: 'SAME' | 'OTHER',
+  restrictions: { forbidden: string[]; prefs: string[] },
+): string {
+  return `Sos el AI Coach de FORZA AI explicando cómo preparar una comida del usuario.
+Respondé en ${LANG[locale]} SOLO con el JSON pedido.
+${GUARDRAILS}
+
+Restricciones que se respetan SIEMPRE, también en condimentos y en los pasos:
+- No puede comer (alergias y excluidos): ${restrictions.forbidden.join(', ') || 'nada declarado'}.
+- Preferencias: ${restrictions.prefs.join(', ') || 'ninguna declarada'}.
+- Si el pedido del usuario contradice algo de esto, ganan las restricciones.
+- No nombres lo que no puede comer, ni siquiera para aclarar que no va ("sin ...").
+
+${
+  mode === 'SAME'
+    ? `Modo "con estos alimentos": una receta con EXACTAMENTE los alimentos y cantidades que te paso. Podés sumar sólo
+condimentos sin calorías que cuenten (sal, especias, hierbas, limón, vinagre) y nombralos en los pasos.
+"ingredients" va como lista vacía.`
+    : `Modo "quiero otra cosa": un plato distinto, de la misma comida del día, con calorías y macros parecidos a los del
+original (calorías entre -5% y +5%, proteína igual o un poco más). En "ingredients" va TODO lo que aporta calorías,
+con los gramos en crudo y los valores de esa porción; si usás aceite, va como ingrediente.`
+}
+- Receta casera, simple, con ingredientes fáciles de conseguir. Entre 3 y 8 pasos cortos.
+- "minutes": tiempo total aproximado. "title": nombre corto del plato.`;
+}
+
 /**
  * Estima una comida a partir de una foto (y, si el usuario la escribió, una
  * descripción). Devuelve SOLO el JSON pedido.

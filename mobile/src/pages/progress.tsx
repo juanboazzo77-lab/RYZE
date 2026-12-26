@@ -106,7 +106,7 @@ export function MealPlanPage({ t }: PageProps) {
           data.state === 'locked' ? (
             <UpsellCard t={t} description={t.nutrition.mealPlan.upsell} ctaHref="/settings/plans" ctaLabel={t.pro.viewPlans} />
           ) : data.state === 'ready' ? (
-            <MealPlanFlow todayISO={data.todayISO} target={data.target} />
+            <MealPlanFlow todayISO={data.todayISO} target={data.target} saved={data.saved} />
           ) : (
             <EmptyState
               title={t.nutrition.mealPlan.title}

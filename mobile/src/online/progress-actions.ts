@@ -20,5 +20,5 @@ export const applyCheckinAdjustments = remoteAction<(typeof checkin)['applyCheck
 export const redeemCodeAction = remoteAction<(typeof friends)['redeemCodeAction']>('friends.redeem', { changes: true });
 export const removeFriendAction = remoteAction<(typeof friends)['removeFriendAction']>('friends.remove');
 
-export const generateMealPlanAction = remoteAction<(typeof mealPlan)['generateMealPlanAction']>('mealPlan.generate');
+export const generateMealPlanAction = remoteAction<(typeof mealPlan)['generateMealPlanAction']>('mealPlan.generate', { changes: true });
 export const addMealPlanToDay = remoteAction<(typeof mealPlan)['addMealPlanToDay']>('mealPlan.add', { changes: true });

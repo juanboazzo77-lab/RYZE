@@ -36,6 +36,8 @@ export interface SyncState {
   outbox: QueuedOperation[];
   rejected: RejectedOperation[];
   lastSyncAt: string | null;
+  /** Lo que el servidor ya aceptó pero todavía no volvió a bajar: se sigue mostrando hasta la próxima descarga. */
+  confirmed?: Operation[];
 }
 
 export type SyncOutcome =
@@ -178,10 +180,14 @@ export class SyncEngine {
           const r = byId.get(id);
           if (r?.status === 'rejected') refused.push({ id, type, payload, createdAt, reason: r.reason });
         }
+        const accepted = batch
+          .filter((o) => byId.has(o.id) && byId.get(o.id)!.status !== 'rejected')
+          .map(({ id, type, payload, createdAt }) => ({ id, type, payload, createdAt }));
         await this.commit((s) => ({
           ...s,
           outbox: s.outbox.filter((o) => !byId.has(o.id)),
           rejected: [...s.rejected, ...refused],
+          confirmed: [...(s.confirmed ?? []), ...accepted],
         }));
         pushed += byId.size - refused.length;
         rejected += refused.length;
@@ -191,7 +197,7 @@ export class SyncEngine {
 
       const snapshot = await this.options.transport.pull();
       if (snapshot.protocol !== PROTOCOL_VERSION) return { status: 'offline', pushed, rejected };
-      await this.commit((s) => ({ ...s, snapshot, lastSyncAt: this.now().toISOString() }));
+      await this.commit((s) => ({ ...s, snapshot, confirmed: [], lastSyncAt: this.now().toISOString() }));
       return { status: 'ok', pushed, rejected };
     } catch (e) {
       return { status: e instanceof AuthError ? 'auth' : 'offline', pushed, rejected };
@@ -201,7 +207,7 @@ export class SyncEngine {
   /** Los datos como los ve la persona: lo último que bajó del servidor más lo que todavía no se subió. */
   view(reducers: Record<string, Reducer>): Record<string, unknown> {
     let data = this.state.snapshot?.data ?? {};
-    for (const op of this.state.outbox) {
+    for (const op of [...(this.state.confirmed ?? []), ...this.state.outbox]) {
       const reduce = reducers[op.type];
       if (reduce) data = reduce(data, op);
     }

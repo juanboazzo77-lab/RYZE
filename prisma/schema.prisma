@@ -281,6 +281,7 @@ model Profile {
   foodsCreated            Food[]                   @relation("FoodCreatedBy")
   foodEntries             FoodEntry[]
   meals                   Meal[]
+  savedDiet               SavedDiet?
   exercisesCreated        Exercise[]               @relation("ExerciseCreatedBy")
   workoutPlans            WorkoutPlan[]
   workouts                Workout[]
@@ -1496,6 +1497,17 @@ model AdminNote {
 }
 
 /// Cambios que subió la app independiente. Sirve para no aplicar dos veces el mismo si se reintenta.
+/// "Mi dieta": el último día de comidas que armó la IA para la persona (uno solo).
+model SavedDiet {
+  userId    String   @id @db.Uuid @map("user_id")
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan      Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("saved_diet")
+}
+
 model SyncOp {
   userId    String   @db.Uuid @map("user_id")
   user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)

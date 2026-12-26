@@ -6,6 +6,7 @@ import { getT } from '@/i18n/server';
 import { can } from '@/server/entitlements';
 import { aiConfigured } from '@/server/ai/config';
 import { forUser } from '@/server/user-db';
+import { readDiet } from '@/server/nutrition/saved-diet';
 import { localTodayISO } from '@/lib/date';
 import { MealPlanFlow } from '@/features/nutrition/meal-plan-flow';
 import { UpsellCard } from '@/components/upsell-card';
@@ -62,7 +63,7 @@ export default async function MealPlanPage() {
       {back}
       {title}
       {target ? (
-        <MealPlanFlow todayISO={localTodayISO(ctx.profile.timezone)} target={target} />
+        <MealPlanFlow todayISO={localTodayISO(ctx.profile.timezone)} target={target} saved={await readDiet(ctx.userId)} />
       ) : (
         <EmptyState
           title={t.nutrition.mealPlan.title}

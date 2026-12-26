@@ -31,6 +31,7 @@ const checkinView = () => import('@/features/checkin/view-data');
 const checkin = () => import('@/features/checkin/actions');
 const friends = () => import('@/features/friends/actions');
 const mealPlan = () => import('@/features/nutrition/meal-plan-actions');
+const recipe = () => import('@/features/nutrition/recipe-actions');
 const onboarding = () => import('@/features/onboarding/complete');
 const onboardingPhotos = () => import('@/features/onboarding/analyze');
 const technique = () => import('@/features/technique/actions');
@@ -104,6 +105,7 @@ export const RPC_TABLE: RpcTable = {
   'mealPlan.screen': from(progressPages, 'mealPlanScreen'),
   'mealPlan.generate': from(mealPlan, 'generateMealPlanAction'),
   'mealPlan.add': from(mealPlan, 'addMealPlanToDay'),
+  'recipe.get': from(recipe, 'getRecipeAction'),
   'gym.hub': from(gymPages, 'gymHubScreen'),
   'gym.classes': from(gymPages, 'gymClassesScreen'),
   'gym.challenges': from(gymPages, 'gymChallengesScreen'),

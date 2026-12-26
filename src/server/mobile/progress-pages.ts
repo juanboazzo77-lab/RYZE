@@ -4,6 +4,7 @@ import { requireUser } from '@/server/context';
 import { can } from '@/server/entitlements';
 import { aiConfigured } from '@/server/ai/config';
 import { forUser } from '@/server/user-db';
+import { readDiet } from '@/server/nutrition/saved-diet';
 import { getFriendsOverview, REFERRAL_BONUS_DAYS } from '@/server/friends';
 import { getCalendarMonth } from '@/features/calendar/queries';
 import { reportViewData } from '@/features/progress/report-view-data';
@@ -38,5 +39,6 @@ export async function mealPlanScreen() {
     where: { active: true },
     select: { kcal: true, proteinG: true, carbsG: true, fatG: true },
   });
-  return target ? { state: 'ready' as const, todayISO: localTodayISO(ctx.profile.timezone), target } : { state: 'no_target' as const };
+  if (!target) return { state: 'no_target' as const };
+  return { state: 'ready' as const, todayISO: localTodayISO(ctx.profile.timezone), target, saved: await readDiet(ctx.userId) };
 }

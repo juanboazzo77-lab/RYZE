@@ -4,7 +4,10 @@
  */
 import type * as web from '@/features/nutrition/actions';
 import type { EstimateResult } from '@/features/nutrition/ai-tabs';
+import type { RecipeAnswer } from '@/features/nutrition/recipe-dialog';
+import type { RecipeRequest } from '@/features/nutrition/recipe';
 import type { AppText } from '../strings';
+import { remoteAction } from './remote';
 import { rpc, RpcError, serverChanged } from './rpc';
 
 type Actions = typeof web;
@@ -32,6 +35,9 @@ async function estimate(action: 'food.estimatePhoto' | 'food.estimateText', inpu
 
 export const estimatePhoto = (input: { photo: string; note?: string }) => estimate('food.estimatePhoto', input);
 export const estimateText = (input: { description: string }) => estimate('food.estimateText', input);
+
+/** La receta de una comida (no guarda nada). */
+export const askRecipe = remoteAction<(request: RecipeRequest) => Promise<RecipeAnswer>>('recipe.get');
 
 /** Guarda un producto en la biblioteca compartida. */
 export async function createFood(input: Parameters<Actions['createCustomFood']>[0]): Promise<{ id: string } | { error: string }> {

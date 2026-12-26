@@ -29,6 +29,7 @@ export const USER_MODELS = new Set<string>([
   'PhysiqueAnalysis',
   'CoachMemory',
   'SyncOp',
+  'SavedDiet',
 ]);
 
 export const WHERE_OPS = new Set([

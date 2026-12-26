@@ -8,7 +8,10 @@ import { MEAL_ORDER, getDayLog, getFrequentMeals } from '@/features/nutrition/qu
 import { DayNav } from '@/features/nutrition/day-nav';
 import { DaySummary } from '@/features/nutrition/day-summary';
 import { MealSection } from '@/features/nutrition/meal-section';
-import { WebCopyDialog } from '@/features/nutrition/frequent-and-copy';
+import { WebCopyDialog, WebCopyDiet } from '@/features/nutrition/frequent-and-copy';
+import { readDiet } from '@/server/nutrition/saved-diet';
+import { dietSchema, missingDietMeals } from '@/lib/sync/nutrition';
+import { can } from '@/server/entitlements';
 import { lastFoodDay } from '@/lib/nutrition/copy-meals';
 import { Button } from '@/components/ui/button';
 
@@ -24,10 +27,14 @@ export default async function NutritionPage({
   const wanted = sp.date ?? '';
   const dateISO = /^\d{4}-\d{2}-\d{2}$/.test(wanted) && wanted <= lastFoodDay(todayISO) ? wanted : todayISO;
 
-  const [log, frequent] = await Promise.all([
+  const [log, frequent, saved] = await Promise.all([
     getDayLog(ctx.profile, dateISO),
     getFrequentMeals(ctx.profile),
+    readDiet(ctx.userId),
   ]);
+  const diet = dietSchema.safeParse(saved);
+  const logged = MEAL_ORDER.flatMap((m) => log.meals[m].map(() => ({ date: dateISO, mealType: m })));
+  const canCopyDiet = diet.success && missingDietMeals(diet.data, logged, dateISO).length > 0;
 
   return (
     <div className="space-y-4">
@@ -56,6 +63,7 @@ export default async function NutritionPage({
 
       <DayNav dateISO={dateISO} todayISO={todayISO} />
       <DaySummary t={t} log={log} />
+      {canCopyDiet ? <WebCopyDiet date={dateISO} locked={!can(ctx.entitlement, 'ai_meal_plan')} /> : null}
 
       {MEAL_ORDER.map((m) => (
         <MealSection

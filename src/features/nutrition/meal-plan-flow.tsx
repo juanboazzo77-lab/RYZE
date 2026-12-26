@@ -16,7 +16,7 @@ import { addMealPlanToDay, generateMealPlanAction } from './meal-plan-actions';
 
 type Target = { kcal: number; proteinG: number; carbsG: number; fatG: number };
 
-export function MealPlanFlow({ todayISO, target }: { todayISO: string; target: Target }) {
+export function MealPlanFlow({ todayISO, target, saved = null }: { todayISO: string; target: Target; saved?: MealPlan | null }) {
   const t = useT();
   const tm = t.nutrition.mealPlan;
   const router = useRouter();
@@ -38,7 +38,7 @@ export function MealPlanFlow({ todayISO, target }: { todayISO: string; target: T
       /* no se recuerda */
     }
   };
-  const [plan, setPlan] = useState<MealPlan | null>(null);
+  const [plan, setPlan] = useState<MealPlan | null>(saved);
   const [date, setDate] = useState(todayISO);
   const [generating, startGen] = useTransition();
   const [adding, startAdd] = useTransition();
@@ -46,8 +46,10 @@ export function MealPlanFlow({ todayISO, target }: { todayISO: string; target: T
   function generate() {
     startGen(async () => {
       const res = await generateMealPlanAction({ brief, style });
-      if (res.ok && res.data) setPlan(res.data);
-      else toast.error(res.error === 'NO_TARGET' ? tm.noTarget : res.error === 'LIMIT' ? tm.limitReached : tm.genError);
+      if (res.ok && res.data) {
+        setPlan(res.data);
+        toast.success(tm.saved);
+      } else toast.error(res.error === 'NO_TARGET' ? tm.noTarget : res.error === 'LIMIT' ? tm.limitReached : tm.genError);
     });
   }
 

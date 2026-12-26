@@ -322,3 +322,35 @@ describe('cerrar sesión', () => {
     expect(engine.getState().outbox).toHaveLength(1);
   });
 });
+
+describe('lo que ya subió pero todavía no volvió a bajar', () => {
+  const addKg: Reducer = (data, op) => ({ ...data, log: [...((data.log as number[]) ?? []), (op.payload as { kg: number }).kg] });
+  const reducers = { 'weight.log': addKg };
+
+  it('se sigue viendo si la descarga falla, y no se duplica cuando por fin baja', async () => {
+    const store = memoryStore();
+    const server = fakeServer();
+    const pull = server.transport.pull;
+    let failing = true;
+    server.transport.pull = async () => {
+      if (failing) throw new TypeError('Failed to fetch');
+      server.data = { log: server.received.map((o) => (o.payload as { kg: number }).kg) };
+      return pull();
+    };
+    const engine = make(store, server.transport);
+    await engine.enqueue('weight.log', { kg: 80 });
+    expect((await engine.sync()).status).toBe('offline');
+    expect(engine.getState().outbox).toEqual([]);
+    expect(engine.view(reducers).log).toEqual([80]);
+
+    // También después de cerrar y abrir la app.
+    const reopened = make(store, server.transport);
+    await reopened.load();
+    expect(reopened.view(reducers).log).toEqual([80]);
+
+    failing = false;
+    await reopened.sync();
+    expect(reopened.view(reducers).log).toEqual([80]);
+    expect(server.received).toHaveLength(1);
+  });
+});

@@ -14,8 +14,12 @@ export async function mobileAccess(userId: string): Promise<AppData['access']> {
     getMemberGym(userId),
     hasActiveWebPlan(userId),
   ]);
-  if (!profile || !entitlement) return { advancedStats: false, until: null };
+  if (!profile || !entitlement) return { advancedStats: false, until: null, diets: false };
   const effective = effectiveEntitlement(profile.email, entitlement, gym, webPlan);
   // Si lo tiene por la prueba gratis, sin señal también se tiene que terminar a su hora.
-  return { advancedStats: can(effective, 'advanced_stats'), until: trialEndsAt(effective)?.toISOString() ?? null };
+  return {
+    advancedStats: can(effective, 'advanced_stats'),
+    diets: can(effective, 'ai_meal_plan'),
+    until: trialEndsAt(effective)?.toISOString() ?? null,
+  };
 }

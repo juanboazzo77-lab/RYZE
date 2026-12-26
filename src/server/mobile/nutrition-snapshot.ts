@@ -1,9 +1,9 @@
 import type { PrismaClient } from '@prisma/client';
 import { addDaysISO, isoToUtcDate, localTodayISO } from '@/lib/date';
-import { MAX_FOODS, NUTRITION_DAYS, type LibraryFood, type Nutrition } from '@/lib/sync/nutrition';
+import { dietSchema, MAX_FOODS, NUTRITION_DAYS, type LibraryFood, type Nutrition } from '@/lib/sync/nutrition';
 import { DateTime } from 'luxon';
 
-export type NutritionDb = Pick<PrismaClient, 'nutritionTarget' | 'foodEntry' | 'food' | 'meal'>;
+export type NutritionDb = Pick<PrismaClient, 'nutritionTarget' | 'foodEntry' | 'food' | 'meal' | 'savedDiet'>;
 
 const MAX_SAVED_MEALS = 30;
 
@@ -88,9 +88,13 @@ export async function nutritionSnapshot(db: NutritionDb, timezone: string, now: 
     },
   });
 
+  // El esquema se queda sólo con las comidas y sus valores: nombres de platos y lista de compras no hacen falta.
+  const diet = dietSchema.safeParse((await db.savedDiet.findFirst({ select: { plan: true } }))?.plan);
+
   return {
     since,
     target,
+    diet: diet.success ? diet.data : null,
     // La posición va corrida (0, 1, 2…) en el orden en que la web las muestra: así lo nuevo siempre queda al final.
     entries: entries.map(({ food, date, customName, ...e }, position) => ({
       ...e,

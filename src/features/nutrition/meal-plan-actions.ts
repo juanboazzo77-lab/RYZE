@@ -9,6 +9,8 @@ import { can } from '@/server/entitlements';
 import { aiConfigured } from '@/server/ai/config';
 import { AiError, AiRateLimitedError } from '@/server/ai/errors';
 import { isoToUtcDate } from '@/lib/date';
+import { readDiet, saveDiet } from '@/server/nutrition/saved-diet';
+import { dietItems } from '@/lib/sync/nutrition';
 import {
   addMealPlanSchema,
   generateMealPlanSchema,
@@ -40,6 +42,9 @@ export async function generateMealPlanAction(raw: { brief: string; style?: DietS
     const { generateMealPlan } = await import('@/server/ai/gateway');
     const { plan } = await generateMealPlan({ profile, entitlement, target, brief: parsed.data.brief, style: parsed.data.style });
     if (!plan) return { error: 'INVALID_OUTPUT' };
+    // Queda como "Mi dieta". Si no se puede guardar, igual se muestra: ya gastó el cupo.
+    await saveDiet(userId, plan).catch((e) => console.error('[meal-plan] no se pudo guardar', e instanceof Error ? e.message : e));
+    revalidatePath('/nutrition');
     return { ok: true, data: plan };
   } catch (e) {
     if (e instanceof AiRateLimitedError) return { error: 'LIMIT' };
@@ -116,4 +121,34 @@ export async function addMealPlanToDay(raw: AddMealPlanInput): Promise<Result<{ 
   revalidatePath('/nutrition');
   revalidatePath('/dashboard');
   return { ok: true, data: { count: rows.length } };
+}
+
+/** "Copiar mi dieta": anota la dieta guardada en las comidas del día que todavía están vacías. */
+export async function copyDietToDay(raw: { date: string }): Promise<Result<{ count: number }>> {
+  const parsed = addMealPlanSchema.pick({ date: true }).safeParse(raw);
+  if (!parsed.success) return { error: 'INVALID' };
+  const { userId, entitlement } = await requireUser();
+  if (!can(entitlement, 'ai_meal_plan')) return { error: 'FORBIDDEN_TIER' };
+  const diet = await readDiet(userId);
+  if (!diet) return { error: 'NO_DIET' };
+
+  const db = forUser(userId);
+  const date = isoToUtcDate(parsed.data.date);
+  const taken = await db.foodEntry.findMany({ where: { date }, select: { mealType: true } });
+  const items = dietItems(diet, taken.map((e) => ({ date: parsed.data.date, mealType: e.mealType })), parsed.data.date, () => '');
+  if (items.length === 0) return { ok: true, data: { count: 0 } };
+
+  await db.foodEntry.createMany({
+    data: items.map(({ id: _id, kind: _kind, name: _name, ...values }, position) => ({
+      ...values,
+      userId,
+      date,
+      source: 'AI_PARSE' as const,
+      position,
+    })),
+  });
+
+  revalidatePath('/nutrition');
+  revalidatePath('/dashboard');
+  return { ok: true, data: { count: items.length } };
 }

@@ -13,6 +13,7 @@ import {
   mealPlanSystemPrompt,
   physiqueAnalysisSystemPrompt,
   planSystemPrompt,
+  recipeSystemPrompt,
   techniqueSystemPrompt,
 } from './prompts/fitai';
 import { assertWithinLimits, recordUsage } from './usage';
@@ -24,6 +25,7 @@ import { planDraftSchema, type PlanDraft } from '@/features/coach/plan-schema';
 import { checkinReviewSchema, type CheckinReview } from '@/features/checkin/schema';
 import { goalAdviceSchema, type GoalAdvice } from '@/features/onboarding/goal-advice-schema';
 import { mealPlanSchema, type MealPlan, type DietStyle, } from '@/features/nutrition/meal-plan-schema';
+import { buildRecipe, recipeSchema, type Recipe, type RecipeRequest } from '@/features/nutrition/recipe';
 import {
   coachEditsToolSchema,
   coachReplySchema,
@@ -635,6 +637,55 @@ export async function generateMealPlan(args: {
   }
 
   return { plan, raw };
+}
+
+/* ------------------------------------------------------------------ */
+/* Receta de una comida                                               */
+/* ------------------------------------------------------------------ */
+
+/** Gasta una lectura del cupo diario; sólo si hay receta para mostrar. No guarda nada. */
+export async function generateRecipe(args: {
+  profile: Profile;
+  entitlement: Pick<Entitlement, 'tier' | 'createdAt'>;
+  request: RecipeRequest;
+}): Promise<Recipe | null> {
+  const { profile, entitlement, request } = args;
+  await assertWithinLimits(profile.id, entitlement, 'parse', profile.timezone);
+  const model = modelFor('parse');
+  const asStrings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  const forbidden = [...asStrings(profile.excludedFoods), ...asStrings(profile.allergies)];
+  const system = recipeSystemPrompt(profile.locale, request.mode, { forbidden, prefs: asStrings(profile.dietaryPrefs) });
+  const userMessage =
+    `Comida: ${request.mealType}\nAlimentos (JSON): ${JSON.stringify(request.items)}` +
+    (request.wish ? `\nPedido del usuario: ${request.wish}` : '');
+
+  let previous = '';
+  const ask = async (correction?: string) => {
+    const messages: AiChatMessage[] = [{ role: 'user', content: userMessage }];
+    if (correction) {
+      messages.push({ role: 'assistant', content: previous }, { role: 'user', content: `Corregí esto y devolvé el JSON completo de nuevo:\n${correction}` });
+    }
+    const res = await activeProvider().generateStructured({
+      model,
+      system,
+      messages,
+      schema: recipeSchema,
+      schemaName: 'Recipe',
+      maxOutputTokens: 1500,
+      timeoutMs: 30_000,
+      temperature: 0.6,
+      thinking: false,
+    });
+    previous = res.rawText;
+    await recordUsage(profile.id, 'parse', model, res.usage, profile.timezone, false);
+    return res.data;
+  };
+
+  const recipe = await buildRecipe(ask, request, forbidden);
+  if (recipe) {
+    await recordUsage(profile.id, 'parse', model, { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 }, profile.timezone, true);
+  }
+  return recipe;
 }
 
 /* ------------------------------------------------------------------ */

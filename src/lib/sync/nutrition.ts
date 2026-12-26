@@ -65,6 +65,12 @@ export const savedMealSchema = z.object({
 });
 export type SavedMeal = z.infer<typeof savedMealSchema>;
 
+/** "Mi dieta": el último día de comidas que armó la IA, para copiarlo a cualquier día. */
+export const dietSchema = z.object({
+  meals: z.array(z.object({ type: mealTypeSchema, items: z.array(z.object({ name: z.string(), grams: z.number(), ...macroShape })) })),
+});
+export type Diet = z.infer<typeof dietSchema>;
+
 export const nutritionSchema = z.object({
   /** El primer día del que se bajaron las comidas: de antes no se sabe qué hubo. */
   since: dateISO,
@@ -72,6 +78,8 @@ export const nutritionSchema = z.object({
   entries: z.array(entryRowSchema),
   foods: z.array(libraryFoodSchema),
   meals: z.array(savedMealSchema),
+  /** Falta en lo guardado por versiones anteriores de la app; null si todavía no armó ninguna. */
+  diet: dietSchema.nullable().optional(),
 });
 export type Nutrition = z.infer<typeof nutritionSchema>;
 
@@ -354,4 +362,19 @@ export function itemFromEstimate(
 
 export function itemFromManual(name: string, macros: MacroTotals, mealType: Meal, servingUnit: string, id: string): AddItem {
   return { id, mealType, foodId: null, customName: name, name, quantity: 1, unit: servingUnit, ...macros, isEstimated: true, kind: 'manual' };
+}
+
+/* ---------------- Copiar mi dieta ---------------- */
+
+/** Las comidas de la dieta que ese día todavía no tienen nada anotado. */
+export function missingDietMeals(diet: Diet, entries: Array<{ date: string; mealType: Meal }>, date: string): Meal[] {
+  const taken = new Set(entries.filter((e) => e.date === date).map((e) => e.mealType));
+  return MEALS.filter((m) => !taken.has(m) && diet.meals.some((d) => d.type === m && d.items.length > 0));
+}
+
+/** Lo que hay que anotar en un día: la dieta, sólo en las comidas vacías (así no se duplica nada). */
+export function dietItems(diet: Diet, entries: Array<{ date: string; mealType: Meal }>, date: string, newId: () => string): AddItem[] {
+  return missingDietMeals(diet, entries, date).flatMap((meal) =>
+    diet.meals.filter((d) => d.type === meal).flatMap((d) => d.items.map((item) => itemFromEstimate(item, meal, newId()))),
+  );
 }

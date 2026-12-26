@@ -18,7 +18,23 @@ import { interpolate } from '@/i18n/interpolate';
 import type { FrequentMeal } from './queries';
 import { addMealToDay, copyDay, saveMealFromDay } from './actions';
 import { CopyMealsDialog } from './copy-meals-dialog';
+import { CopyDietButton } from './copy-diet-button';
+import { copyDietToDay } from './meal-plan-actions';
 import type { CopyRequest, CopyResult } from '@/lib/nutrition/copy-meals';
+
+export function WebCopyDiet({ date, locked }: { date: string; locked: boolean }) {
+  const t = useT();
+  return (
+    <CopyDietButton
+      locked={locked}
+      onCopy={async () => {
+        const res = await copyDietToDay({ date });
+        if (res.ok) toast.success(t.nutrition.diet.copied);
+        else toast.error(t.nutrition.diet.error);
+      }}
+    />
+  );
+}
 
 export function SaveFrequentDialog({
   date,

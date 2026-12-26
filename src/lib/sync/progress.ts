@@ -60,10 +60,20 @@ export const achievementSchema = z.object({
 export type AchievementRow = z.infer<typeof achievementSchema>;
 
 /** Qué incluye el plan. Lo decide el servidor; `until` es cuando se termina la prueba gratis, si viene de ahí. */
-export const accessSchema = z.object({ advancedStats: z.boolean(), until: z.string().nullable() });
+export const accessSchema = z.object({
+  advancedStats: z.boolean(),
+  until: z.string().nullable(),
+  /** El plan incluye dietas. Falta en lo guardado por versiones anteriores. */
+  diets: z.boolean().optional(),
+});
 
 export function hasStats(access: z.infer<typeof accessSchema> | undefined, now: Date): boolean {
   return Boolean(access?.advancedStats && (!access.until || now.getTime() < Date.parse(access.until)));
+}
+
+/** Si puede usar la dieta de la IA. Como `hasStats`: lo de la prueba se corta a su hora aunque no haya señal. */
+export function hasDiets(access: z.infer<typeof accessSchema> | undefined, now: Date): boolean {
+  return Boolean(access?.diets && (!access.until || now.getTime() < Date.parse(access.until)));
 }
 
 /** Un entrenamiento terminado sin señal cuenta enseguida en las estadísticas. */
