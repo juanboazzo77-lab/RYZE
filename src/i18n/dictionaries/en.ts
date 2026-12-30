@@ -1007,6 +1007,10 @@ export const en: Dictionary = {
     title: 'Nutrition',
     planWithAi: 'Plan with AI',
     mealPlan: {
+      mine: 'My diet',
+      replaceHint: 'It stays saved. A new one replaces it.',
+      empty: "You don't have a saved diet yet. Make one and it stays here.",
+      notSaved: "We couldn't save the diet. Add it to a day or download the PDF before leaving.",
       styleLabel: 'Diet type',
       styles: {
         NUTRITIONAL: { name: 'Balanced', desc: 'Varied and complete, covering your nutrients' },
@@ -1034,6 +1038,8 @@ export const en: Dictionary = {
       saved: 'Saved as My diet',
     },
     diet: {
+      manage: 'See my diet or make a new one',
+      missingMeal: 'Your diet has no {meal}. You can make a new one.',
       copy: 'Copy my diet',
       copied: 'Diet added',
       copyMeal: 'Copy from my diet',

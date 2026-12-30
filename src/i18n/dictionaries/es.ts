@@ -1005,6 +1005,10 @@ export const es = {
     title: 'Nutrición',
     planWithAi: 'Planificar con IA',
     mealPlan: {
+      mine: 'Mi dieta',
+      replaceHint: 'Queda guardada. Si generás otra, reemplaza a esta.',
+      empty: 'Todavía no tenés una dieta guardada. Generala y queda acá.',
+      notSaved: 'No se pudo guardar la dieta. Agregala a un día o descargá el PDF antes de salir.',
       styleLabel: 'Tipo de dieta',
       styles: {
         NUTRITIONAL: { name: 'Nutricional', desc: 'Variada y completa, con todos los nutrientes' },
@@ -1032,6 +1036,8 @@ export const es = {
       saved: 'Quedó guardada como Mi dieta',
     },
     diet: {
+      manage: 'Ver mi dieta o generar otra',
+      missingMeal: 'Tu dieta no tiene {meal}. Podés generar otra.',
       copy: 'Copiar mi dieta',
       copied: 'Dieta cargada',
       copyMeal: 'Copiar de mi dieta',

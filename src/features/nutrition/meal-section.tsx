@@ -11,7 +11,7 @@ import { EntryRow } from './entry-row';
 import { MealCard } from './meal-card';
 import { AddFoodDialog } from './add-food-dialog';
 import { WebCopyDialog, WebCopyDietMeal } from './frequent-and-copy';
-import type { DietMealState } from './copy-diet-button';
+import type { DietMealState } from '@/lib/sync/nutrition';
 import { RecipeDialog } from './recipe-dialog';
 import { getRecipeAction, replaceMealAction } from './recipe-actions';
 

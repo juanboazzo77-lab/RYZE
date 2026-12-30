@@ -1007,6 +1007,10 @@ export const fr: Dictionary = {
     title: 'Nutrition',
     planWithAi: 'Planifier avec IA',
     mealPlan: {
+      mine: 'Mon régime',
+      replaceHint: 'Il reste enregistré. Un nouveau le remplacera.',
+      empty: "Vous n'avez pas encore de régime enregistré. Créez-en un et il restera ici.",
+      notSaved: "Impossible d'enregistrer le régime. Ajoutez-le à un jour ou téléchargez le PDF avant de quitter.",
       styleLabel: 'Type de régime',
       styles: {
         NUTRITIONAL: { name: 'Équilibré', desc: 'Varié et complet, avec tous les nutriments' },
@@ -1034,6 +1038,8 @@ export const fr: Dictionary = {
       saved: 'Enregistré comme Mon régime',
     },
     diet: {
+      manage: 'Voir mon régime ou en créer un autre',
+      missingMeal: "Votre régime n'a pas de {meal}. Vous pouvez en créer un autre.",
       copy: 'Copier mon régime',
       copied: 'Régime ajouté',
       copyMeal: 'Copier de mon régime',

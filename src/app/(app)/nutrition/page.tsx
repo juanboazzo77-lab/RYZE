@@ -10,7 +10,8 @@ import { DaySummary } from '@/features/nutrition/day-summary';
 import { MealSection } from '@/features/nutrition/meal-section';
 import { WebCopyDialog, WebCopyDiet } from '@/features/nutrition/frequent-and-copy';
 import { readDiet } from '@/server/nutrition/saved-diet';
-import { dietSchema, missingDietMeals } from '@/lib/sync/nutrition';
+import { dietMealState, dietSchema, missingDietMeals } from '@/lib/sync/nutrition';
+import { MyDietLink } from '@/features/nutrition/copy-diet-button';
 import { can } from '@/server/entitlements';
 import { lastFoodDay } from '@/lib/nutrition/copy-meals';
 import { Button } from '@/components/ui/button';
@@ -64,6 +65,7 @@ export default async function NutritionPage({
       <DayNav dateISO={dateISO} todayISO={todayISO} />
       <DaySummary t={t} log={log} />
       {canCopyDiet ? <WebCopyDiet date={dateISO} locked={dietsLocked} /> : null}
+      {diet.success && !dietsLocked ? <MyDietLink /> : null}
 
       {MEAL_ORDER.map((m) => (
         <MealSection
@@ -74,7 +76,7 @@ export default async function NutritionPage({
           entries={log.meals[m]}
           total={log.mealTotals[m]}
           target={log.target}
-          dietMeal={dietsLocked ? 'locked' : diet.success && diet.data.meals.some((d) => d.type === m && d.items.length > 0) ? 'ready' : 'none'}
+          dietMeal={dietMealState(diet.success ? diet.data : null, m, dietsLocked)}
         />
       ))}
     </div>

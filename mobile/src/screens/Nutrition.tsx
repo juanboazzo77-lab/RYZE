@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { CalendarClock, ChefHat, CopyPlus, Plus, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { CopyDietButton, CopyDietMealButton } from '@/features/nutrition/copy-diet-button';
+import { CopyDietButton, CopyDietMealButton, MyDietLink } from '@/features/nutrition/copy-diet-button';
 import { CopyMealsDialog, type CopyContext } from '@/features/nutrition/copy-meals-dialog';
 import { DayNavBar } from '@/features/nutrition/day-nav-bar';
 import { DayTotalsCard } from '@/features/nutrition/day-totals-card';
@@ -18,7 +18,7 @@ import type { AppData } from '@/lib/sync/data';
 import { hasDiets } from '@/lib/sync/progress';
 import { uuid, type QueuedOperation } from '@/lib/sync/engine';
 import {
-  dayData, dietItems, dietMealItems, foodAddSchema, foodUpdateSchema, itemFromEntry, itemFromEstimate, missingDietMeals, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MAX_ITEMS, MEALS,
+  dayData, dietItems, dietMealItems, dietMealState, foodAddSchema, foodUpdateSchema, itemFromEntry, itemFromEstimate, missingDietMeals, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MAX_ITEMS, MEALS,
   type AddItem, type EntryView, type Meal,
 } from '@/lib/sync/nutrition';
 import Link from '../online/next-link';
@@ -218,6 +218,7 @@ export function Nutrition({
       {diet && missingDietMeals(diet, nutrition.entries, date).length > 0 ? (
         <CopyDietButton locked={dietsLocked} onCopy={copyDiet} />
       ) : null}
+      {diet && !dietsLocked ? <MyDietLink /> : null}
 
       {MEALS.map((m) => (
         <MealCard
@@ -232,7 +233,8 @@ export function Nutrition({
                 {t.nutrition.addFood}
               </Button>
               <CopyDietMealButton
-                state={dietsLocked ? 'locked' : diet?.meals.some((d) => d.type === m && d.items.length > 0) ? 'ready' : 'none'}
+                state={dietMealState(diet, m, dietsLocked)}
+                mealLabel={t.nutrition.meals[m]}
                 onCopy={() => copyDietMeal(m)}
               />
               <CopyMealsDialog {...copyContext} meal={m}>

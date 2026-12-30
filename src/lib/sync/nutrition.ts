@@ -377,6 +377,15 @@ export function dietItems(diet: Diet, entries: Array<{ date: string; mealType: M
   return missingDietMeals(diet, entries, date).flatMap((meal) => dietMealItems(diet, meal, newId));
 }
 
+/** ready: la dieta trae esa comida · missing: hay dieta pero no la trae · none: no hay dieta · locked: el plan no incluye dietas. */
+export type DietMealState = 'ready' | 'missing' | 'none' | 'locked';
+
+export function dietMealState(diet: Diet | null | undefined, meal: Meal, locked: boolean): DietMealState {
+  if (locked) return 'locked';
+  if (!diet) return 'none';
+  return diet.meals.some((d) => d.type === meal && d.items.length > 0) ? 'ready' : 'missing';
+}
+
 /** Una sola comida de la dieta. Se suma a lo que ya haya en esa comida: la persona la pidió a propósito. */
 export function dietMealItems(diet: Diet, meal: Meal, newId: () => string): AddItem[] {
   return diet.meals.filter((d) => d.type === meal).flatMap((d) => d.items.map((item) => itemFromEstimate(item, meal, newId())));

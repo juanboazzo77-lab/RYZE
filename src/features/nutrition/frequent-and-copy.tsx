@@ -5,9 +5,10 @@ import type { MealType } from '@prisma/client';
 import { useT } from '@/i18n/provider';
 import { copyDay } from './actions';
 import { CopyMealsDialog } from './copy-meals-dialog';
-import { CopyDietButton, CopyDietMealButton, type DietMealState } from './copy-diet-button';
+import { CopyDietButton, CopyDietMealButton } from './copy-diet-button';
 import { copyDietMealToDay, copyDietToDay } from './meal-plan-actions';
 import type { CopyRequest, CopyResult } from '@/lib/nutrition/copy-meals';
+import type { DietMealState } from '@/lib/sync/nutrition';
 
 export function WebCopyDiet({ date, locked }: { date: string; locked: boolean }) {
   const t = useT();
@@ -29,6 +30,7 @@ export function WebCopyDietMeal({ date, mealType, state }: { date: string; mealT
   return (
     <CopyDietMealButton
       state={state}
+      mealLabel={t.nutrition.meals[mealType]}
       onCopy={async () => {
         const res = await copyDietMealToDay({ date, mealType });
         if (res.ok) toast.success(t.nutrition.diet.mealCopied);

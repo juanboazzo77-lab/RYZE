@@ -48,7 +48,8 @@ export function MealPlanFlow({ todayISO, target, saved = null }: { todayISO: str
       const res = await generateMealPlanAction({ brief, style });
       if (res.ok && res.data) {
         setPlan(res.data);
-        toast.success(tm.saved);
+        if (res.saved === false) toast.error(tm.notSaved);
+        else toast.success(tm.saved);
       } else toast.error(res.error === 'NO_TARGET' ? tm.noTarget : res.error === 'LIMIT' ? tm.limitReached : tm.genError);
     });
   }
@@ -138,6 +139,10 @@ export function MealPlanFlow({ todayISO, target, saved = null }: { todayISO: str
 
       {plan ? (
         <>
+          <div>
+            <h2 className="text-lg font-semibold">{tm.mine}</h2>
+            <p className="text-xs text-muted-foreground">{tm.replaceHint}</p>
+          </div>
           {plan.meals.map((m, mi) => (
             <Card key={mi}>
               <CardHeader className="pb-2">
@@ -234,7 +239,9 @@ export function MealPlanFlow({ todayISO, target, saved = null }: { todayISO: str
             </CardContent>
           </Card>
         </>
-      ) : null}
+      ) : (
+        <p className="text-center text-sm text-muted-foreground">{tm.empty}</p>
+      )}
     </div>
   );
 }

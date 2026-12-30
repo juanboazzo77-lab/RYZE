@@ -6,8 +6,11 @@ import { mealPlanSchema, type MealPlan } from '@/features/nutrition/meal-plan-sc
 /** "Mi dieta": se guarda una sola por persona; la nueva reemplaza a la anterior. */
 export async function saveDiet(userId: string, plan: MealPlan): Promise<void> {
   const db = forUser(userId);
-  await db.savedDiet.deleteMany({});
-  await db.savedDiet.create({ data: { userId, plan: plan as unknown as Prisma.InputJsonValue } });
+  // Juntas: si falla la nueva, queda la anterior.
+  await db.$transaction([
+    db.savedDiet.deleteMany({}),
+    db.savedDiet.create({ data: { userId, plan: plan as unknown as Prisma.InputJsonValue } }),
+  ]);
 }
 
 export async function readDiet(userId: string): Promise<MealPlan | null> {

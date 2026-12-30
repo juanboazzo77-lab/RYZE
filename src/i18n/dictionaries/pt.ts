@@ -1007,6 +1007,10 @@ export const pt: Dictionary = {
     title: 'Nutrição',
     planWithAi: 'Planejar com IA',
     mealPlan: {
+      mine: 'Minha dieta',
+      replaceHint: 'Fica salva. Se gerar outra, ela substitui esta.',
+      empty: 'Você ainda não tem uma dieta salva. Gere uma e ela fica aqui.',
+      notSaved: 'Não foi possível salvar a dieta. Adicione a um dia ou baixe o PDF antes de sair.',
       styleLabel: 'Tipo de dieta',
       styles: {
         NUTRITIONAL: { name: 'Nutricional', desc: 'Variada e completa, com todos os nutrientes' },
@@ -1034,6 +1038,8 @@ export const pt: Dictionary = {
       saved: 'Salva como Minha dieta',
     },
     diet: {
+      manage: 'Ver minha dieta ou gerar outra',
+      missingMeal: 'Sua dieta não tem {meal}. Você pode gerar outra.',
       copy: 'Copiar minha dieta',
       copied: 'Dieta registrada',
       copyMeal: 'Copiar da minha dieta',

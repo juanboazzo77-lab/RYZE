@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFoodOp, dietItems, foodAddSchema, FOOD_ADD_OP, missingDietMeals, nutritionSchema, type Diet, type Nutrition } from './nutrition';
+import { applyFoodOp, dietItems, dietMealState, foodAddSchema, FOOD_ADD_OP, missingDietMeals, nutritionSchema, type Diet, type Nutrition } from './nutrition';
 
 const item = (name: string, kcal: number) => ({ name, grams: 100.4, kcal, proteinG: 10.04, carbsG: 20, fatG: 5 });
 
@@ -18,6 +18,23 @@ let n = 0;
 const newId = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
 
 const empty: Nutrition = { since: '2026-11-01', target: null, entries: [], foods: [], meals: [] };
+
+describe('el botón de cada comida', () => {
+  it('copia si la dieta trae esa comida', () => {
+    expect(dietMealState(diet, 'LUNCH', false)).toBe('ready');
+  });
+
+  it('con dieta pero sin esa comida avisa, no manda a armar otra', () => {
+    expect(dietMealState(diet, 'DINNER', false)).toBe('missing');
+    expect(dietMealState({ meals: [{ type: 'DINNER', items: [] }] }, 'DINNER', false)).toBe('missing');
+  });
+
+  it('sin dieta lleva a armar una, y sin plan a los planes', () => {
+    expect(dietMealState(null, 'LUNCH', false)).toBe('none');
+    expect(dietMealState(undefined, 'LUNCH', false)).toBe('none');
+    expect(dietMealState(diet, 'LUNCH', true)).toBe('locked');
+  });
+});
 
 describe('copiar mi dieta', () => {
   it('dice qué comidas faltan, en el orden del día y sin repetir', () => {

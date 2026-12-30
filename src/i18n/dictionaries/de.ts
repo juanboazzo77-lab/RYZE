@@ -1007,6 +1007,10 @@ export const de: Dictionary = {
     title: 'Ernährung',
     planWithAi: 'Mit KI planen',
     mealPlan: {
+      mine: 'Meine Diät',
+      replaceHint: 'Sie bleibt gespeichert. Eine neue ersetzt sie.',
+      empty: 'Du hast noch keine gespeicherte Diät. Erstelle eine, dann bleibt sie hier.',
+      notSaved: 'Die Diät konnte nicht gespeichert werden. Füge sie einem Tag hinzu oder lade das PDF herunter, bevor du gehst.',
       styleLabel: 'Art der Ernährung',
       styles: {
         NUTRITIONAL: { name: 'Ausgewogen', desc: 'Abwechslungsreich, mit allen Nährstoffen' },
@@ -1034,6 +1038,8 @@ export const de: Dictionary = {
       saved: 'Als Meine Ernährung gespeichert',
     },
     diet: {
+      manage: 'Meine Diät ansehen oder neue erstellen',
+      missingMeal: 'Deine Diät enthält kein {meal}. Du kannst eine neue erstellen.',
       copy: 'Meine Ernährung kopieren',
       copied: 'Ernährung eingetragen',
       copyMeal: 'Aus meiner Ernährung kopieren',

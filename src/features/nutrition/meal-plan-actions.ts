@@ -23,6 +23,8 @@ export interface Result<T = void> {
   ok?: boolean;
   error?: string;
   data?: T;
+  /** Al generar una dieta: si quedó guardada como "Mi dieta". */
+  saved?: boolean;
 }
 
 export async function generateMealPlanAction(raw: { brief: string; style?: DietStyle }): Promise<Result<MealPlan>> {
@@ -43,9 +45,15 @@ export async function generateMealPlanAction(raw: { brief: string; style?: DietS
     const { plan } = await generateMealPlan({ profile, entitlement, target, brief: parsed.data.brief, style: parsed.data.style });
     if (!plan) return { error: 'INVALID_OUTPUT' };
     // Queda como "Mi dieta". Si no se puede guardar, igual se muestra: ya gastó el cupo.
-    await saveDiet(userId, plan).catch((e) => console.error('[meal-plan] no se pudo guardar', e instanceof Error ? e.message : e));
+    const saved = await saveDiet(userId, plan).then(
+      () => true,
+      (e) => {
+        console.error('[meal-plan] no se pudo guardar', e instanceof Error ? e.message : e);
+        return false;
+      },
+    );
     revalidatePath('/nutrition');
-    return { ok: true, data: plan };
+    return { ok: true, data: plan, saved };
   } catch (e) {
     if (e instanceof AiRateLimitedError) return { error: 'LIMIT' };
     if (e instanceof AiError) return { error: e.code };

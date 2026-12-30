@@ -6,6 +6,7 @@ const world = vi.hoisted(() => ({
   diet: null as unknown,
   entries: [] as Array<{ id: string; date: Date; mealType: string; customName?: string | null; position?: number }>,
   batches: [] as number[],
+  saveFails: false,
   recipe: null as unknown,
   recipeError: null as Error | null,
 }));
@@ -22,18 +23,25 @@ vi.mock('@/server/context', () => ({
 vi.mock('@/server/db', () => ({ prisma: { food: { findMany: async () => [] } } }));
 vi.mock('@/server/ai/config', () => ({ aiConfigured: () => true }));
 vi.mock('@/server/ai/gateway', () => ({
+  generateMealPlan: async () => ({ plan: world.diet, raw: '' }),
   generateRecipe: async () => {
     if (world.recipeError) throw world.recipeError;
     return world.recipe;
   },
 }));
-vi.mock('@/server/nutrition/saved-diet', () => ({ readDiet: async () => world.diet, saveDiet: async () => {} }));
+vi.mock('@/server/nutrition/saved-diet', () => ({
+  readDiet: async () => world.diet,
+  saveDiet: async () => {
+    if (world.saveFails) throw new Error('sin base');
+  },
+}));
 vi.mock('@/server/user-db', () => ({
   forUser: () => {
     type Where = { date: Date; mealType?: string; id?: { in: string[] } };
     const matches = (where: Where) => (e: (typeof world.entries)[number]) =>
       e.date.getTime() === where.date.getTime() && (!where.mealType || e.mealType === where.mealType) && (!where.id || where.id.in.includes(e.id));
     return {
+      nutritionTarget: { findFirst: async () => ({ kcal: 2000, proteinG: 150, carbsG: 200, fatG: 60 }) },
       foodEntry: {
         findMany: async ({ where }: { where: Where }) => world.entries.filter(matches(where)),
         count: async ({ where }: { where: Where }) => world.entries.filter(matches(where)).length,
@@ -52,7 +60,7 @@ vi.mock('@/server/user-db', () => ({
   },
 }));
 
-const { copyDietToDay, copyDietMealToDay } = await import('./meal-plan-actions');
+const { copyDietToDay, copyDietMealToDay, generateMealPlanAction } = await import('./meal-plan-actions');
 const { getRecipeAction, replaceMealAction } = await import('./recipe-actions');
 
 const day = new Date('2026-12-26T00:00:00.000Z');
@@ -69,7 +77,7 @@ const names = (meal: string) => world.entries.filter((e) => e.mealType === meal)
 const ask = { mealType: 'LUNCH', mode: 'SAME', items: [{ name: 'Pollo', quantity: 150, unit: 'g', kcal: 240, proteinG: 45, carbsG: 0, fatG: 5 }] };
 
 beforeEach(() => {
-  Object.assign(world, { tier: 'PRO', diet, entries: [], batches: [], recipe: null, recipeError: null });
+  Object.assign(world, { tier: 'PRO', diet, entries: [], batches: [], saveFails: false, recipe: null, recipeError: null });
 });
 
 describe('copiar mi dieta desde la web', () => {
@@ -108,6 +116,14 @@ describe('copiar una comida de mi dieta', () => {
     world.diet = null;
     expect(await copyDietMealToDay({ date: '2026-12-26', mealType: 'LUNCH' })).toEqual({ error: 'NO_DIET' });
     expect(world.entries).toEqual([]);
+  });
+});
+
+describe('generar una dieta', () => {
+  it('dice si quedó guardada, y si no se pudo guardar la entrega igual', async () => {
+    expect(await generateMealPlanAction({ brief: '' })).toEqual({ ok: true, data: diet, saved: true });
+    world.saveFails = true;
+    expect(await generateMealPlanAction({ brief: '' })).toEqual({ ok: true, data: diet, saved: false });
   });
 });
 
