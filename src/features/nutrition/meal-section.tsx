@@ -1,16 +1,17 @@
 'use client';
 
-import { BookmarkPlus, ChefHat, CopyPlus, ListPlus, Plus } from 'lucide-react';
+import { ChefHat, CopyPlus, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import type { MealType } from '@prisma/client';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/i18n/provider';
 import type { MacroTotals } from '@/lib/nutrition/food-math';
-import type { DayEntry, FrequentMeal } from './queries';
+import type { DayEntry } from './queries';
 import { EntryRow } from './entry-row';
 import { MealCard } from './meal-card';
 import { AddFoodDialog } from './add-food-dialog';
-import { FrequentPickDialog, SaveFrequentDialog, WebCopyDialog } from './frequent-and-copy';
+import { WebCopyDialog, WebCopyDietMeal } from './frequent-and-copy';
+import type { DietMealState } from './copy-diet-button';
 import { RecipeDialog } from './recipe-dialog';
 import { getRecipeAction, replaceMealAction } from './recipe-actions';
 
@@ -21,7 +22,7 @@ export function MealSection({
   entries,
   total,
   target,
-  frequentMeals,
+  dietMeal,
 }: {
   date: string;
   todayISO: string;
@@ -30,7 +31,8 @@ export function MealSection({
   total: MacroTotals;
   /** Objetivo diario de la persona, para mostrar qué parte del día es cada alimento. */
   target: MacroTotals | null;
-  frequentMeals: FrequentMeal[];
+  /** Si la última dieta generada trae esta comida, para copiarla de ahí. */
+  dietMeal: DietMealState;
 }) {
   const t = useT();
   const label = t.nutrition.meals[mealType];
@@ -40,16 +42,6 @@ export function MealSection({
       label={label}
       kcal={total.kcal}
       emptyText={t.nutrition.emptyMeal}
-      headerAction={
-        entries.length > 0 ? (
-          <SaveFrequentDialog date={date} mealType={mealType} defaultName={label}>
-            <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground">
-              <BookmarkPlus className="size-3.5" />
-              {t.nutrition.saveAsFrequent}
-            </Button>
-          </SaveFrequentDialog>
-        ) : null
-      }
       footer={
         <>
           <AddFoodDialog date={date} mealType={mealType}>
@@ -58,12 +50,7 @@ export function MealSection({
               {t.nutrition.addFood}
             </Button>
           </AddFoodDialog>
-          <FrequentPickDialog date={date} mealType={mealType} meals={frequentMeals}>
-            <Button variant="ghost" size="sm" className="text-muted-foreground">
-              <ListPlus className="size-4" />
-              {t.nutrition.addFrequent}
-            </Button>
-          </FrequentPickDialog>
+          <WebCopyDietMeal date={date} mealType={mealType} state={dietMeal} />
           <WebCopyDialog date={date} todayISO={todayISO} meal={mealType}>
             <Button variant="ghost" size="sm" className="text-muted-foreground">
               <CopyPlus className="size-4" />

@@ -1034,6 +1034,8 @@ export const es = {
     diet: {
       copy: 'Copiar mi dieta',
       copied: 'Dieta cargada',
+      copyMeal: 'Copiar de mi dieta',
+      mealCopied: 'Comida copiada de tu dieta',
       error: 'No se pudo copiar. Probá de nuevo.',
     },
     recipe: {

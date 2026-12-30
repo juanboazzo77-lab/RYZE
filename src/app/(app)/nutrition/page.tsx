@@ -4,7 +4,7 @@ import { CalendarClock, CopyPlus, Sparkles } from 'lucide-react';
 import { requireUser } from '@/server/context';
 import { getT } from '@/i18n/server';
 import { localTodayISO } from '@/lib/date';
-import { MEAL_ORDER, getDayLog, getFrequentMeals } from '@/features/nutrition/queries';
+import { MEAL_ORDER, getDayLog } from '@/features/nutrition/queries';
 import { DayNav } from '@/features/nutrition/day-nav';
 import { DaySummary } from '@/features/nutrition/day-summary';
 import { MealSection } from '@/features/nutrition/meal-section';
@@ -27,13 +27,13 @@ export default async function NutritionPage({
   const wanted = sp.date ?? '';
   const dateISO = /^\d{4}-\d{2}-\d{2}$/.test(wanted) && wanted <= lastFoodDay(todayISO) ? wanted : todayISO;
 
-  const [log, frequent, saved] = await Promise.all([
+  const [log, saved] = await Promise.all([
     getDayLog(ctx.profile, dateISO),
-    getFrequentMeals(ctx.profile),
     readDiet(ctx.userId),
   ]);
   const diet = dietSchema.safeParse(saved);
   const logged = MEAL_ORDER.flatMap((m) => log.meals[m].map(() => ({ date: dateISO, mealType: m })));
+  const dietsLocked = !can(ctx.entitlement, 'ai_meal_plan');
   const canCopyDiet = diet.success && missingDietMeals(diet.data, logged, dateISO).length > 0;
 
   return (
@@ -63,7 +63,7 @@ export default async function NutritionPage({
 
       <DayNav dateISO={dateISO} todayISO={todayISO} />
       <DaySummary t={t} log={log} />
-      {canCopyDiet ? <WebCopyDiet date={dateISO} locked={!can(ctx.entitlement, 'ai_meal_plan')} /> : null}
+      {canCopyDiet ? <WebCopyDiet date={dateISO} locked={dietsLocked} /> : null}
 
       {MEAL_ORDER.map((m) => (
         <MealSection
@@ -74,7 +74,7 @@ export default async function NutritionPage({
           entries={log.meals[m]}
           total={log.mealTotals[m]}
           target={log.target}
-          frequentMeals={frequent}
+          dietMeal={dietsLocked ? 'locked' : diet.success && diet.data.meals.some((d) => d.type === m && d.items.length > 0) ? 'ready' : 'none'}
         />
       ))}
     </div>

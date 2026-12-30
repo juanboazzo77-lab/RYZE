@@ -10,7 +10,7 @@ import { aiConfigured } from '@/server/ai/config';
 import { AiError, AiRateLimitedError } from '@/server/ai/errors';
 import { isoToUtcDate } from '@/lib/date';
 import { readDiet, saveDiet } from '@/server/nutrition/saved-diet';
-import { dietItems } from '@/lib/sync/nutrition';
+import { dietItems, dietMealItems, MEALS, type Meal } from '@/lib/sync/nutrition';
 import {
   addMealPlanSchema,
   generateMealPlanSchema,
@@ -145,6 +145,37 @@ export async function copyDietToDay(raw: { date: string }): Promise<Result<{ cou
       date,
       source: 'AI_PARSE' as const,
       position,
+    })),
+  });
+
+  revalidatePath('/nutrition');
+  revalidatePath('/dashboard');
+  return { ok: true, data: { count: items.length } };
+}
+
+/** "Copiar de mi dieta" en una comida: suma esa comida de la última dieta generada, aunque ya tenga algo anotado. */
+export async function copyDietMealToDay(raw: { date: string; mealType: string }): Promise<Result<{ count: number }>> {
+  const parsed = addMealPlanSchema.pick({ date: true }).safeParse(raw);
+  const meal = MEALS.find((m) => m === raw.mealType) as Meal | undefined;
+  if (!parsed.success || !meal) return { error: 'INVALID' };
+  const { userId, entitlement } = await requireUser();
+  if (!can(entitlement, 'ai_meal_plan')) return { error: 'FORBIDDEN_TIER' };
+  const diet = await readDiet(userId);
+  if (!diet) return { error: 'NO_DIET' };
+
+  const items = dietMealItems(diet, meal, () => '');
+  if (items.length === 0) return { error: 'NO_DIET' };
+
+  const db = forUser(userId);
+  const date = isoToUtcDate(parsed.data.date);
+  const base = await db.foodEntry.count({ where: { date, mealType: meal } });
+  await db.foodEntry.createMany({
+    data: items.map(({ id: _id, kind: _kind, name: _name, ...values }, i) => ({
+      ...values,
+      userId,
+      date,
+      source: 'AI_PARSE' as const,
+      position: base + i,
     })),
   });
 

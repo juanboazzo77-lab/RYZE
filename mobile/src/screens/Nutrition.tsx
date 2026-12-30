@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
 import { DateTime } from 'luxon';
-import { Bookmark, CalendarClock, ChefHat, CopyPlus, ListPlus, Plus, Sparkles } from 'lucide-react';
+import { CalendarClock, ChefHat, CopyPlus, Plus, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { CopyDietButton } from '@/features/nutrition/copy-diet-button';
+import { CopyDietButton, CopyDietMealButton } from '@/features/nutrition/copy-diet-button';
 import { CopyMealsDialog, type CopyContext } from '@/features/nutrition/copy-meals-dialog';
 import { DayNavBar } from '@/features/nutrition/day-nav-bar';
 import { DayTotalsCard } from '@/features/nutrition/day-totals-card';
@@ -15,15 +12,14 @@ import { MealCard } from '@/features/nutrition/meal-card';
 import type { Recipe } from '@/features/nutrition/recipe';
 import { RecipeDialog } from '@/features/nutrition/recipe-dialog';
 import type { Dictionary } from '@/i18n';
-import { interpolate } from '@/i18n/interpolate';
 import { localTodayISO } from '@/lib/date';
 import { entriesToCopy, lastFoodDay, type CopyRequest, type CopyResult } from '@/lib/nutrition/copy-meals';
 import type { AppData } from '@/lib/sync/data';
 import { hasDiets } from '@/lib/sync/progress';
 import { uuid, type QueuedOperation } from '@/lib/sync/engine';
 import {
-  dayData, dietItems, foodAddSchema, foodUpdateSchema, itemFromEntry, itemFromEstimate, missingDietMeals, mealFromEntries, MEAL_SAVE_OP, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MAX_ITEMS, MEALS,
-  type AddItem, type EntryView, type Meal, type Nutrition as NutritionData,
+  dayData, dietItems, dietMealItems, foodAddSchema, foodUpdateSchema, itemFromEntry, itemFromEstimate, missingDietMeals, FOOD_ADD_OP, FOOD_DELETE_OP, FOOD_UPDATE_OP, MAX_ITEMS, MEALS,
+  type AddItem, type EntryView, type Meal,
 } from '@/lib/sync/nutrition';
 import Link from '../online/next-link';
 import { askRecipe } from '../online/nutrition';
@@ -82,9 +78,6 @@ export function Nutrition({
   useEffect(() => {
     if (launch) onLaunched?.();
   }, [launch, onLaunched]);
-  const [savedTo, setSavedTo] = useState<Meal | null>(null);
-  /** La comida del día que se está guardando como frecuente. */
-  const [naming, setNaming] = useState<Meal | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const nutrition = data.nutrition;
@@ -156,6 +149,12 @@ export function Nutrition({
     if (diet && (await add(dietItems(diet, nutrition!.entries, date, uuid)))) toast.success(t.nutrition.diet.copied);
   }
 
+  /** "Copiar de mi dieta" en una comida: esa comida de la última dieta generada. Anda sin señal. */
+  async function copyDietMeal(meal: Meal): Promise<void> {
+    if (diet && (await add(dietMealItems(diet, meal, uuid)))) toast.success(t.nutrition.diet.mealCopied);
+  }
+  const dietsLocked = !hasDiets(data.access, now);
+
   /** "Usar este": primero anota lo nuevo y recién después saca lo anterior, así nunca queda la comida vacía. */
   async function swapMeal(meal: Meal, old: string[], recipe: Recipe): Promise<boolean> {
     if (!(await add(recipe.ingredients.map((i) => itemFromEstimate(i, meal, uuid()))))) return false;
@@ -217,7 +216,7 @@ export function Nutrition({
       )}
 
       {diet && missingDietMeals(diet, nutrition.entries, date).length > 0 ? (
-        <CopyDietButton locked={!hasDiets(data.access, now)} onCopy={copyDiet} />
+        <CopyDietButton locked={dietsLocked} onCopy={copyDiet} />
       ) : null}
 
       {MEALS.map((m) => (
@@ -226,24 +225,16 @@ export function Nutrition({
           label={t.nutrition.meals[m]}
           kcal={day.mealTotals[m].kcal}
           emptyText={t.nutrition.emptyMeal}
-          headerAction={
-            day.meals[m].length > 0 ? (
-              <Button variant="ghost" size="sm" className="text-xs text-muted-foreground" onClick={() => setNaming(m)}>
-                <Bookmark className="size-3.5" />
-                {t.nutrition.saveAsFrequent}
-              </Button>
-            ) : null
-          }
           footer={
             <>
               <Button variant="secondary" size="sm" onClick={() => setAddTo(m)}>
                 <Plus className="size-4" />
                 {t.nutrition.addFood}
               </Button>
-              <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setSavedTo(m)}>
-                <ListPlus className="size-4" />
-                {t.nutrition.addFrequent}
-              </Button>
+              <CopyDietMealButton
+                state={dietsLocked ? 'locked' : diet?.meals.some((d) => d.type === m && d.items.length > 0) ? 'ready' : 'none'}
+                onCopy={() => copyDietMeal(m)}
+              />
               <CopyMealsDialog {...copyContext} meal={m}>
                 <Button variant="ghost" size="sm" className="text-muted-foreground">
                   <CopyPlus className="size-4" />
@@ -270,108 +261,7 @@ export function Nutrition({
         </MealCard>
       ))}
 
-      {naming ? (
-        <SaveMealSheet
-          t={t}
-          defaultName={t.nutrition.meals[naming]}
-          onSave={(name) =>
-            save(MEAL_SAVE_OP, mealFromEntries(uuid(), name, nutrition.entries.filter((e) => e.date === date && e.mealType === naming)))
-          }
-          onClose={() => setNaming(null)}
-        />
-      ) : null}
       {addTo ? <AddFoodSheet t={t} mealType={addTo} initialTab={launched ?? 'search'} nutrition={nutrition} onAdd={add} onClose={() => setAddTo(null)} /> : null}
-      {savedTo ? <SavedMealSheet t={t} mealType={savedTo} nutrition={nutrition} onAdd={add} onClose={() => setSavedTo(null)} /> : null}
     </div>
-  );
-}
-
-function SaveMealSheet({
-  t,
-  defaultName,
-  onSave,
-  onClose,
-}: {
-  t: Dictionary;
-  defaultName: string;
-  onSave: (name: string) => Promise<boolean>;
-  onClose: () => void;
-}) {
-  const [name, setName] = useState(defaultName);
-  const [busy, setBusy] = useState(false);
-  return (
-    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t.nutrition.saveFrequentTitle}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-1.5">
-          <Label htmlFor="frequent-name">{t.nutrition.frequentNameLabel}</Label>
-          <Input id="frequent-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
-        </div>
-        <Button
-          disabled={busy || name.trim().length < 2}
-          onClick={async () => {
-            setBusy(true);
-            if (await onSave(name)) {
-              toast.success(t.nutrition.toast.savedFrequent);
-              onClose();
-            } else setBusy(false);
-          }}
-        >
-          {t.common.save}
-        </Button>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function SavedMealSheet({
-  t,
-  mealType,
-  nutrition,
-  onAdd,
-  onClose,
-}: {
-  t: Dictionary;
-  mealType: Meal;
-  nutrition: NutritionData;
-  onAdd: (items: AddItem[]) => Promise<boolean>;
-  onClose: () => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  return (
-    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t.nutrition.frequentPickTitle}</DialogTitle>
-        </DialogHeader>
-        {nutrition.meals.length === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">{t.nutrition.frequentEmpty}</p>
-        ) : (
-          <ul className="max-h-72 divide-y overflow-y-auto">
-            {nutrition.meals.map((meal) => (
-              <li key={meal.id}>
-                <button
-                  type="button"
-                  disabled={busy || meal.items.length === 0}
-                  onClick={async () => {
-                    setBusy(true);
-                    if (await onAdd(meal.items.map((i) => itemFromEntry(i, mealType, 'meal', false, uuid())))) onClose();
-                    else setBusy(false);
-                  }}
-                  className="flex w-full items-center justify-between gap-3 py-3 text-left disabled:opacity-50"
-                >
-                  <span className="text-sm font-medium">{meal.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {interpolate(t.nutrition.frequentItems, { n: meal.items.length, kcal: Math.round(meal.items.reduce((s, i) => s + i.kcal, 0)) })}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </DialogContent>
-    </Dialog>
   );
 }

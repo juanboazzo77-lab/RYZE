@@ -1036,6 +1036,8 @@ export const it: Dictionary = {
     diet: {
       copy: 'Copia la mia dieta',
       copied: 'Dieta inserita',
+      copyMeal: 'Copia dalla mia dieta',
+      mealCopied: 'Pasto copiato dalla tua dieta',
       error: 'Copia non riuscita. Riprova.',
     },
     recipe: {

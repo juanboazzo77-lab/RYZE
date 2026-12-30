@@ -374,7 +374,10 @@ export function missingDietMeals(diet: Diet, entries: Array<{ date: string; meal
 
 /** Lo que hay que anotar en un día: la dieta, sólo en las comidas vacías (así no se duplica nada). */
 export function dietItems(diet: Diet, entries: Array<{ date: string; mealType: Meal }>, date: string, newId: () => string): AddItem[] {
-  return missingDietMeals(diet, entries, date).flatMap((meal) =>
-    diet.meals.filter((d) => d.type === meal).flatMap((d) => d.items.map((item) => itemFromEstimate(item, meal, newId()))),
-  );
+  return missingDietMeals(diet, entries, date).flatMap((meal) => dietMealItems(diet, meal, newId));
+}
+
+/** Una sola comida de la dieta. Se suma a lo que ya haya en esa comida: la persona la pidió a propósito. */
+export function dietMealItems(diet: Diet, meal: Meal, newId: () => string): AddItem[] {
+  return diet.meals.filter((d) => d.type === meal).flatMap((d) => d.items.map((item) => itemFromEstimate(item, meal, newId())));
 }

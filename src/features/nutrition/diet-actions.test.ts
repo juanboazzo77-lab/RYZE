@@ -52,7 +52,7 @@ vi.mock('@/server/user-db', () => ({
   },
 }));
 
-const { copyDietToDay } = await import('./meal-plan-actions');
+const { copyDietToDay, copyDietMealToDay } = await import('./meal-plan-actions');
 const { getRecipeAction, replaceMealAction } = await import('./recipe-actions');
 
 const day = new Date('2026-12-26T00:00:00.000Z');
@@ -87,6 +87,27 @@ describe('copiar mi dieta desde la web', () => {
     world.tier = 'PRO';
     world.diet = null;
     expect(await copyDietToDay({ date: '2026-12-26' })).toEqual({ error: 'NO_DIET' });
+  });
+});
+
+describe('copiar una comida de mi dieta', () => {
+  it('suma sólo esa comida, después de lo que ya había', async () => {
+    world.entries = [{ id: 'a', date: day, mealType: 'LUNCH', customName: 'Ensalada', position: 0 }];
+    expect(await copyDietMealToDay({ date: '2026-12-26', mealType: 'LUNCH' })).toEqual({ ok: true, data: { count: 1 } });
+    expect(names('LUNCH')).toEqual(['Ensalada', 'Pollo']);
+    expect(world.entries.at(-1)?.position).toBe(1);
+    expect(names('BREAKFAST')).toEqual([]);
+  });
+
+  it('sin esa comida en la dieta, sin dieta o sin plan, no anota nada', async () => {
+    expect(await copyDietMealToDay({ date: '2026-12-26', mealType: 'DINNER' })).toEqual({ error: 'NO_DIET' });
+    expect(await copyDietMealToDay({ date: '2026-12-26', mealType: 'BRUNCH' })).toEqual({ error: 'INVALID' });
+    world.tier = 'BASIC';
+    expect(await copyDietMealToDay({ date: '2026-12-26', mealType: 'LUNCH' })).toEqual({ error: 'FORBIDDEN_TIER' });
+    world.tier = 'PRO';
+    world.diet = null;
+    expect(await copyDietMealToDay({ date: '2026-12-26', mealType: 'LUNCH' })).toEqual({ error: 'NO_DIET' });
+    expect(world.entries).toEqual([]);
   });
 });
 
