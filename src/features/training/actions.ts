@@ -133,18 +133,18 @@ export async function deletePlan(raw: { id: string }): Promise<never | Result> {
   redirect('/training');
 }
 
-export async function addPlanDay(raw: AddDayInput): Promise<Result> {
+export async function addPlanDay(raw: AddDayInput): Promise<Result<{ id: string }>> {
   const parsed = addDaySchema.safeParse(raw);
   if (!parsed.success) return { error: 'INVALID' };
   const { userId } = await requireUser();
   const db = forUser(userId);
   if (!(await ownsPlan(db, parsed.data.planId))) return { error: 'FORBIDDEN' };
   const count = await db.planDay.count({ where: { planId: parsed.data.planId } });
-  await db.planDay.create({
+  const day = await db.planDay.create({
     data: { planId: parsed.data.planId, name: parsed.data.name, orderIndex: count },
   });
   revalidatePath(`/training/plans/${parsed.data.planId}`);
-  return { ok: true };
+  return { ok: true, data: { id: day.id } };
 }
 
 export async function updatePlanDay(raw: UpdateDayInput): Promise<Result> {

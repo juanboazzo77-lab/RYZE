@@ -4,7 +4,7 @@ import { useContentNames } from '@/lib/content-i18n/use-content-names';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -55,6 +55,8 @@ export function PlanEditorView({ plan }: { plan: PlanEditor }) {
   const t = useT();
   const router = useRouter();
   const [, startStruct] = useTransition();
+  /** Los días van cerrados y se abre de a uno, para que la rutina no quede toda desplegada. */
+  const [openDayId, setOpenDayId] = useState<string | null>(null);
 
   const volumeRows = useMemo(
     () =>
@@ -117,15 +119,21 @@ export function PlanEditorView({ plan }: { plan: PlanEditor }) {
       <WeeklyVolume rows={volumeRows} />
 
       {plan.days.map((day) => (
-        <DayCard key={day.id} day={day} onChanged={() => router.refresh()} />
+        <DayCard
+          key={day.id}
+          day={day}
+          open={day.id === openDayId}
+          onToggle={() => setOpenDayId((id) => (id === day.id ? null : day.id))}
+          onChanged={() => router.refresh()}
+        />
       ))}
 
-      <AddDay planId={plan.id} />
+      <AddDay planId={plan.id} onAdded={setOpenDayId} />
     </div>
   );
 }
 
-function AddDay({ planId }: { planId: string }) {
+function AddDay({ planId, onAdded }: { planId: string; onAdded: (dayId: string) => void }) {
   const t = useT();
   const [name, setName] = useState('');
   const [open, setOpen] = useState(false);
@@ -165,25 +173,75 @@ function AddDay({ planId }: { planId: string }) {
       if (res.ok) {
         setName('');
         setOpen(false);
+        if (res.data) onAdded(res.data.id);
         toast.success(t.training.toast.dayAdded);
       } else toast.error(t.training.toast.genericError);
     });
   }
 }
 
-function DayCard({ day, onChanged }: { day: EditorDay; onChanged: () => void }) {
+function DayCard({
+  day,
+  open,
+  onToggle,
+  onChanged,
+}: {
+  day: EditorDay;
+  open: boolean;
+  onToggle: () => void;
+  onChanged: () => void;
+}) {
   const t = useT();
   const [, start] = useTransition();
+  const card = useRef<HTMLDivElement>(null);
+  const summary = [
+    day.weekday ? t.training.weekdays[String(day.weekday) as '1'] : null,
+    `${day.exercises.length} ${t.training.exercises}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  // Al abrirlo se lleva arriba: si el que se cierra era largo, este quedaba fuera de la pantalla.
+  useEffect(() => {
+    if (open) card.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [open]);
 
   return (
-    <Card>
-      <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 pb-2">
-        <InlineText
-          value={day.name}
-          className="font-semibold"
-          onSave={(name) => start(() => void updatePlanDay({ id: day.id, name }))}
-        />
-        <div className="flex items-center gap-1">
+    <Card ref={card} className="scroll-mt-28">
+      {open ? (
+        <CardHeader className="flex-row items-center gap-2 pb-2">
+          <InlineText
+            value={day.name}
+            className="font-semibold"
+            onSave={(name) => start(() => void updatePlanDay({ id: day.id, name }))}
+          />
+          <button
+            type="button"
+            aria-label={day.name}
+            aria-expanded
+            onClick={onToggle}
+            className="flex h-9 min-w-9 flex-1 items-center justify-end text-muted-foreground"
+          >
+            <ChevronUp className="size-5" />
+          </button>
+        </CardHeader>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={onToggle}
+          className="flex w-full items-center justify-between gap-3 p-5 text-left"
+        >
+          <span className="min-w-0">
+            <span className="block font-semibold">{day.name}</span>
+            <span className="block text-xs text-muted-foreground">{summary}</span>
+          </span>
+          <ChevronDown className="size-5 shrink-0 text-muted-foreground" />
+        </button>
+      )}
+      {/* Cerrado se esconde pero sigue montado: desmontarlo perdería un cambio de series todavía sin guardar. */}
+      <div hidden={!open}>
+        <div className="flex items-center gap-1 px-5 pb-3">
           <NativeSelect
             value={day.weekday ?? ''}
             className="h-8 w-32 text-xs"
@@ -215,8 +273,7 @@ function DayCard({ day, onChanged }: { day: EditorDay; onChanged: () => void }) 
             <Trash2 className="size-4 text-destructive" />
           </Button>
         </div>
-      </CardHeader>
-      <CardContent className="space-y-2 pt-0">
+        <CardContent className="space-y-2 pt-0">
         {day.exercises.length === 0 ? (
           <p className="py-1 text-sm text-muted-foreground">{t.training.emptyDays}</p>
         ) : (
@@ -253,7 +310,8 @@ function DayCard({ day, onChanged }: { day: EditorDay; onChanged: () => void }) 
             {t.training.addExercise}
           </Button>
         </ExercisePicker>
-      </CardContent>
+        </CardContent>
+      </div>
     </Card>
   );
 }
