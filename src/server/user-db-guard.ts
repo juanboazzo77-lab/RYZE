@@ -30,6 +30,8 @@ export const USER_MODELS = new Set<string>([
   'CoachMemory',
   'SyncOp',
   'SavedDiet',
+  'MailSent',
+  'MailOptOut',
 ]);
 
 export const WHERE_OPS = new Set([

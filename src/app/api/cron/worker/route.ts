@@ -9,6 +9,7 @@ import { limitsFor, withGymAccess } from '@/server/entitlements';
 import { memberHasGymAccess } from '@/features/gym/trial';
 import { deliverDueNotifications } from '@/server/notify-due';
 import { computeNudges } from '@/server/nudges';
+import { runAutomaticMails } from '@/server/mails/run';
 import { accountAgeDays, CHECKIN_MIN_AGE_DAYS } from '@/lib/account-age';
 
 /**
@@ -134,8 +135,16 @@ export async function GET(req: NextRequest) {
   // --- Entrega de todo lo pendiente (Web Push y, si hay, iPhone) ---
   const { delivered, pushed } = await deliverDueNotifications();
 
+  // --- Mails de bienvenida e inactivos (apagados hasta prenderlos en /api/admin/mails) ---
+  // Un problema acá no tiene que tirar abajo los avisos, que ya salieron.
+  const mails = await runAutomaticMails().catch((e: unknown) => {
+    console.error('[mails] automáticos', e instanceof Error ? e.message : e);
+    return { error: 'falló' };
+  });
+
   return NextResponse.json({
     ok: true,
+    mails,
     users: users.length,
     created,
     nudged,

@@ -4,7 +4,7 @@ import { ChevronLeft } from 'lucide-react';
 
 export const metadata: Metadata = { title: 'Política de Privacidad · FORZA AI' };
 
-const LAST_UPDATED = '10 de noviembre de 2026';
+const LAST_UPDATED = '1 de enero de 2027';
 const CONTACT_EMAIL = 'soporte@forzaai.app';
 
 function H2({ children }: { children: React.ReactNode }) {
@@ -93,6 +93,11 @@ export default function PrivacyPage() {
         <Li>Que el AI Coach te responda con tus datos reales, no con respuestas genéricas.</Li>
         <Li>Mostrarte tu progreso (peso, entrenamientos, adherencia, récords, logros).</Li>
         <Li>Enviarte recordatorios que vos mismo activaste.</Li>
+        <Li>
+          Escribirte por email novedades de la app, una bienvenida y un recordatorio si pasaste varios días sin usarla.
+          Cada uno de esos mails trae un link para darte de baja, y no usamos tus datos de salud ni de comidas para
+          escribirlos.
+        </Li>
         <Li>Mantener tu cuenta segura y prevenir uso indebido de la app.</Li>
       </ul>
       <P>
@@ -127,7 +132,7 @@ export default function PrivacyPage() {
           Seguimiento.
         </Li>
         <Li>
-          <strong className="text-foreground">Resend:</strong> envía por email los avisos de la cuenta. Recibe tu email y el texto del mensaje.
+          <strong className="text-foreground">Resend:</strong> envía por email los avisos de la cuenta, las novedades y los recordatorios. Recibe tu email y el texto del mensaje (que puede incluir tu nombre).
         </Li>
         <Li>
           <strong className="text-foreground">Vercel:</strong> aloja el sitio y la aplicación web.
@@ -202,6 +207,10 @@ export default function PrivacyPage() {
       </P>
 
       <H2>Tus derechos</H2>
+      <P>
+        Podés dejar de recibir las novedades y recordatorios por email cuando quieras, con el link que está al final de
+        cada uno.
+      </P>
       <P>Desde Ajustes → Cuenta, en cualquier momento podés:</P>
       <ul className="list-disc space-y-1 pl-5">
         <Li>

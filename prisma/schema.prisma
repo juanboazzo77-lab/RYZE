@@ -282,6 +282,8 @@ model Profile {
   foodEntries             FoodEntry[]
   meals                   Meal[]
   savedDiet               SavedDiet?
+  mailsSent               MailSent[]
+  mailOptOut              MailOptOut?
   exercisesCreated        Exercise[]               @relation("ExerciseCreatedBy")
   workoutPlans            WorkoutPlan[]
   workouts                Workout[]
@@ -1523,4 +1525,32 @@ model SyncOp {
 
   @@id([userId, opId])
   @@map("sync_op")
+}
+
+/// Mails de novedades y recordatorios ya enviados: uno por persona y clave, para no repetir.
+model MailSent {
+  userId String   @db.Uuid @map("user_id")
+  user   Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key    String
+  sentAt DateTime @default(now()) @map("sent_at")
+
+  @@id([userId, key])
+  @@map("mail_sent")
+}
+
+/// Quien pidió no recibir más novedades ni recordatorios por mail.
+model MailOptOut {
+  userId    String   @id @db.Uuid @map("user_id")
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("mail_opt_out")
+}
+
+/// Interruptor de los mails automáticos (una sola fila, id "mails").
+model MailSetting {
+  id        String  @id
+  automatic Boolean @default(false)
+
+  @@map("mail_setting")
 }
